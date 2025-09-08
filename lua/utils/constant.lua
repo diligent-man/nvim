@@ -5,7 +5,7 @@ MAX_NUM_BAK_FILES = 5
 SCROLLOFF_PERCENT = 0.4
 
 ---@type number
-SIDESCROLLOFF_PERCENT = 0.4
+SIDESCROLLOFF_PERCENT = 0.15
 
 ---@type table
 TERM_OPTS = {silent = true}

@@ -2,7 +2,7 @@
 
 ### Lua dependencies installation
 ```bash
-luarocks install --lua-version 5.1 --only-deps requirements-configNvim-1.rockspec
+luarocks install --lua-version 5.1 --local --only-deps ./misc/requirements-configNvim-1.rockspec
 ```
 Notes:
 - Requirements is from [here](./misc/requirements-configNvim-1.rockspec) 

@@ -55,6 +55,7 @@ reg_recording = fn.reg_recording
 fnamemodify = fn.fnamemodify
 
 index = fn.index
+fn_system = fn.system
 ------------------------------------------------------------------------------------------------------------------------
 
 
@@ -71,7 +72,7 @@ schedule = vim.schedule
 schedule_wrap = vim.schedule_wrap
 
 uv = vim.uv -- libUV library
-
+system = vim.system
 
 -- Var Namespaces
 g = vim.g
