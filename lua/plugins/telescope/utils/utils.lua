@@ -16,6 +16,12 @@ local StdPath = require("utils.StdPath").StdPath
 ---@type StdPath
 local std_path = StdPath.new()
 
+---@type string
+local os_sep = os_ops.os_sep()
+
+---@type string
+local os_name = os_ops.os_name()
+
 
 local function find_nvim_cfg()
     find_files{cwd = std_path.config}
@@ -25,19 +31,26 @@ end
 local function get_src_root(lang)
     lang = lang or ""
 
-    ---@type string
-    local sep = os_ops.os_sep()
+    local proj_path
+    if os_name == "unix" then
+        ---@type string | nil
+        local SOURCE_ROOT = os.getenv("SOURCE_ROOT")
 
-    ---@type string | nil
-    local SOURCE_ROOT = os.getenv("SOURCE_ROOT")
+        ---@type string | nil
+        local HOME = os.getenv("HOME")
 
-    ---@type string | nil
-    local HOME = os.getenv("HOME")
+        assert(SOURCE_ROOT ~= nil, "SOURCE_ROOT not in env")
+        assert(HOME ~= nil, "HOME not in env")
 
-    assert(SOURCE_ROOT ~= nil, "SOURCE_ROOT not in PATH env")
-    assert(HOME ~= nil, "HOME not in PATH env")
+        proj_path = string.format("%s%s%s%s%s", HOME, os_sep, SOURCE_ROOT, os_sep, lang)
+    else
+        ---@type string | nil
+        local SOURCE_ROOT = os.getenv("SOURCE_ROOT")
 
-    local proj_path = string.format("%s%s%s%s%s", HOME, sep, SOURCE_ROOT, sep, lang)
+        assert(SOURCE_ROOT ~= nil, "SOURCE_ROOT not in env")
+
+        proj_path = string.format("%s%s%s",SOURCE_ROOT, os_sep, lang)
+    end
     return proj_path
 end
 
