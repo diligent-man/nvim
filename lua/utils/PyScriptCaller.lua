@@ -91,6 +91,8 @@ function PyScriptCaller:exec(opts)
 
     if self.__run_mode == "sync" then
         local output = system(cmd, opts):wait()
+
+        ---@type table
         self.__run_result = output
     else
         system(cmd, opts, self.__async_callback)
@@ -98,8 +100,7 @@ function PyScriptCaller:exec(opts)
 end
 
 
--- Noted: not tested
----@return table
+---@return table has "code", "signal", "stdout", and "stderr" fields
 function PyScriptCaller:get_result()
     return self.__run_result
 end

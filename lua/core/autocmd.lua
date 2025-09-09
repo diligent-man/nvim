@@ -1,5 +1,3 @@
-require("lfs")
-
 require("utils.alias")
 require("utils.constant")
 
@@ -12,6 +10,9 @@ local os_ops = require("ext_lua.os_ops")
 
 ------@type Notifier
 local Notifier = require("utils.Notifier").Notifier
+
+---@type PyScriptCaller
+local PyScriptCaller = require("utils.PyScriptCaller").PyScriptCaller
 
 
 ---@type Notifier
@@ -108,7 +109,15 @@ cr_aucmd(
 
                 ---@type table
                 local prev_bak_files = {}
-                for fname in lfs.dir(o.backupdir:get()[1]) do
+
+                ---@type PyScriptCaller
+                local py_script_caller = PyScriptCaller.new("fs.py", "list_dir", {o.backupdir:get()[1]}, "sync")
+                py_script_caller:exec()
+
+                ---@type table
+                local fnames = split(py_script_caller:get_result().stdout, "\n")
+
+                for _, fname in ipairs(fnames) do
                     if fname:find(bak_fname, 1, true) ~= nil then
                         table.insert(prev_bak_files, fname)
                     end

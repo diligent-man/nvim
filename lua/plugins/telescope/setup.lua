@@ -11,10 +11,11 @@ There are 3 ways to configure/ override keymap in telescope buffer
 
 We can deactivate a specific built-in keymap by setting it to false (as below) or actions.nop
 ]]
-
-
 require("utils.alias")
 
+
+---@type string
+local os_name = require("ext_lua.os_ops").os_name()
 
 ---@type table
 local default_setup = require("plugins.telescope.utils.default_setup").default_setup
@@ -32,7 +33,7 @@ return {
             "nvim-telescope/telescope-fzf-native.nvim",
             commit = "1f08ed60cafc8f6168b72b80be2b2ea149813e55",
             pin = true,
-            build = "make"
+            build = os_name == "unix" and "make" or "MinGW32-make"
         },
         {
             "xiyaowong/telescope-emoji.nvim",

@@ -3,6 +3,9 @@ Reference: https://www.youtube.com/playlist?list=PL0EgBggsoPCnZ3a6c0pZuQRMgS_Z8-
 ]]
 require("utils.alias")
 
+---@type string
+local os_name = require("ext_lua.os_ops").os_name()
+
 
 return {
     "L3MON4D3/LuaSnip",
@@ -10,7 +13,7 @@ return {
     version = "v2.*",
     pin=true,
 
-    build = "make install_jsregexp",
+    build = os_name == "unix" and "make install_jsregexp" or nil,
     lazy = true,
 
     dependencies = {

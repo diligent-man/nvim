@@ -23,11 +23,14 @@ local os_sep = os_ops.os_sep()
 local os_name = os_ops.os_name()
 
 
+---@return void
 local function find_nvim_cfg()
     find_files{cwd = std_path.config}
 end
 
 
+---@param lang string
+---@return string
 local function get_src_root(lang)
     lang = lang or ""
 
@@ -57,7 +60,7 @@ end
 
 ---@param proj_path string
 ---@param  focus_tree boolean
----@return
+---@return void
 local function open_proj_in_new_tab(proj_path, focus_tree)
     focus_tree = focus_tree or true
 

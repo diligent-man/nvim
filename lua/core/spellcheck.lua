@@ -21,7 +21,7 @@ local SPELL_PATH = VIMRUNTIME .. os_sep .. "spell"
 
 ---@type PyScriptCaller
 local py_script_caller = PyScriptCaller.new(
-    "lfs.py",
+    "fs.py",
     "list_dir",
     {SPELL_PATH},
     "async",
@@ -36,10 +36,10 @@ local py_script_caller = PyScriptCaller.new(
                         ---@type string
                         local dst = table.concat({HOME, ".vim", "spell"}, os_sep)
 
-                        PyScriptCaller.new("lfs.py", "make_dirs", {dst}, "async", function(_) end):exec()
+                        PyScriptCaller.new("fs.py", "make_dirs", {dst}, "async", function(_) end):exec()
 
                         PyScriptCaller.new(
-                            "lfs.py",
+                            "fs.py",
                             "make_symlink",
                             {src, table.concat({dst, fname}, os_sep)},
                             "async",
