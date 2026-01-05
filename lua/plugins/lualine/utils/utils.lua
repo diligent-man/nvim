@@ -161,7 +161,7 @@ local function create_separator(side, use_mode_color, cond)
             -- Set color based on mode or opposite color
             local color = use_mode_color and get_m2c() or get_opposite_color(get_m2c())
             return {
-                fg = color,
+                fg = color
             }
         end,
 

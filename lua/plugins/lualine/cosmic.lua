@@ -130,7 +130,7 @@ local left_sections = deep_extend("error", {}, {
             return {
                 fg = colors.BG,
                 bg = get_m2c(),
-                gui = 'bold,italic',
+                gui = "bold,italic",
             }
         end,
 
@@ -142,7 +142,7 @@ local left_sections = deep_extend("error", {}, {
             return fnamemodify(getcwd(), ':t')
         end,
 
-        icon = '',
+        icon = "",
 
         color = function()
             local virtual_env = vienv.VIRTUAL_ENV
@@ -191,7 +191,7 @@ local left_sections = deep_extend("error", {}, {
             return {
                 fg = colors.BG,
                 bg = opposite_color,
-                gui = 'bold,italic'
+                gui = "bold,italic"
             }
         end,
 
@@ -208,26 +208,26 @@ local left_sections = deep_extend("error", {}, {
     create_separator("left", nil, partial(hide_in_width, 41)),
     {
         function()
-            local msg = 'No Active Lsp'
-            local buf_ft = buf_get_option(0, 'filetype')
+            local msg = "No Active Lsp"
+            local buf_ft = buf_get_option(0, "filetype")
             local clients = lsp.get_clients()
             if next(clients) == nil then
                 return msg
             end
             local lsp_short_names = {
-                pyright = 'pyr',
-                tsserver = 'ts',
-                rust_analyzer = 'rs',
-                lua_ls = 'lua',
-                clangd = 'c++',
-                bashls = 'sh',
-                jsonls = 'json',
-                html = 'html',
-                cssls = 'css',
-                tailwindcss = 'tw',
-                dockerls = 'docker',
-                sqlls = 'sql',
-                yamlls = 'yml',
+                pyright = "pyr",
+                tsserver = "ts",
+                rust_analyzer = "rs",
+                lua_ls = "lua",
+                clangd = "c++",
+                bashls = "sh",
+                jsonls = "json",
+                html = "html",
+                cssls = "css",
+                tailwindcss = "tw",
+                dockerls = "docker",
+                sqlls = "sql",
+                yamlls = "yml",
             }
             for _, client in ipairs(clients) do
                 local filetypes = client.config.filetypes

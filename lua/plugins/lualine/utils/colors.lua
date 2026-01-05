@@ -21,15 +21,17 @@ local colors = {
 
 ---@type table
 local opposite_colors = {
-        [colors.RED] = colors.CYAN,
-        [colors.BLUE] = colors.ORANGE,
-        [colors.GREEN] = colors.MAGENTA,
-        [colors.MAGENTA] = colors.LIGHTBLUE,
-        [colors.ORANGE] = colors.BLUE,
-        [colors.CYAN] = colors.YELLOW,
-        [colors.VIOLET] = colors.LIGHTBLUE,
-        [colors.YELLOW] = colors.RED,
-        [colors.LIGHTBLUE] = colors.VIOLET,
+    [colors.ORANGE] = colors.BLUE,
+    [colors.BLUE] = colors.ORANGE,
+
+    [colors.VIOLET] = colors.LIGHTBLUE,
+    [colors.LIGHTBLUE] = colors.VIOLET,
+
+    [colors.RED] = colors.CYAN,
+    [colors.CYAN] = colors.YELLOW,
+    [colors.GREEN] = colors.MAGENTA,
+    [colors.MAGENTA] = colors.LIGHTBLUE,
+    [colors.YELLOW] = colors.RED
 }
 
 

@@ -8,6 +8,7 @@ local OPTS = DEFAULT_KEYMAP_OPTS
 ---@type table
 local mappings = {
     {{"n"}, "<leader>tL", ":set relativenumber!<CR>", {desc = "Relative number"}},
+    {{"n"}, "<leader>tS", ":set spell!<CR>", {desc = "Spelling check"}},
 }
 
 

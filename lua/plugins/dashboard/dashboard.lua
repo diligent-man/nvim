@@ -74,7 +74,13 @@ return {
                         action = "!cd $PYCHARM && ./pycharm.sh &",
                         icon = " ",
                         desc = " Pycharm",
-                        key = "p"
+                        key = "P"
+                    },
+                    {
+                        action = "!cd $INTELLIJ && ./idea &",
+                        icon = "󰬷 ",
+                        desc = " IntelliJ",
+                        key = "I"
                     },
                     {
                         action = "silent !xdg-open https://www.youtube.com/",
