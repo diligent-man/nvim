@@ -95,7 +95,7 @@ local on_attach = function(client, bufnr)
                             offset_x = 0,
                             offset_y = 0,
                             border = "double",
-                            title = "abcasdasda",
+                            title = "Document",
                             title_pos = "center"
                         })
                     end

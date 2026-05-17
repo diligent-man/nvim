@@ -13,13 +13,11 @@ We can deactivate a specific built-in keymap by setting it to false (as below) o
 ]]
 require("utils.alias")
 
-
 ---@type string
 local os_name = require("ext_lua.os_ops").os_name()
 
 ---@type table
 local default_setup = require("plugins.telescope.utils.default_setup").default_setup
-
 
 return {
     "nvim-telescope/telescope.nvim",
@@ -53,7 +51,7 @@ return {
         }
     },
 
-    config = function ()
+    config = function()
         require("plugins.telescope.keymap.nvim")
 
         ---@type table
@@ -65,7 +63,6 @@ return {
         ---@type table
         local state = require("telescope.actions.state")
 
-
         ---@type table
         local fb_actions = require("telescope._extensions.file_browser.actions")
 
@@ -75,10 +72,8 @@ return {
         ---@type table
         local utils = require("plugins.telescope.utils.utils")
 
-
         ---@type table
         local mappings = require("plugins.telescope.keymap.telescope").mappings
-
 
         ---@type function
         local get_src_root = utils.get_src_root
@@ -93,29 +88,29 @@ return {
                 -- argument emoji is a table.
                 -- {name="", value="", cagegory="", description=""}
                 setreg("*", emoji.value)
-                vi_put({emoji.value}, "c", false, true)
+                vi_put({ emoji.value }, "c", false, true)
             end,
         }
 
         ---@type table
         local fzf = {
-            fuzzy = true,                    -- false will only do exact matching
-            override_generic_sorter = true,  -- override the generic sorter
-            override_file_sorter = true,     -- override the file sorter
-            case_mode = "smart_case",        -- or "ignore_case" or "respect_case"
-                                             -- the default case_mode is "smart_case"
+            fuzzy = true, -- false will only do exact matching
+            override_generic_sorter = true, -- override the generic sorter
+            override_file_sorter = true, -- override the file sorter
+            case_mode = "smart_case", -- or "ignore_case" or "respect_case"
+            -- the default case_mode is "smart_case"
         }
 
         ---@type table
         local project = {
             order_by = "asc",
-            search_by = {"title", "path"},
+            search_by = { "title", "path" },
             hidden_files = true,
             sync_with_nvim_tree = true,
             ignore_missing_dirs = true,
 
             base_dirs = {
-                {path = get_src_root(), max_depth = 99},
+                { path = get_src_root(), max_depth = 99 },
             },
 
             on_project_selected = function(prompt_bufnr)
@@ -143,9 +138,9 @@ return {
                     ["w"] = false,
                     ["o"] = false,
 
-                    ["<C-b>"] = project_actions.browse_project_files,  -- check telescope-file-browser.nvim for more info
+                    ["<C-b>"] = project_actions.browse_project_files, -- check telescope-file-browser.nvim for more info
                     ["<C-p>"] = project_actions.recent_project_files,
-                    ["<C-s>"] = project_actions.search_in_project_files,  -- live grep
+                    ["<C-s>"] = project_actions.search_in_project_files, -- live grep
                 },
                 i = {
                     ["<c-d>"] = false,
@@ -156,9 +151,9 @@ return {
                     ["<c-l>"] = false,
                     ["<c-o>"] = false,
 
-                    ["<C-b>"] = project_actions.browse_project_files,  -- check telescope-file-browser.nvim for more info
+                    ["<C-b>"] = project_actions.browse_project_files, -- check telescope-file-browser.nvim for more info
                     ["<C-p>"] = project_actions.recent_project_files,
-                    ["<C-s>"] = project_actions.search_in_project_files,  -- live grep
+                    ["<C-s>"] = project_actions.search_in_project_files, -- live grep
                 }
             }
         }
@@ -238,7 +233,7 @@ return {
         ----------------------------------------------------------------------------------------------------------------
 
         telescope.setup({
-            defaults = deep_extend("error", default_setup, {mappings = mappings}),
+            defaults = deep_extend("error", default_setup, { mappings = mappings }),
 
             pickers = {
                 buffers = {
