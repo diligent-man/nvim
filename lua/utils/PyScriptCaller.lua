@@ -83,7 +83,7 @@ end
 ---@return void
 function PyScriptCaller:exec(opts)
     opts = opts or {text=true}
-    local cmd = {"python", self.__module, self.__fn}
+    local cmd = {"python3", self.__module, self.__fn}
 
     if self.__args ~= nil then
         cmd = list_extend(cmd, self.__args)
@@ -108,3 +108,4 @@ end
 return {
     PyScriptCaller = PyScriptCaller
 }
+
