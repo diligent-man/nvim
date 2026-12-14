@@ -4,13 +4,6 @@ require("utils.alias")
 local utils = require("utils")
 
 
----@type function
-local scrolloff = utils.get_scrolloff()
-
----@type function
-local sidescrolloff = utils.get_sidescrolloff()
-
-
 -- Finding regex: \s\s\slocal to window\s\s.
 -- Use with Regular Expression Search in Chrome
 ------------------------------------------------------------------------------------------------------------------------
@@ -39,7 +32,7 @@ wo.foldtext = ""  -- Text to display for a closed fold.
 ------------------------------------------------------------------------------------------------------------------------
 --- Line number ---
 wo.number = true  -- display line num in left side bar
-wo.relativenumber = true  -- calculate relative lines to the current line. Usefule for nvim motion.
+wo.relativenumber = false  -- calculate relative lines to the current line. Usefule for nvim motion.
 wo.numberwidth = 6  -- same as pycharm
 ------------------------------------------------------------------------------------------------------------------------
 
@@ -62,8 +55,11 @@ wo.cursorlineopt = "both"  -- Comma-separated list of opts for how 'cursorline' 
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Scrolling ---
-wo.scrolloff =  scrolloff  -- min screen lines to keep above & below the cursor
-wo.sidescrolloff = sidescrolloff -- min cols to scroll horizontally. Used when "wrap" if off
+-- scrolloff (min screen lines to keep above & below the cursor) and sidescrolloff (min cols to scroll
+-- horizontally; used when "wrap" is off) are a percentage of the window size (see utils/scrolling.lua),
+-- so they are applied to every window now and again on resize / new windows.
+utils.apply_scrolloff()
+utils.setup_scrolloff_autocmds()
 wo.scrollbind = false  -- same as cursorbind, but just scrolling. Interpreted by "scrollopt" in global_ops
 --wo.scroll = 15 -- left as default
 wo.smoothscroll = false  -- not use long line wrap so check later

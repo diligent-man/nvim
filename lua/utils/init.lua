@@ -13,4 +13,6 @@ return {
 
     get_scrolloff = scrolling.get_scrolloff,
     get_sidescrolloff = scrolling.get_sidescrolloff,
+    apply_scrolloff = scrolling.apply_scrolloff,
+    setup_scrolloff_autocmds = scrolling.setup_scrolloff_autocmds,
 }
