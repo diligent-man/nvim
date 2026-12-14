@@ -92,58 +92,65 @@ function PluginManager:post_init()
     --- NVim Tree ---
     local has_nvim_tree, _ = pcall(require, "nvim-tree")
     if has_nvim_tree then
-        set_hl(0, "NvimTreeNormal", { bg = "#2B2D30" })
-        set_hl(0, "NvimTreeRootFolder", { italic = true, bold = true, fg = "#00FFFF" })
+        set_hl(0, "NvimTreeNormal", { bg = COLORS.charcoal })
+        set_hl(0, "NvimTreeRootFolder", { italic = true, bold = true, fg = COLORS.pure_cyan })
 
-        set_hl(0, "NvimTreeOpenedHL", { fg = "#FFFFFF", bg = "#0B94FC", bold = true })
+        set_hl(0, "NvimTreeOpenedHL", { fg = COLORS.white, bg = COLORS.azure, bold = true })
 
         set_hl(0, "NvimTreeSymlink", { italic = true })
-        set_hl(0, "NvimTreeSymlinkFolderName", { fg = "#9580F9", italic = true })
+        set_hl(0, "NvimTreeSymlinkFolderName", { fg = COLORS.lavender, italic = true })
 
-        set_hl(0, "NvimTreeFolderName", { fg = "#02AEFF" })
-        set_hl(0, "NvimTreeEmptyFolderName", { fg = "#02AEFF" })
+        set_hl(0, "NvimTreeFolderName", { fg = COLORS.sky_blue })
+        set_hl(0, "NvimTreeEmptyFolderName", { fg = COLORS.sky_blue })
 
-        set_hl(0, "NvimTreeGitFolderStagedHL", { fg = "#00FF00" })
-        set_hl(0, "NvimTreeGitFileStagedHL", { fg = "#00FF00" })
+        set_hl(0, "NvimTreeGitFolderStagedHL", { fg = COLORS.pure_green })
+        set_hl(0, "NvimTreeGitFileStagedHL", { fg = COLORS.pure_green })
     end
 
     --------------------------------------------------------------------------------------------------------------------
     --- Gitsigns ---
     local has_gitsigns, _ = pcall(require, "gitsigns")
     if has_gitsigns then
-        set_hl(0, "GitSignsAdd", { fg = "#8AFF80", link = "GitSignsAdd", bold = true })
-        set_hl(0, "GitSignsChange", { fg = "#FFFF80", link = "GitSignsChange", bold = true })
-        set_hl(0, "GitSignsDelete", { fg = "#FF9580", link = "GitSignsDelete", bold = true })
-        set_hl(0, "GitSignsTopDelete", { fg = "#FF9580", link = "GitSignsTopDelete", bold = true })
-        set_hl(0, "GitSignsChangeDelete", { fg = "#FF0000", link = "GitSignsChangeDelete", bold = true })
+        set_hl(0, "GitSignsAdd", { fg = COLORS.green, link = "GitSignsAdd", bold = true })
+        set_hl(0, "GitSignsChange", { fg = COLORS.yellow, link = "GitSignsChange", bold = true })
+        set_hl(0, "GitSignsDelete", { fg = COLORS.red, link = "GitSignsDelete", bold = true })
+        set_hl(0, "GitSignsTopDelete", { fg = COLORS.red, link = "GitSignsTopDelete", bold = true })
+        set_hl(0, "GitSignsChangeDelete", { fg = COLORS.pure_red, link = "GitSignsChangeDelete", bold = true })
     end
 
     --------------------------------------------------------------------------------------------------------------------
     --- Lsp Diagnostics ---
     --- Underline of diagnostics linehl (currently disabled in mason_lspconfig/utils/diagnostic.lua)
-    set_hl(0, "LspDiagnosticsWarn", { sp = "#FFFF80" })
-    set_hl(0, "LspDiagnosticsHint", { sp = "#80FFEA" })
-    set_hl(0, "LspDiagnosticsError", { sp = "#FF9580" })
-    set_hl(0, "LspDiagnosticsInfo", { sp = "#2C763B" })
+    set_hl(0, "LspDiagnosticsWarn", { sp = COLORS.yellow })
+    set_hl(0, "LspDiagnosticsHint", { sp = COLORS.cyan })
+    set_hl(0, "LspDiagnosticsError", { sp = COLORS.red })
+    set_hl(0, "LspDiagnosticsInfo", { sp = COLORS.dark_green })
 
     --- Border of floating windows (hover info, signature help, diagnostics float): the purple of the
     --- blink.cmp documentation window. The theme's default is a dark gray that is almost invisible.
-    set_hl(0, "FloatBorder", { fg = "#9580FF" })
+    set_hl(0, "FloatBorder", { fg = COLORS.purple })
 
     --- Line/column numbers in the quickfix list (e.g. the results of gbi, gbr):
     --  Uses the comment color of the PyCharm scheme "Dracula Pro (Van Helsing)".
-    set_hl(0, "qfLineNr", { fg = "#708CA9" })
+    set_hl(0, "qfLineNr", { fg = COLORS.slate })
+
+    --- Parts of LSP results (gbr, gbi) in Telescope and in the quickfix list: file, line, column (the code keeps
+    --- the normal text color). See mason_lspconfig/utils/result_format.lua.
+    set_hl(0, "LspResultFile", { fg = COLORS.sky_blue })
+    set_hl(0, "LspResultLine", { fg = COLORS.slate })
+    set_hl(0, "LspResultCol", { fg = COLORS.yellow })
+    set_hl(0, "qfFileName", { link = "LspResultFile" })
 
     --- Signs text
-    set_hl(0, "DiagnosticSignWarn", { fg = "#FFFF80" })
-    set_hl(0, "DiagnosticSignHint", { fg = "#80FFEA" })
-    set_hl(0, "DiagnosticSignError", { fg = "#FF9580" })
-    set_hl(0, "DiagnosticSignInfo", { fg = "#2C763B" })
+    set_hl(0, "DiagnosticSignWarn", { fg = COLORS.yellow })
+    set_hl(0, "DiagnosticSignHint", { fg = COLORS.cyan })
+    set_hl(0, "DiagnosticSignError", { fg = COLORS.red })
+    set_hl(0, "DiagnosticSignInfo", { fg = COLORS.dark_green })
 
     set_hl(0, "LspInlayHint", { fg = "yellow" }) -- effect ? check when know :)
-    set_hl(0, "LspReferenceText", { bg = "#414D58" })
-    set_hl(0, "LspReferenceRead", { bg = "#414D58" })
-    set_hl(0, "LspReferenceWrite", { bg = "#414D58" })
+    set_hl(0, "LspReferenceText", { bg = COLORS.dark_slate })
+    set_hl(0, "LspReferenceRead", { bg = COLORS.dark_slate })
+    set_hl(0, "LspReferenceWrite", { bg = COLORS.dark_slate })
     set_hl(0, "LspReferenceTarget", { reverse = true, italic = true }) -- effect on show Doc/ Def
 
     --------------------------------------------------------------------------------------------------------------------
@@ -157,12 +164,12 @@ function PluginManager:post_init()
 
         set_hl(0, "TelescopeMatching", { link = "DraculaPink" })
 
-        set_hl(0, "TelescopePromptCounter", { fg = "#AFAF85" })
+        set_hl(0, "TelescopePromptCounter", { fg = COLORS.khaki })
         set_hl(0, "TelescopePromptPrefix", { link = "DraculaLightGreen" })
 
-        set_hl(0, "TelescopeSelectionCaret", { fg = "#FF0000" })
+        set_hl(0, "TelescopeSelectionCaret", { fg = COLORS.pure_red })
 
-        --set_hl(0, "TelescopeSelection", {fg = "#FF0000"})
+        --set_hl(0, "TelescopeSelection", {fg = COLORS.pure_red})
         set_hl(0, "TelescopeMultiIcon", { link = "DraculaPink" })
     end
 
@@ -170,9 +177,9 @@ function PluginManager:post_init()
     --- Blink-cmp ---
     local has_blink_cmp, _ = pcall(require, "blink.cmp")
     if has_blink_cmp then
-        set_hl(0, "BlinkCmpMenuBorder", { fg = "#8AFF80" })
-        set_hl(0, "BlinkCmpDocBorder", { fg = "#9580FF" })
-        set_hl(0, "BlinkCmpItemIdx", { fg = "#02AEFF" })
+        set_hl(0, "BlinkCmpMenuBorder", { fg = COLORS.green })
+        set_hl(0, "BlinkCmpDocBorder", { fg = COLORS.purple })
+        set_hl(0, "BlinkCmpItemIdx", { fg = COLORS.sky_blue })
     end
 
     --------------------------------------------------------------------------------------------------------------------
@@ -181,6 +188,9 @@ function PluginManager:post_init()
     if has_which_key then
     ---@type table
         local wk = require("which-key")
+
+        -- Border of the popup (win.border in plugins/which_key.lua): the same purple as the other popups
+        set_hl(0, "WhichKeyBorder", { fg = COLORS.purple })
 
         wk.add({
             { "<leader>q", group = "Quit" },
