@@ -71,8 +71,33 @@ local function is_method_supported(client, method, bufnr)
 end
 
 
+-- Close the hover info window of the current buffer.
+---@return boolean true when a window was closed
+local function close_hover()
+    -- vim.lsp.util.open_floating_preview() stores the float's window id in the source buffer
+    local win = vim.b.lsp_floating_preview
+    if win and api.nvim_win_is_valid(win) then
+        api.nvim_win_close(win, true)
+        return true
+    end
+    return false
+end
+
+
+-- Show the hover info of the symbol under the cursor, or hide it when it is already shown.
+---@return void
+local function toggle_hover()
+    if not close_hover() then
+        -- 'winborder' is empty in this config, so without this the window has no border at all
+        lsp.buf.hover({ border = "rounded" })
+    end
+end
+
+
 return {
     highlight_symbol = highlight_symbol,
     check_triggeredChr = check_triggeredChr,
     is_method_supported = is_method_supported,
+    close_hover = close_hover,
+    toggle_hover = toggle_hover,
 }

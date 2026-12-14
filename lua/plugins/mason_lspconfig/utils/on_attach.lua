@@ -5,6 +5,12 @@ require("utils.constant")
 ---@type table
 local utils = require("plugins.mason_lspconfig.utils.utils")
 
+---@type table
+local jump = require("plugins.mason_lspconfig.utils.jump")
+
+---@type table
+local pickers = require("plugins.mason_lspconfig.utils.pickers")
+
 
 ---@type table
 local OPTS = DEFAULT_KEYMAP_OPTS
@@ -12,21 +18,52 @@ local OPTS = DEFAULT_KEYMAP_OPTS
 ---@type function
 local check_triggeredChr = utils.check_triggeredChr
 
+---@type function
+local lsp_references = pickers.lsp_references
 
+---@type function
+local lsp_implementations = pickers.lsp_implementations
+
+---@type function
+local lsp_document_symbols = pickers.lsp_document_symbols
+
+
+-- { modes, lhs }: mapped to <NOP>
 ---@type table
 local disabled_mappings = {
-    "grn",
-    "gra",
-    "grr",
-    "gri",
-    "grt",
-    "gO",
-    "K",
+    -- Neovim's default LSP mappings (replaced by the gb* / <C-l>* ones in on_attach)
+    { { "n" }, "grn" }, -- rename symbol          (use gbR)
+    { { "n" }, "gra" }, -- code action            (use gbca)
+    { { "n" }, "grr" }, -- references             (use gbr)
+    { { "n" }, "gri" }, -- implementation         (use gbi)
+    { { "n" }, "grt" }, -- type definition
+    { { "n" }, "gO" }, -- document symbols       (use gbs)
+    { { "n" }, "K" }, -- hover info             (use <C-Space>)
+
+    -- Type definition and declaration (go to definition is <C-l> / Ctrl+click)
+    { { "n" }, "gbd" }, -- type definition
+    { { "i" }, "<C-l>d" }, -- type definition (insert mode)
+
+    { { "n" }, "gbD" }, -- declaration, e.g. a C/C++ header prototype
+    { { "i" }, "<C-l>D" }, -- declaration (insert mode)
+
+    -- Hover info is <C-Space> in normal mode; signature help pops up by itself while typing
+    { { "n" }, "gbS" }, -- signature help
+    { { "n" }, "gbk" }, -- hover info
+    { { "i" }, "<C-l>k" }, -- hover info (insert mode)
+
+    -- Diagnostics
+    { { "n" }, "gd" }, -- would show the diagnostics of the current line in a floating window
+    -- (also Vim's own "go to local definition", unused here: use <C-l> / Ctrl+click)
+
+    -- Restart the language server (the :LspRestart command still works)
+    { { "n" }, "gblsprs" },
 }
 
 
 for _, mapping in pairs(disabled_mappings) do
-    keymap("n", mapping, "<NOP>")
+    local modes, lhs = unpack(mapping)
+    keymap(modes, lhs, "<NOP>")
 end
 
 
@@ -41,33 +78,32 @@ local on_attach = function(client, bufnr)
         { { "n" }, "gbca", lsp.buf.code_action, { desc = "Code Action", buffer = bufnr } },
         { { "i" }, "<C-l>ca", lsp.buf.code_action, { desc = "Code Action", buffer = bufnr } },
 
-        --overriden by require("telescope.builtin").lsp_references later
-        { { "n" }, "gbr", lsp.buf.references, { desc = "Reference", buffer = bufnr } },
-        { { "i" }, "<C-l>r", lsp.buf.references, { desc = "Reference", buffer = bufnr } },
 
-        -- overriden by require('telescope.builtin').lsp_implementations later
-        { { "n" }, "gbi", vim.lsp.buf.implementation, { desc = "Implementation", buffer = bufnr } },
-        { { "i" }, "<C-l>i", vim.lsp.buf.implementation, { desc = "Implementation", buffer = bufnr } },
+        -- References and implementations are listed in Telescope (searchable, with a preview)
+        { { "n" }, "gbr", lsp_references, { desc = "Reference", buffer = bufnr } },
+        { { "i" }, "<C-l>r", lsp_references, { desc = "Reference", buffer = bufnr } },
 
-        -- overriden by require('telescope.builtin').lsp_type_definitions later
-        { { "n" }, "gbd", lsp.buf.type_definition, { desc = "Definition", buffer = bufnr } },
-        { { "i" }, "<C-l>d", lsp.buf.type_definition, { desc = "Definition", buffer = bufnr } },
+        { { "n" }, "gbi", lsp_implementations, { desc = "Implementation", buffer = bufnr } },
+        { { "i" }, "<C-l>i", lsp_implementations, { desc = "Implementation", buffer = bufnr } },
 
-        { { "n" }, "gbD", lsp.buf.declaration, { desc = "Declaration", buffer = bufnr } },
-        { { "i" }, "<C-l>D", lsp.buf.declaration, { desc = "Declaration", buffer = bufnr } },
+        { { "n" }, "gbs", lsp_document_symbols, { desc = "Doc Symbols", buffer = bufnr } },
+        { { "i" }, "<C-l>s", lsp_document_symbols, { desc = "Doc Symbols", buffer = bufnr } },
 
-        { { "n" }, "gbs", lsp.buf.document_symbol, { desc = "Doc Symbols", buffer = bufnr } },
-        { { "i" }, "<C-l>s", lsp.buf.document_symbol, { desc = "Doc Symbols", buffer = bufnr } },
 
-        { { "n" }, "gbS", lsp.buf.signature_help, { desc = "Signature", buffer = bufnr } },
+        -- Like <C-Space> in insert mode (blink.cmp: show / hide the documentation): show or hide the hover info
+        { { "n" }, "<C-Space>", utils.toggle_hover, { desc = "Hover info (toggle)", buffer = bufnr } },
+        { { "n" }, "<Esc>", utils.close_hover, { desc = "Close hover info", buffer = bufnr } },
 
-        { { "n" }, "gbk", lsp.buf.hover, { desc = "Hover info", buffer = bufnr } },
-        { { "i" }, "<C-l>k", lsp.buf.hover, { desc = "Hover info", buffer = bufnr } },
 
-        { { "n" }, "gblsprs", ":LspRestart<CR>", { desc = "Restart LSP", buffer = bufnr } },
+        -- Like JetBrains: Ctrl+click jumps to the definition of the symbol under the mouse
+        -- (the <LeftMouse> first moves the cursor to the click); <C-l> does the same for the symbol under the cursor.
+        -- Go back (to where the last definition jump started) with the mouse back button or <C-h>;
+        -- see utils/jump.lua for why this is not <C-o>.
+        { { "n" }, "<C-LeftMouse>", "<LeftMouse><Cmd>lua require('plugins.mason_lspconfig.utils.jump').go_to_definition()<CR>", { desc = "Go to definition (click)", buffer = bufnr } },
+        { { "n" }, "<C-l>", jump.go_to_definition, { desc = "Go to definition", buffer = bufnr } },
 
-        -- Ddiagnostics
-        --{{"n"}, "gd", diagnostic.open_float, {desc = "Floated diagnostic", buffer = bufnr}}
+        { { "n" }, "<X1Mouse>", jump.back, { desc = "Jump back (mouse back button)", buffer = bufnr } },
+        { { "n" }, "<C-h>", jump.back, { desc = "Jump back", buffer = bufnr } },
     }
 
     for _, mapping in pairs(mappings) do
