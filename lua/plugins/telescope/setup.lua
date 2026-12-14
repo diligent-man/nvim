@@ -22,9 +22,13 @@ local default_setup = require("plugins.telescope.utils.default_setup").default_s
 return {
     "nvim-telescope/telescope.nvim",
     branch = "master",
+
     -- v0.2.0+ uses Neovim's own treesitter API; v0.1.x calls nvim-treesitter "master"-branch
     -- functions that no longer exist on its "main" branch (previews lose highlighting, errors).
-    version = "v0.2.2",
+    -- Pinned to a master commit instead of the v0.2.2 tag: v0.2.2 predates "offset_encoding is required now
+    -- in make_position_params" (2eca9ba), so lsp_references / lsp_implementations crash on Neovim 0.13.
+    -- Go back to a release tag once one includes that fix.
+    commit = "1e1bab730218eaf97fce743be3f56e51075928ac",
     pin = true,
 
     dependencies = {
