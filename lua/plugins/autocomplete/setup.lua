@@ -156,14 +156,10 @@ return {
                 end,
 
                 -- optionally inherit from the `default` sources
+                -- Note: markview.nvim registers its own "markview" provider (callouts, checkboxes) and
+                -- appends it to the markdown sources, so don't declare it here (duplicate id => assert error).
                 per_filetype = {
                     -- lua = { inherit_defaults = true, 'lsp', 'path' },
-                    markdown = {"markview", "snippets", "lsp", "path", "buffer"},
-                },
-
-                providers = {
-                    -- Callouts (> [!NOTE]...) and checkboxes, from markview.nvim
-                    markview = {name = "Markview", module = "blink-markview"},
                 },
             },
 
