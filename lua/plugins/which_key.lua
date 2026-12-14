@@ -16,6 +16,17 @@ return {
         preset = "classic",
         delay = 0,
 
+        -- Keys disabled with <NOP> (see disabled_mappings in mason_lspconfig/utils/on_attach.lua) are still
+        -- mappings, so they would be listed; hide them.
+        ---@param mapping table
+        ---@return boolean
+        filter = function(mapping)
+            -- Neovim reports a <NOP> mapping with an empty rhs
+            local is_nop = (mapping.rhs == "" or (type(mapping.rhs) == "string" and mapping.rhs:lower() == "<nop>"))
+                and mapping.callback == nil
+            return not is_nop
+        end,
+
         plugins = {
             presets = {
                 windows = false,
@@ -27,6 +38,7 @@ return {
 
         win =
         {
+            border = "rounded", -- the color is WhichKeyBorder (see utils/PluginManager.lua)
             wo = {
                 -- value between 0-100 0 for fully opaque and 100 for fully transparent
                 winblend = 0
