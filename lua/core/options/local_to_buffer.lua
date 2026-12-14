@@ -73,8 +73,8 @@ o.includeexpr = ""
 o.infercase = false
 o.iskeyword = "@,48-57,_,192-255"
 o.keymap = ""
-o.lisp = true
-o.lispoptions = ""
+-- 'lisp' left at its default (off): when set, Vim ignores 'indentexpr', so `=` and auto-indent
+-- would use Lisp rules in every filetype.
 o.matchpairs = "(:),{:},[:]"
 --bo.modeline -- left as default
 o.modifiable = true

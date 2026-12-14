@@ -22,7 +22,9 @@ local default_setup = require("plugins.telescope.utils.default_setup").default_s
 return {
     "nvim-telescope/telescope.nvim",
     branch = "master",
-    version = "v0.1.8",
+    -- v0.2.0+ uses Neovim's own treesitter API; v0.1.x calls nvim-treesitter "master"-branch
+    -- functions that no longer exist on its "main" branch (previews lose highlighting, errors).
+    version = "v0.2.2",
     pin = true,
 
     dependencies = {

@@ -17,7 +17,9 @@
   (#set! priority 101))
 
 ; Only real braces: the "{" "}" of f-string fields keep their own color (PY.FSTRING_FRAGMENT_BRACES)
-[
+; (A predicate after a top-level [...] would become its own empty pattern, so the priority
+; is set inside the pattern.)
+([
   (dictionary
     [
       "{"
@@ -39,7 +41,7 @@
       "}"
     ] @punctuation.bracket.curly)
 ]
-(#set! priority 101)
+  (#set! priority 101))
 
 ; Dunder names: PY.PREDEFINED_USAGE (__name__, obj.__dict__, super().__init__())
 ; Upstream tags __name__ like None (@constant.builtin), and "def __init__" like a class call.

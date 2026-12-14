@@ -1,83 +1,149 @@
+--[[
+  nvim-treesitter, "main" branch: a rewrite of the archived "master" branch.
+
+  It only installs parsers and queries; the features are Neovim's own and are turned on here
+  per buffer (FileType autocmd), replacing master's `highlight` / `indent` modules:
+    highlight: vim.treesitter.start(), plus regex syntax (master's additional_vim_regex_highlighting)
+    indent:    nvim-treesitter's indentexpr (experimental upstream), except INDENT_DISABLED
+
+  Requirements: Neovim >= 0.12, tar, curl, a C compiler and tree-sitter-cli >= 0.26.1
+  (prebuilt binary from https://github.com/tree-sitter/tree-sitter/releases, not npm).
+  Parsers live in stdpath("data")/site/parser. After updating the plugin, run :TSUpdate (`build` does it).
+]]
+
+---@type string[]
+local PARSERS = {
+    -- Main lang
+    "python",
+
+    "cpp",
+    "cmake",
+
+    "lua",
+    "ruby",
+    "java",
+
+    -- ops
+    "bash",
+    "powershell",
+
+    -- config
+    "yaml",
+    "dockerfile",
+    "gitignore",
+
+    -- docs (markview.nvim)
+    "markdown",
+    "markdown_inline",
+    "html",
+}
+
+-- Languages whose treesitter indentation is worse than Vim's own.
+-- java: switch-case bodies, method chains and unclosed calls mis-indented;
+-- yaml: a nested key typed under `key:` gets no indent;
+-- bash: a new `case` branch typed is not indented (tested Dec 2026, nvim-treesitter main).
+---@type string[]
+local INDENT_DISABLED = {"python", "css", "ruby", "java", "yaml", "bash"}
+
+
+---@type string
+local TS_INDENTEXPR = "v:lua.require'nvim-treesitter'.indentexpr()"
+
+
+-- Undo attach() when a buffer's filetype changes to one without a parser (e.g. :set ft=json on a
+-- Python buffer); otherwise the old language's highlighter and regex syntax would keep running.
+---@param buf integer
+---@return void
+local function detach(buf)
+    if vim.treesitter.highlighter.active[buf] then
+        vim.treesitter.stop(buf)  -- also re-applies the regex syntax of the new filetype
+    end
+    if vim.bo[buf].indentexpr == TS_INDENTEXPR then
+        vim.bo[buf].indentexpr = ""
+    end
+end
+
+
+---@param buf integer
+---@return void
+local function attach(buf)
+    local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
+    if not lang or not pcall(vim.treesitter.start, buf, lang) then
+        detach(buf)  -- no parser for this filetype
+        return
+    end
+
+    -- start() turns regex syntax off; keep it underneath, as master's
+    -- additional_vim_regex_highlighting did (the colorscheme's after/syntax files use it).
+    -- Exception: markdown. Neovim's own ftplugin/markdown.lua and markview start treesitter again
+    -- after this autocmd, which turns regex syntax back off; treesitter colors are unaffected.
+    vim.bo[buf].syntax = "ON"
+
+    if vim.tbl_contains(INDENT_DISABLED, lang) or not vim.treesitter.query.get(lang, "indents") then
+        if vim.bo[buf].indentexpr == TS_INDENTEXPR then
+            vim.bo[buf].indentexpr = ""  -- left over from a previous filetype
+        end
+    else
+        vim.bo[buf].indentexpr = TS_INDENTEXPR
+    end
+end
+
+
 return {
     "nvim-treesitter/nvim-treesitter",
-    branch = "master",
-    tag = "v0.10.0",
+    branch = "main",
 
-    lazy = false,
+    lazy = false,  -- the main branch does not support lazy-loading
     build = ":TSUpdate",
 
-    -- Compatibility fix, runs before nvim-treesitter loads.
-    -- The "master" branch is archived (May 2025) and older than Neovim 0.13. Its query handlers
-    -- (set-lang-from-info-string!, downcase!, nth?, ...) register with `all = false`, which older
-    -- Neovim honored by passing one node per capture; newer Neovim always passes a list of nodes,
-    -- so they crash (e.g. on every fenced code block in Markdown). This hands such handlers a
-    -- single node again. Remove it after moving to nvim-treesitter's "main" branch.
-    init = function()
-        local query = vim.treesitter.query
-
-        ---@param match table<integer, TSNode|TSNode[]>
-        ---@return table<integer, TSNode>
-        local function last_node_per_capture(match)
-            local single = {}
-            for capture_id, nodes in pairs(match) do
-                single[capture_id] = type(nodes) == "table" and nodes[#nodes] or nodes
-            end
-            return single
-        end
-
-        for _, register in ipairs({"add_directive", "add_predicate"}) do
-            local original = query[register]
-            query[register] = function(name, handler, opts)
-                if type(opts) == "table" and opts.all == false then
-                    local wrapped = handler
-                    handler = function(match, ...)
-                        return wrapped(last_node_per_capture(match), ...)
-                    end
-                end
-                return original(name, handler, opts)
-            end
-        end
-    end,
-
     config = function()
-        local treesitter = require("nvim-treesitter.configs")
+        -- Parsers are installed into stdpath("data")/site. On a fresh machine that folder does not
+        -- exist yet when lazy.nvim builds 'runtimepath', so it is left out and newly installed
+        -- parsers stay invisible until the next start. Create it and make sure it is on the rtp.
+        local site = vim.fs.joinpath(vim.fn.stdpath("data"), "site")
+        vim.fn.mkdir(site, "p")
+        if not vim.tbl_contains(vim.opt.runtimepath:get(), site) then
+            vim.opt.runtimepath:prepend(site)
+        end
 
-        treesitter.setup({
-            highlight = {
-                enable = true,
-                additional_vim_regex_highlighting = true
-            },
+        local treesitter = require("nvim-treesitter")
+        treesitter.setup()
 
-            indent = {
-                enable = true,
-                disable = {"python", "css", "ruby"}
-            },
+        -- The CLI lives in ~/.local/bin, which may not be on the login PATH on a fresh machine
+        require("utils.path").ensure_local_bin_on_path()
 
-            ensure_installed = {
-                -- Main lang
-                "python",
+        if vim.fn.executable("tree-sitter") == 1 then
+            -- Async; a no-op for parsers already installed. When it finishes (on a fresh machine:
+            -- after building the parsers), attach buffers that were opened without one.
+            treesitter.install(PARSERS):await(function()
+                vim.schedule(function()
+                    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+                        if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype ~= ""
+                            and not vim.treesitter.highlighter.active[buf] then
+                            attach(buf)
+                        end
+                    end
+                end)
+            end)
+        else
+            vim.notify(
+                "[nvim-treesitter] tree-sitter CLI not found, so parsers cannot be installed.\n"
+                .. "Install tree-sitter-cli >= 0.26.1 (GitHub release binary, not npm) into ~/.local/bin.",
+                vim.log.levels.WARN)
+        end
 
-                "cpp",
-                "cmake",
-
-                "lua",
-                "ruby",
-                "java",
-
-                -- ops
-                "bash",
-                "powershell",
-
-                -- config
-                "yaml",
-                "dockerfile",
-                "gitignore",
-
-                -- docs (markview.nvim; "latex" would also need the tree-sitter CLI)
-                "markdown",
-                "markdown_inline",
-                "html"
-            }
+        vim.api.nvim_create_autocmd("FileType", {
+            group = vim.api.nvim_create_augroup("TreesitterAttach", {clear = true}),
+            callback = function(args)
+                attach(args.buf)
+            end,
         })
+
+        -- Buffers opened before this plugin loaded (e.g. `nvim file.py`) already had their FileType event
+        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+            if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype ~= "" then
+                attach(buf)
+            end
+        end
     end
 }

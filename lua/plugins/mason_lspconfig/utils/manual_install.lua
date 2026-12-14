@@ -9,18 +9,8 @@
   version as its argument. Neovim is not blocked; a notification reports the result.
 ]]
 
----@type string
-local LOCAL_BIN = vim.fn.expand("~/.local/bin")
-
-
--- ~/.local/bin is only added to PATH at login if it existed then; on a fresh machine it is
--- created by the install, so make sure Neovim (and the servers it starts) can see it.
-local function ensure_local_bin_on_path()
-    local path = vim.env.PATH or ""
-    if not (":" .. path .. ":"):find(":" .. LOCAL_BIN .. ":", 1, true) then
-        vim.env.PATH = LOCAL_BIN .. ":" .. path
-    end
-end
+---@type function
+local ensure_local_bin_on_path = require("utils.path").ensure_local_bin_on_path
 
 
 ---@param server string
