@@ -158,10 +158,13 @@ return {
                 -- optionally inherit from the `default` sources
                 per_filetype = {
                     -- lua = { inherit_defaults = true, 'lsp', 'path' },
+                    markdown = {"markview", "snippets", "lsp", "path", "buffer"},
                 },
 
-
-                --providers = {}
+                providers = {
+                    -- Callouts (> [!NOTE]...) and checkboxes, from markview.nvim
+                    markview = {name = "Markview", module = "blink-markview"},
+                },
             },
 
             cmdline = {},

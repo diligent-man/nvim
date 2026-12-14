@@ -186,6 +186,9 @@ function PluginManager:post_init()
             {"<leader>ws", group = "HSplit"},
             {"<leader>wv", group = "VSplit"},
 
+            -- Markview
+            {"<leader>M", group = "Markdown"},
+
             -- NvimTree
             {"<leader>e", group = "Explorer"},
             {"<leader>es", group = "HSplit Open"},

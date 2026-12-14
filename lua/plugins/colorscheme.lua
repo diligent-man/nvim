@@ -11,4 +11,3 @@ return {
         g.dracula_colorterm = 0
     end
 }
-

@@ -77,10 +77,12 @@ local servers =
         doc = "https://projects.eclipse.org/projects/eclipse.jdt.ls",
         default_cfg = "https://github.com/neovim/nvim-lspconfig/blob/master/lua/lspconfig/configs/jdtls.lua",
 
-        -- Mason's registry points at a deleted Eclipse snapshot, so jdtls is installed by hand:
-        -- ~/App/jdtls-1.64.0 (milestone build), symlinked as ~/.local/bin/jdtls.
-        -- To go back to Mason later, delete this line and run :MasonUpdate.
+        -- Mason's registry points at a deleted Eclipse snapshot, so jdtls is installed outside Mason:
+        -- scripts/install_jdtls.sh puts the milestone build in ~/App/jdtls-<version> and a
+        -- ~/.local/bin/jdtls wrapper (runs it on Java 25). It runs automatically when jdtls is missing.
+        -- To go back to Mason later, delete these two lines and run :MasonUpdate.
         install_method = "manual",
+        manual = {cmd = "jdtls", script = "scripts/install_jdtls.sh"},
         opts = {
             filetypes = {"java"},
             root_markers = {

@@ -30,7 +30,8 @@ return {
             if install_method == nil then
                 list_extend(ensure_installed, {string.format("%s@%s", server, cfg.version)})
             elseif install_method == "manual" then
-                -- Installed outside Mason (binary on PATH); nothing to install here.
+                -- Installed outside Mason: run the server's install script if its command is missing.
+                require("plugins.mason_lspconfig.utils.manual_install").ensure_installed(server, cfg)
             else
                 -- Refresh first: on a fresh install the registry is empty and get_package() throws.
                 mason_registry.refresh(function()
