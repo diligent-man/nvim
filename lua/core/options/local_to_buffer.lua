@@ -10,17 +10,17 @@ require("utils.alias")
 
 ---------------------------------------------------------------------------------------------------------------------------
 --- Scrolling ---
-o.scrollback = 10000  -- max lines kept beyond the visible screen & deleted if new lines exceed this limit. Only terminal buffer
+o.scrollback = 10000 -- max lines kept beyond the visible screen & deleted if new lines exceed this limit. Only terminal buffer
 ------------------------------------------------------------------------------------------------------------------------
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Indentation ---
 o.tabstop = 4
-o.shiftwidth = 4  -- Indent have width of 4
-o.softtabstop = -1  -- # cols for a <Tab>. O for off feature
-o.expandtab = true  -- convert <Tab> to <Space>
-o.autoindent = false  -- copy indent from current to new line (use smartindent instead)
-o.smartindent = true  -- use softtabstop instead
+o.shiftwidth = 4 -- Indent have width of 4
+o.softtabstop = -1 -- # cols for a <Tab>. O for off feature
+o.expandtab = true -- convert <Tab> to <Space>
+o.autoindent = false -- copy indent from current to new line (use smartindent instead)
+o.smartindent = true -- use softtabstop instead
 
 o.indentexpr = ""
 o.indentkeys = "0{,0},0),0],:,0#,!^F,o,O,e"

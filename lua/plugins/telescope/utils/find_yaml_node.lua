@@ -44,7 +44,7 @@ local function gen_from_yaml_nodes(opts)
     }
 
     local make_display = function(entry)
-        return displayer {
+        return displayer{
             { entry.lnum, "TelescopeResultsSpecialComment" },
             { entry.text, function() return {} end },
         }
@@ -80,7 +80,7 @@ local yaml_symbols = function(opts)
     -- return result
     pickers.new(opts, {
         prompt_title = "YAML symbols",
-        finder = finders.new_table {
+        finder = finders.new_table{
             results = result,
             entry_maker = opts.entry_maker or gen_from_yaml_nodes(opts),
         },

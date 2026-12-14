@@ -22,13 +22,13 @@ return {
     "nvim-treesitter/nvim-treesitter",
     branch = "main",
 
-    lazy = false,  -- the main branch does not support lazy-loading
+    lazy = false, -- the main branch does not support lazy-loading
     build = ":TSUpdate",
 
     config = function()
-        -- Parsers are installed into stdpath("data")/site. On a fresh machine that folder does not
-        -- exist yet when lazy.nvim builds 'runtimepath', so it is left out and newly installed
-        -- parsers stay invisible until the next start. Create it and make sure it is on the rtp.
+    -- Parsers are installed into stdpath("data")/site. On a fresh machine that folder does not
+    -- exist yet when lazy.nvim builds 'runtimepath', so it is left out and newly installed
+    -- parsers stay invisible until the next start. Create it and make sure it is on the rtp.
         local site = vim.fs.joinpath(vim.fn.stdpath("data"), "site")
         vim.fn.mkdir(site, "p")
         if not vim.tbl_contains(vim.opt.runtimepath:get(), site) then
@@ -42,13 +42,13 @@ return {
         require("utils.path").ensure_local_bin_on_path()
 
         if vim.fn.executable("tree-sitter") == 1 then
-            -- Async; a no-op for parsers already installed. When it finishes (on a fresh machine:
-            -- after building the parsers), attach buffers that were opened without one.
+        -- Async; a no-op for parsers already installed. When it finishes (on a fresh machine:
+        -- after building the parsers), attach buffers that were opened without one.
             treesitter.install(PARSERS):await(function()
                 vim.schedule(function()
                     for _, buf in ipairs(vim.api.nvim_list_bufs()) do
                         if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype ~= ""
-                            and not vim.treesitter.highlighter.active[buf] then
+                        and not vim.treesitter.highlighter.active[buf] then
                             attach(buf)
                         end
                     end
@@ -56,13 +56,13 @@ return {
             end)
         else
             vim.notify(
-                "[nvim-treesitter] tree-sitter CLI not found, so parsers cannot be installed.\n"
-                .. "Install tree-sitter-cli >= 0.26.1 (GitHub release binary, not npm) into ~/.local/bin.",
-                vim.log.levels.WARN)
+            "[nvim-treesitter] tree-sitter CLI not found, so parsers cannot be installed.\n"
+            .. "Install tree-sitter-cli >= 0.26.1 (GitHub release binary, not npm) into ~/.local/bin.",
+            vim.log.levels.WARN)
         end
 
         vim.api.nvim_create_autocmd("FileType", {
-            group = vim.api.nvim_create_augroup("TreesitterAttach", {clear = true}),
+            group = vim.api.nvim_create_augroup("TreesitterAttach", { clear = true }),
             callback = function(args)
                 attach(args.buf)
             end,

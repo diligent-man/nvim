@@ -9,7 +9,7 @@ return {
     version = "v3.17.0",
     pin = true,
 
-    dependencies = {"echasnovski/mini.icons", version = "*"},
+    dependencies = { "echasnovski/mini.icons", version = "*" },
     event = "VeryLazy",
 
     opts = {
@@ -33,22 +33,22 @@ return {
             }
         },
 
-        layout = {spacing = 1},
-        keys = {scroll_down = "<c-j>", scroll_up = "<c-k>"},
+        layout = { spacing = 1 },
+        keys = { scroll_down = "<c-j>", scroll_up = "<c-k>" },
         icons =
         {
             rules =
             {
                 -- normal case for pattern
-                {pattern = "buffer", icon = "", color="orange"},
-                {pattern = "emoji", icon = "😀", color="yellow"},
-                {pattern = "nvim", icon = "", color="green"},
-                {pattern = "help", icon = "󰋖", color="purple"},
-                {pattern = "command", icon = "</>", color="silver"},
+                { pattern = "buffer", icon = "", color = "orange" },
+                { pattern = "emoji", icon = "😀", color = "yellow" },
+                { pattern = "nvim", icon = "", color = "green" },
+                { pattern = "help", icon = "󰋖", color = "purple" },
+                { pattern = "command", icon = "</>", color = "silver" },
 
-                {pattern = "register", icon = "📋", color="white"},
-                {pattern = "project", icon = "📚", color="lightred"},
-                {plugin = "nvim-tree.lua", pattern = "explorer", icon = "󰙅", color="yellow"},
+                { pattern = "register", icon = "📋", color = "white" },
+                { pattern = "project", icon = "📚", color = "lightred" },
+                { plugin = "nvim-tree.lua", pattern = "explorer", icon = "󰙅", color = "yellow" },
             }
         }
     },
@@ -57,7 +57,7 @@ return {
         {
             "<leader>?",
             function()
-                require("which-key").show({global = false})
+                require("which-key").show({ global = false })
             end,
             desc = "Sample",
         },

@@ -26,7 +26,7 @@ local servers =
         default_cfg = "https://github.com/neovim/nvim-lspconfig/blob/master/lua/lspconfig/configs/lua_ls.lua",
         opts =
         {
-            filetypes = {"lua"},
+            filetypes = { "lua" },
             root_markers = {
                 ".luarc.jsonc", ".luacheckrc", ".stylua.toml", "stylua.toml",
                 "selene.toml", "selene.yml", ".luarc.json", ".git"
@@ -41,7 +41,7 @@ local servers =
         install_method = "mason",
         opts =
         {
-            filetypes = {"lua"},
+            filetypes = { "lua" },
             root_markers = {
                 ".luarc.jsonc", ".luacheckrc", ".stylua.toml", "stylua.toml",
                 "selene.toml", "selene.yml", ".luarc.json", ".git"
@@ -67,8 +67,8 @@ local servers =
         doc = "https://clangd.llvm.org/",
         default_cfg = "https://github.com/neovim/nvim-lspconfig/blob/master/lua/lspconfig/configs/clangd.lua",
         opts = {
-            filetypes = {"c", "cpp", "objc", "objcpp", "cuda", "proto"},
-            root_markers = {".git"}
+            filetypes = { "c", "cpp", "objc", "objcpp", "cuda", "proto" },
+            root_markers = { ".git" }
         }
     },
 
@@ -82,9 +82,9 @@ local servers =
         -- ~/.local/bin/jdtls wrapper (runs it on Java 25). It runs automatically when jdtls is missing.
         -- To go back to Mason later, delete these two lines and run :MasonUpdate.
         install_method = "manual",
-        manual = {cmd = "jdtls", script = "scripts/install_jdtls.sh"},
+        manual = { cmd = "jdtls", script = "scripts/install_jdtls.sh" },
         opts = {
-            filetypes = {"java"},
+            filetypes = { "java" },
             root_markers = {
                 -- Multi-module projects
                 ".git", "build.gradle", "build.gradle.kts",
@@ -103,8 +103,8 @@ local servers =
         doc = "https://github.com/bash-lsp/bash-language-server?tab=readme-ov-file",
         default_cfg = "https://github.com/neovim/nvim-lspconfig/blob/master/lua/lspconfig/configs/bashls.lua",
         opts = {
-            filetypes = {"bash", "sh"},
-            root_markers = {".git"}
+            filetypes = { "bash", "sh" },
+            root_markers = { ".git" }
         }
     },
 
@@ -115,9 +115,9 @@ local servers =
         doc = "https://github.com/docker/docker-language-server",
         default_cfg = nil,
         opts = {
-            cmd = {"docker-language-server", "start", "--stdio"},
-            filetypes = {"dockerfile"},
-            root_markers = {"Dockerfile", ".git"}
+            cmd = { "docker-language-server", "start", "--stdio" },
+            filetypes = { "dockerfile" },
+            root_markers = { "Dockerfile", ".git" }
         }
     },
 
@@ -126,10 +126,10 @@ local servers =
         version = "v0.2.28",
         doc = "https://github.com/sqls-server/sqls?tab=readme-ov-file",
         default_cfg = "https://github.com/neovim/nvim-lspconfig/blob/master/lua/lspconfig/configs/sqls.lua",
-        supported_db = {"MySQL", "PostgreSQL", "SQLite3", "MSSQL", "H2", "Vertica"},
+        supported_db = { "MySQL", "PostgreSQL", "SQLite3", "MSSQL", "H2", "Vertica" },
         opts = {
-            filetypes = {"sql", "mysql"},
-            root_markers = {".git"}
+            filetypes = { "sql", "mysql" },
+            root_markers = { ".git" }
         }
     },
 
@@ -140,9 +140,9 @@ local servers =
         opts = {
             filetypes = {
                 "cmake",
-                "CMakeList.txt"  -- added
+                "CMakeList.txt" -- added
             },
-            root_markers = {".git"}
+            root_markers = { ".git" }
         }
     }
 }

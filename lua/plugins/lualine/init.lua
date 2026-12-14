@@ -13,7 +13,7 @@ return {
 
     config = function()
         require("lualine").setup(
-                require("plugins.lualine.cosmic").config
+        require("plugins.lualine.cosmic").config
         )
     end
 }

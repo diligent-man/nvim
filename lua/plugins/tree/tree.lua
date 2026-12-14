@@ -9,7 +9,7 @@ return {
     pin = true,
 
     lazy = false,
-    dependencies = {"nvim-tree/nvim-web-devicons"},
+    dependencies = { "nvim-tree/nvim-web-devicons" },
 
     config = function()
         require("nvim-tree").
@@ -17,7 +17,7 @@ return {
         {
             on_attach = require("plugins.tree.keymap").on_attach,
 
-            hijack_cursor = true,  -- keep caret at first chr
+            hijack_cursor = true, -- keep caret at first chr
 
             -- These for "nvim-telescope/telescope-project.nvim"
             sync_root_with_cwd = true,
@@ -35,13 +35,13 @@ return {
             },
 
             renderer = {
-                indent_markers = {enable = true},
-                highlight_git = "all",  -- color group NvimTreeGit*HL (set later)
-                highlight_opened_files = "name",  -- color group NvimTreeOpenedHL (set later)
+                indent_markers = { enable = true },
+                highlight_git = "all", -- color group NvimTreeGit*HL (set later)
+                highlight_opened_files = "name", -- color group NvimTreeOpenedHL (set later)
 
                 icons =
                 {
-                    show = {hidden = true, modified = true},
+                    show = { hidden = true, modified = true },
 
                 }
             },
@@ -62,27 +62,27 @@ return {
             },
 
 
-            sort = {sorter = "case_sensitive"},
+            sort = { sorter = "case_sensitive" },
 
             actions =
             {
                 open_file =
                 {
                     -- Allow to pick window when select other files
-                    window_picker = {enable = true}
+                    window_picker = { enable = true }
                 }
             },
 
             actions =
             {
-                change_dir = {restrict_above_cwd = false},  -- due to "nvim-telescope/telescope-project.nvim"
-                expand_all = {exclude = {".git", "target", "build"}},
-                open_file = {window_picker = {chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"}}
+                change_dir = { restrict_above_cwd = false }, -- due to "nvim-telescope/telescope-project.nvim"
+                expand_all = { exclude = { ".git", "target", "build" } },
+                open_file = { window_picker = { chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" } }
             },
 
-            tab=
+            tab =
             {
-                sync = {open = true, close = true},
+                sync = { open = true, close = true },
             }
         }
     end

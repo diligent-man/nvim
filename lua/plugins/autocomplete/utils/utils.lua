@@ -2,7 +2,7 @@
 ---@param index number
 ---@return void
 local function accept(index, cmp)
-    cmp.accept({index = index})
+    cmp.accept({ index = index })
 end
 
 

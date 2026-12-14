@@ -21,15 +21,15 @@ return {
         event = "BufReadPre",
 
         opts = {
-            dir = std_path.state ..  sep .. "sessions",
+            dir = std_path.state .. sep .. "sessions",
             need = 0
         },
 
         keys = {
-            {"<leader>ps", function() persistence.load() end, desc = "Restore Session"},
-            {"<leader>pS", function() persistence.select() end,desc = "Select Session"},
-            {"<leader>pl", function() persistence.load({last = true}) end, desc = "Restore Last Session"},
-            {"<leader>pd", function() persistence.stop() end, desc = "Don't Save Current Session"},
+            { "<leader>ps", function() persistence.load() end, desc = "Restore Session" },
+            { "<leader>pS", function() persistence.select() end, desc = "Select Session" },
+            { "<leader>pl", function() persistence.load({ last = true }) end, desc = "Restore Last Session" },
+            { "<leader>pd", function() persistence.stop() end, desc = "Don't Save Current Session" },
         },
     },
 }

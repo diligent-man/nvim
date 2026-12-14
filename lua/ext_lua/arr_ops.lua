@@ -2,7 +2,7 @@
 ---@param ele: string | number
 ---@return boolean
 local function is_in(arr, ele)
-    ---@type boolean
+---@type boolean
     local flag = false
 
     for _, v in pairs(arr) do
@@ -19,7 +19,7 @@ end
 ---@param arr table
 ---@return table
 local function reverse(arr)
-    ---@type table
+---@type table
     local reversed = {}
 
     for i = #arr, 1, -1 do
@@ -33,7 +33,7 @@ end
 ---@param arr table
 ---@return table
 local function shuffle(arr)
-    ---@type number
+---@type number
     local n = #arr
 
     while n > 1 do
@@ -53,7 +53,7 @@ local function merge(...)
     local Output = {}
     local i = 1
 
-    for _, list in ipairs({...}) do
+    for _, list in ipairs({ ... }) do
         for _, item in ipairs(list) do
             table.insert(Output, i, item)
             i = i + 1

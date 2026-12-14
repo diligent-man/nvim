@@ -4,10 +4,10 @@ require("utils.alias")
 
 ---@type table
 local diagnostic_cfg = {
-    float = {border = "rounded", source = "if_many"},
+    float = { border = "rounded", source = "if_many" },
     update_in_insert = true, -- instead of on InsertLeave event
-    severity_sort = true,  -- ERROR > WARN > INFO > HINT
-    underline = false and {severity = diagnostic.severity.ERROR},
+    severity_sort = true, -- ERROR > WARN > INFO > HINT
+    underline = false and { severity = diagnostic.severity.ERROR },
 
     -- in-line diagnosed msg
     virtual_text = true and {
@@ -16,12 +16,12 @@ local diagnostic_cfg = {
         spacing = 0,
 
         ---@param diagnostic table
-        prefix = function (diagnostic)
+        prefix = function(diagnostic)
             return "" -- Add PEP (Python) later
         end,
 
         ---@param diagnostic table
-        suffix = function (diagnostic)
+        suffix = function(diagnostic)
             return "" -- Check later
         end,
 

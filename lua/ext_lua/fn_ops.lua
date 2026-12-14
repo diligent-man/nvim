@@ -1,10 +1,10 @@
 ---@param func function
 ---@return function
 local function partial(func, ...)
-    local fixed_args = {...}
+    local fixed_args = { ... }
 
     return function(...)
-        local remaining_args = {...}
+        local remaining_args = { ... }
 
         local all_args = {}
 

@@ -11,8 +11,8 @@ del_augr_by_name = api.nvim_del_augroup_by_name
 del_aucmd = api.nvim_del_autocmd
 cl_aucmds = api.nvim_clear_autocmds
 
-api_map = api.nvim_set_keymap  -- use set_keymap instead
-api_buff_map = api.nvim_buf_set_keymap  -- use set_keymap instead
+api_map = api.nvim_set_keymap -- use set_keymap instead
+api_buff_map = api.nvim_buf_set_keymap -- use set_keymap instead
 
 
 list_wins = api.nvim_list_wins
@@ -84,11 +84,11 @@ del_map = vim.keymap.del
 
 
 -- Options
-o = vim.opt  -- special option interface for OOP-oriented config in Lua
-lo = vim.opt_local  -- equi :setlocal
-go = vim.opt_global  -- equi :setglobal
-bo = vim.bo  -- equi :setlocal to current buffer
-wo = vim.wo  -- equi :setlocal to current window
+o = vim.opt -- special option interface for OOP-oriented config in Lua
+lo = vim.opt_local -- equi :setlocal
+go = vim.opt_global -- equi :setglobal
+bo = vim.bo -- equi :setlocal to current buffer
+wo = vim.wo -- equi :setlocal to current window
 
 
 -- Table
@@ -100,7 +100,7 @@ tbl_keys = vim.tbl_keys
 map = vim.tbl_map
 split = vim.split
 filter = vim.tbl_filter
-count =  vim.tbl_count
+count = vim.tbl_count
 
 contains = vim.tbl_contains
 isempty = vim.tbl_isempty
@@ -109,7 +109,7 @@ extend = vim.tbl_extend
 deep_extend = vim.tbl_deep_extend
 
 -- List
-list_extend= vim.list_extend
+list_extend = vim.list_extend
 
 
 -- libUV

@@ -32,7 +32,7 @@ end
 
 ---@return string
 local function make_title_str()
-    ---@type table
+---@type table
     sys_info = os_uname()
 
     ---@type table
@@ -57,11 +57,11 @@ end
 ---@param arg string
 ---@return void
 local function open_help_next_tab(arg)
-    -- Priority: Nvim user-defined cmd called > Directly called
+-- Priority: Nvim user-defined cmd called > Directly called
     local topic = arg.args or arg or ""
 
     if topic:len() == 0 then
-       notifier:notify("Get empty topic for help redirect to help.txt", "WARN", {"open_help_next_tab"})
+        notifier:notify("Get empty topic for help redirect to help.txt", "WARN", { "open_help_next_tab" })
     end
 
     vicmd("tab help " .. topic)

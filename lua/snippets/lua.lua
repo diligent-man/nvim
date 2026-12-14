@@ -58,23 +58,23 @@ local fn_snip = function(values)
     local nodes = {}
     for idx, param in ipairs(params) do
         table.insert(
-                nodes,
-                sn(
-                        idx,
-                        fmt(
-                                string.format("%s---@param {} {}", idx==1 and "\n" or "\n\n"),
-                                { t(param), i(1, "dtype")}
-                        )
-                )
+        nodes,
+        sn(
+        idx,
+        fmt(
+        string.format("%s---@param {} {}", idx == 1 and "\n" or "\n\n"),
+        { t(param), i(1, "dtype") }
+        )
+        )
         )
     end
 
     table.insert(
-            nodes,
-            sn(
-                    #nodes + 1,
-                    fmt("\n\n---@return {}", { i(1, "return_type") })
-            )
+    nodes,
+    sn(
+    #nodes + 1,
+    fmt("\n\n---@return {}", { i(1, "return_type") })
+    )
     )
     return sn(nil, nodes)
 end
@@ -95,24 +95,24 @@ ls.add_snippets(ft, {
         trig = "req",
         desc = "Import package/ module"
     }, c(1,
-            {
-                fmt([[require("{}")]], {
-                    i(1, "package_or_module_name")
-                }),
+    {
+        fmt([[require("{}")]], {
+            i(1, "package_or_module_name")
+        }),
 
-                fmt([[
+        fmt([[
                 ---@type {}
                 local {} = require("{}")
                 ]], {
-                    i(1, "type"),
-                    f(function(values)
-                        local value = values[1][1]
-                        local path = split(value, "%.")
-                        return path[#path]
-                    end, { 2 }),
-                    i(2, "package_or_module_name")
-                })
-            }
+            i(1, "type"),
+            f(function(values)
+                local value = values[1][1]
+                local path = split(value, "%.")
+                return path[#path]
+            end, { 2 }),
+            i(2, "package_or_module_name")
+        })
+    }
     ))
 })
 ls.add_snippets(ft, {
@@ -120,12 +120,12 @@ ls.add_snippets(ft, {
         trig = "var",
         desc = "Declare variable",
     },
-            c(1,
-                    {
-                        make_var(true),
-                        make_var(false)
-                    }
-            )
+    c(1,
+    {
+        make_var(true),
+        make_var(false)
+    }
+    )
     )
 })
 ls.add_snippets(ft, {
@@ -133,22 +133,22 @@ ls.add_snippets(ft, {
         trig = "forn",
         desc = "Numeric-for"
     }, c(1,
-            {
-                fmt("for {} = {}, {}, {} do\n\t {}\n end", {
-                    i(1, "i"),
-                    i(2, "begin"),
-                    i(3, "end"),
-                    i(4, "incr"),
-                    i(5, "code")
-                }),
+    {
+        fmt("for {} = {}, {}, {} do\n\t {}\n end", {
+            i(1, "i"),
+            i(2, "begin"),
+            i(3, "end"),
+            i(4, "incr"),
+            i(5, "code")
+        }),
 
-                fmt("for {} = {}, {} do\n\t {}\n end", {
-                    i(1, "i"),
-                    i(2, "begin"),
-                    i(3, "end"),
-                    i(4, "code")
-                })
-            }
+        fmt("for {} = {}, {} do\n\t {}\n end", {
+            i(1, "i"),
+            i(2, "begin"),
+            i(3, "end"),
+            i(4, "code")
+        })
+    }
     ))
 })
 ls.add_snippets(ft, {
@@ -156,38 +156,38 @@ ls.add_snippets(ft, {
         trig = "if",
         desc = "If/ If-else"
     }, c(1,
-            {
-                fmt([[if {} then
+    {
+        fmt([[if {} then
     {}
 end]], {
-                    i(1, "cond"),
-                    i(2, "code"),
-                }),
+            i(1, "cond"),
+            i(2, "code"),
+        }),
 
-                fmt([[if {} then
+        fmt([[if {} then
     {}
 else
     {}
 end]], {
-                    i(1, "cond"),
-                    i(2, "code"),
-                    i(3, "code"),
-                }),
+            i(1, "cond"),
+            i(2, "code"),
+            i(3, "code"),
+        }),
 
-                fmt([[if {} then
+        fmt([[if {} then
     {}
 elseif {} then
     {}
 else
     {}
 end]], {
-                    i(1, "cond"),
-                    i(2, "code"),
-                    i(3, "cond"),
-                    i(4, "code"),
-                    i(5, "code")
-                })
-            }
+            i(1, "cond"),
+            i(2, "code"),
+            i(3, "cond"),
+            i(4, "code"),
+            i(5, "code")
+        })
+    }
     ))
 })
 ls.add_snippets(ft, {
@@ -195,40 +195,40 @@ ls.add_snippets(ft, {
         trig = "fn",
         desc = "Make function",
     },
-            fmt(fn_template, {
-                d(3, fn_snip, {2}),
-                i(1, "name"),
-                i(2, "vals"),
-                i(4, "Your code")
-            }))
+    fmt(fn_template, {
+        d(3, fn_snip, { 2 }),
+        i(1, "name"),
+        i(2, "vals"),
+        i(4, "Your code")
+    }))
 })
 ls.add_snippets(ft, {
     s({
         trig = "cls",
         desc = "Make class",
     },
-            fmt([[---@class {}
+    fmt([[---@class {}
 ---@field
 {}]], {
-                i(1, "ClsName"),
-                d(2, function(values)
-                    ---@type string
-                    local param_str = values[1][1]:gsub(" ", "")
+        i(1, "ClsName"),
+        d(2, function(values)
+        ---@type string
+            local param_str = values[1][1]:gsub(" ", "")
 
-                    if param_str == "" then
-                        return sn(1, { t("") })
-                    end
+            if param_str == "" then
+                return sn(1, { t("") })
+            end
 
-                    ---@type string
-                    local param = split(param_str, ",")[1]
+            ---@type string
+            local param = split(param_str, ",")[1]
 
-                    ---@type table
-                    local nodes = {}
+            ---@type table
+            local nodes = {}
 
-                    table.insert(nodes, sn(#nodes + 1, fmta("local <> = {<>}\n\n\n", {t(param), i(1)})))
-                    table.insert(nodes, sn(#nodes + 1, fmt("{}.__index = {}\n\n\n\n", {t(param), t(param)})))
-                    table.insert(nodes, sn(#nodes + 1,
-                            fmta([[---@return <>
+            table.insert(nodes, sn(#nodes + 1, fmta("local <> = {<>}\n\n\n", { t(param), i(1) })))
+            table.insert(nodes, sn(#nodes + 1, fmt("{}.__index = {}\n\n\n\n", { t(param), t(param) })))
+            table.insert(nodes, sn(#nodes + 1,
+            fmta([[---@return <>
 function <>.new(<>)
     local obj = setmetatable({}, <>)
     return obj
@@ -236,13 +236,13 @@ end
 
 
 
-]], {t(param), t(param), i(1), t(param)})))
-                    table.insert(nodes, sn(#nodes + 1, fmta([[return {
+]], { t(param), t(param), i(1), t(param) })))
+            table.insert(nodes, sn(#nodes + 1, fmta([[return {
     <> = <>
 }
 
-]], {t(param), t(param)})))
-                    return sn(nil, nodes)
-                end, {1})
-            }))
+]], { t(param), t(param) })))
+            return sn(nil, nodes)
+        end, { 1 })
+    }))
 })

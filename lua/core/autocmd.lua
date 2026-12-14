@@ -60,17 +60,17 @@ cr_aucmd(
 -- Text highlighting ---
 ------------------------------------------------------------------------------------------------------------------------
 cr_aucmd(
-        {"TextYankPost"},
-        {
-            desc = "Highlight yanked text",
-            group = cr_augroup("YankHighlight", {clear = true}),
-            callback = function()
-                vim.highlight.on_yank({
-                    higroup = "IncSearch",
-                    timeout = 200,
-                })
-            end
-        }
+{ "TextYankPost" },
+{
+    desc = "Highlight yanked text",
+    group = cr_augroup("YankHighlight", { clear = true }),
+    callback = function()
+        vim.highlight.on_yank({
+            higroup = "IncSearch",
+            timeout = 200,
+        })
+    end
+}
 )
 
 
@@ -80,11 +80,11 @@ cr_aucmd(
 
 -- Enter insert mode when switching to terminal
 cr_aucmd("TermOpen", {
-  command = "setlocal listchars= nonumber norelativenumber nocursorline",
+    command = "setlocal listchars= nonumber norelativenumber nocursorline",
 })
 
 cr_aucmd("TermOpen", {
-  command = "startinsert"
+    command = "startinsert"
 })
 
 
@@ -93,109 +93,108 @@ cr_aucmd("TermOpen", {
 ---------------------------------------------------------------------------------------------------------------------------
 
 cr_aucmd(
-        {"BufWritePre"},
-        {
-            desc = [[
+{ "BufWritePre" },
+{
+    desc = [[
                      Add timestamp as extension to backup filename.
                      Timestamp format: Weekday-DateMonthYear-HourMinSec
                      Backup extension format: ".{Timestamp}.bak"
                      Number of bak files is guaranteed to not exceed "MAX_NUM_BAK_FILES"
                    ]],
-            pattern = "*",
-            callback = function()
-                -- Remove files exceeded MAX_NUM_BAK_FILES
-                local bak_fname = get_curr_buf_fpath():gsub(os_sep(), "%%")
+    pattern = "*",
+    callback = function()
+    -- Remove files exceeded MAX_NUM_BAK_FILES
+        local bak_fname = get_curr_buf_fpath():gsub(os_sep(), "%%")
 
-                ---@type table
-                local prev_bak_files = {}
+        ---@type table
+        local prev_bak_files = {}
 
-                ---@type PyScriptCaller
-                local py_script_caller = PyScriptCaller.new("fs.py", "list_dir", {o.backupdir:get()[1]}, "sync")
-                py_script_caller:exec()
+        ---@type PyScriptCaller
+        local py_script_caller = PyScriptCaller.new("fs.py", "list_dir", { o.backupdir:get()[1] }, "sync")
+        py_script_caller:exec()
 
-                ---@type table
-                local fnames = split(py_script_caller:get_result().stdout, "\n")
+        ---@type table
+        local fnames = split(py_script_caller:get_result().stdout, "\n")
 
-                for _, fname in ipairs(fnames) do
-                    if fname:find(bak_fname, 1, true) ~= nil then
-                        table.insert(prev_bak_files, fname)
-                    end
-                end
-
-                if #prev_bak_files > MAX_NUM_BAK_FILES then
-                    table.sort(prev_bak_files, function(fname1, fname2) return fname1 > fname2 end)
-
-                    for i = MAX_NUM_BAK_FILES + 1, #prev_bak_files, 1 do
-                        os.remove(o.backupdir:get()[1] .. prev_bak_files[i])
-                    end
-                end
-
-                -- Extension str appended to bak file
-                o.bex = string.format(".%s.bak", os.date("%w-%d%m%y-%H%M%S"))
+        for _, fname in ipairs(fnames) do
+            if fname:find(bak_fname, 1, true) ~= nil then
+                table.insert(prev_bak_files, fname)
             end
-        }
+        end
+
+        if #prev_bak_files > MAX_NUM_BAK_FILES then
+            table.sort(prev_bak_files, function(fname1, fname2) return fname1 > fname2 end)
+
+            for i = MAX_NUM_BAK_FILES + 1, #prev_bak_files, 1 do
+                os.remove(o.backupdir:get()[1] .. prev_bak_files[i])
+            end
+        end
+
+        -- Extension str appended to bak file
+        o.bex = string.format(".%s.bak", os.date("%w-%d%m%y-%H%M%S"))
+    end
+}
 )
 ------------------------------------------------------------------------------------------------------------------------
 --- Misc commands ---
 ---------------------------------------------------------------------------------------------------------------------------
 
 cr_aucmd(
-        {"CmdlineLeave"},
-        {
-            desc = "Trick to map :h and :help with usr-defined :H cmd.",
+{ "CmdlineLeave" },
+{
+    desc = "Trick to map :h and :help with usr-defined :H cmd.",
 
-            callback = function()
-                ---@type string
-                local inp_cmd = fn.getcmdline()
+    callback = function()
+    ---@type string
+        local inp_cmd = fn.getcmdline()
 
-                --[[
-                Matches: {
-                        h {topic}, help {topic},
-                        H {topic}, Help {topic}  --> prompt ERROR when run (fix later)
-                    }
-                --]]
-                ---@type boolean
-                local is_match = false
+        --[[
+        Matches: {
+                h {topic}, help {topic},
+                H {topic}, Help {topic}  --> prompt ERROR when run (fix later)
+            }
+        --]]
+        ---@type boolean
+        local is_match = false
 
-                ---@type table
-                local re = {
-                  cmd_begin = ":*",  -- '*' for multi-matching
-                  sep = "%s*",
-                  help_topic = "[a-zA-Z%-%._']*"
-                }
-
-                ---@type table
-                local cmd_variants = {"h[elp]*", "Help", "Hel", "He"}  -- shout not change this order
-
-                for i, variant in ipairs(cmd_variants) do
-                    local match_cond = string.format("^(%s%s)(%s)(%s)$", re.cmd_begin, variant, re.sep, re.help_topic)
-                    local _, _, topic = inp_cmd:match(match_cond)
-
-                    if topic ~= nil then
-                        if i > 1 then
-                            notifier:notify("E492 for :Help {topic} is currently in fix", "WARN")
-                        end
-
-                        open_help_next_tab(topic)
-                        is_match = true
-                    end
-
-                    if is_match then
-                        break
-                    end
-                end
-            end
+        ---@type table
+        local re = {
+            cmd_begin = ":*", -- '*' for multi-matching
+            sep = "%s*",
+            help_topic = "[a-zA-Z%-%._']*"
         }
-)
 
+        ---@type table
+        local cmd_variants = { "h[elp]*", "Help", "Hel", "He" } -- shout not change this order
+
+        for i, variant in ipairs(cmd_variants) do
+            local match_cond = string.format("^(%s%s)(%s)(%s)$", re.cmd_begin, variant, re.sep, re.help_topic)
+            local _, _, topic = inp_cmd:match(match_cond)
+
+            if topic ~= nil then
+                if i > 1 then
+                    notifier:notify("E492 for :Help {topic} is currently in fix", "WARN")
+                end
+
+                open_help_next_tab(topic)
+                is_match = true
+            end
+
+            if is_match then
+                break
+            end
+        end
+    end
+}
+)
 
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Cursor line ---
 ---------------------------------------------------------------------------------------------------------------------------
-cr_augroup("cursorline", {clear = true})
+cr_augroup("cursorline", { clear = true })
 
-cr_aucmd({ "WinEnter", "BufEnter"}, {
+cr_aucmd({ "WinEnter", "BufEnter" }, {
     group = "cursorline",
     desc = "Turn on cursorline when entering window/ buffer",
     callback = function()
@@ -204,7 +203,7 @@ cr_aucmd({ "WinEnter", "BufEnter"}, {
     end
 })
 
-cr_aucmd({"WinLeave", "BufLeave"}, {
+cr_aucmd({ "WinLeave", "BufLeave" }, {
     group = "cursorline",
     desc = "Turn off cursor line when leaving window/ buffer",
     callback = function()

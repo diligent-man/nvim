@@ -4,38 +4,38 @@ require("utils.alias")
 ---@param bufnr number
 ---@return void
 local function highlight_symbol(bufnr)
-    --Highlight references of the word under your cursor when your cursor rests there for a little while.
-    local group = cr_augroup("highlight_symbol", {clear = false})
+--Highlight references of the word under your cursor when your cursor rests there for a little while.
+    local group = cr_augroup("highlight_symbol", { clear = false })
 
-    cl_aucmds({buffer = bufnr, group = group})
+    cl_aucmds({ buffer = bufnr, group = group })
 
     cr_aucmd(
-            {"CursorHold", "CursorHoldI"},
-            {
-                group = group,
-                buffer = bufnr,
-                callback = lsp.buf.document_highlight
-            }
+    { "CursorHold", "CursorHoldI" },
+    {
+        group = group,
+        buffer = bufnr,
+        callback = lsp.buf.document_highlight
+    }
     )
 
     cr_aucmd(
-            {"CursorMoved", "CursorMovedI"},
-            {
-                group = group,
-                buffer = bufnr,
-                callback = lsp.buf.clear_references,
-            }
+    { "CursorMoved", "CursorMovedI" },
+    {
+        group = group,
+        buffer = bufnr,
+        callback = lsp.buf.clear_references,
+    }
     )
 
     cr_aucmd(
-            {"LspDetach"},
-            {
-                group = group,
-                callback = function(_)
-                    lsp.buf.clear_references()
-                    cl_aucmds{group = group, buffer = bufnr}
-                end
-            }
+    { "LspDetach" },
+    {
+        group = group,
+        callback = function(_)
+            lsp.buf.clear_references()
+            cl_aucmds{ group = group, buffer = bufnr }
+        end
+    }
     )
 end
 
@@ -62,11 +62,11 @@ end
 ---@param bufnr? integer some lsp support methods only in specific files
 ---@return boolean
 local function is_method_supported(client, method, bufnr)
-    -- This function resolves a difference between neovim nightly (version 0.11) and stable (version 0.10)
+-- This function resolves a difference between neovim nightly (version 0.11) and stable (version 0.10)
     if has("nvim-0.11") == 1 then
         return client:supports_method(method, bufnr)
     else
-        return client.supports_method(method, {bufnr = bufnr})
+        return client.supports_method(method, { bufnr = bufnr })
     end
 end
 

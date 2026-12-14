@@ -14,11 +14,11 @@ SIDESCROLLOFF_PERCENT = 0.15
 
 ---@type table
 ---@usage Keymap options for terminal-mode mappings. Currently unused.
-TERM_OPTS = {silent = true}
+TERM_OPTS = { silent = true }
 
 ---@type table
 ---@usage Default options for keymaps: non-recursive and no command echo.
-DEFAULT_KEYMAP_OPTS = {noremap = true, silent = true}
+DEFAULT_KEYMAP_OPTS = { noremap = true, silent = true }
 
 ---@type boolean
 ---@usage Whether the dashboard shows the week header (days of the week) instead of the plain one (see plugins/dashboard/dashboard.lua).

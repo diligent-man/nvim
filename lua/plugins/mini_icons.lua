@@ -3,23 +3,23 @@ return {
     version = "*",
     priority = 1000,
 
-    config = function ()
+    config = function()
         require("mini.icons").setup({
-              style = "glyph",
-              default = {
-                  lsp = {glyph = "🌐", hl = "MiniIconsAzure"},
-              },
-              lsp = {
-                  class = {glyph = "", hl = "DraculaSoftBlue"},
-                  constant = {glyph = "", hl = "MiniIconsOrange"},
-                  ["function"] = {glyph = "", hl = "MiniIconsRed"},
-                  keyword = {glyph = ""},
-                  module = {glyph = "", hl = "DraculaGrey"},
-                  method = {glyph = "", hl = "MiniIconsRed"},
-                  property = {glyph = "", hl = "MiniIconsPurple"},
-                  variable = {glyph = "", hl = "MiniIconsOrange"},
-                  text = {glyph = "", hl="DraculaWhite"},
-              }
+            style = "glyph",
+            default = {
+                lsp = { glyph = "🌐", hl = "MiniIconsAzure" },
+            },
+            lsp = {
+                class = { glyph = "", hl = "DraculaSoftBlue" },
+                constant = { glyph = "", hl = "MiniIconsOrange" },
+                ["function"] = { glyph = "", hl = "MiniIconsRed" },
+                keyword = { glyph = "" },
+                module = { glyph = "", hl = "DraculaGrey" },
+                method = { glyph = "", hl = "MiniIconsRed" },
+                property = { glyph = "", hl = "MiniIconsPurple" },
+                variable = { glyph = "", hl = "MiniIconsOrange" },
+                text = { glyph = "", hl = "DraculaWhite" },
+            }
         })
 
         MiniIcons.mock_nvim_web_devicons()

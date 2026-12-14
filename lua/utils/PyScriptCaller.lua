@@ -35,10 +35,10 @@ local PyScriptCaller = {
     __module = nil,
     __async_callback = nil,
 
-    __run_mode="sync",
+    __run_mode = "sync",
     __run_result = nil,
     __notifier = Notifier.new(),
-    __default_module_path = table.concat({std_path.config, "py"}, os_sep),
+    __default_module_path = table.concat({ std_path.config, "py" }, os_sep),
 }
 
 PyScriptCaller.__index = PyScriptCaller
@@ -72,7 +72,7 @@ function PyScriptCaller.new(module, fn, args, run_mode, async_callback)
 
     obj.__fn = fn
     obj.__args = args
-    obj.__module = table.concat({obj.__default_module_path, module}, os_sep)
+    obj.__module = table.concat({ obj.__default_module_path, module }, os_sep)
 
     obj.__run_mode = run_mode
     obj.__async_callback = async_callback
@@ -82,8 +82,8 @@ end
 
 ---@return void
 function PyScriptCaller:exec(opts)
-    opts = opts or {text=true}
-    local cmd = {"python3", self.__module, self.__fn}
+    opts = opts or { text = true }
+    local cmd = { "python3", self.__module, self.__fn }
 
     if self.__args ~= nil then
         cmd = list_extend(cmd, self.__args)

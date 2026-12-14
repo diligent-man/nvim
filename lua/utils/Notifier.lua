@@ -44,9 +44,9 @@ function Notifier:notify(msg, level, opts)
     else
         level = level:upper()
         assert(is_in(self.__log_levels, level) == true,
-                string.format("Invalid level. Should be in %s",
-                        get_keys(log.levels, true, "string")
-                )
+        string.format("Invalid level. Should be in %s",
+        get_keys(log.levels, true, "string")
+        )
         )
     end
 

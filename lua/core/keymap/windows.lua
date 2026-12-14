@@ -19,64 +19,64 @@ local OPTS = DEFAULT_KEYMAP_OPTS
 ---@type table
 local mappings = {
     --- Opening/ Closing ---
-    {{"n"}, "<leader>wvs", ":vs<CR>", {desc = "Vsplit"}},  -- number allowed (split with specified row)
-    {{"n"}, "<leader>wv<S-s>", ":vs", {desc = "Vsplit fnew"}},  -- Vsplit with entered new fname. Number allowed (//)
+    { { "n" }, "<leader>wvs", ":vs<CR>", { desc = "Vsplit" } }, -- number allowed (split with specified row)
+    { { "n" }, "<leader>wv<S-s>", ":vs", { desc = "Vsplit fnew" } }, -- Vsplit with entered new fname. Number allowed (//)
 
-    {{"n"}, "<leader>wsp", ":sp<CR>", {desc = "Hsplit"}},  -- number allowed (split with specified col)
-    {{"n"}, "<leader>ws<S-p>", ":sp", {desc = "Hsplit fnew"}},  -- Hsplit with entered new fname. Number allowed (//)
+    { { "n" }, "<leader>wsp", ":sp<CR>", { desc = "Hsplit" } }, -- number allowed (split with specified col)
+    { { "n" }, "<leader>ws<S-p>", ":sp", { desc = "Hsplit fnew" } }, -- Hsplit with entered new fname. Number allowed (//)
 
-    {{"n"}, "<leader>wo", "<C-w>o", {desc = "Close all except current"}},  -- Hsplit with entered new fname
+    { { "n" }, "<leader>wo", "<C-w>o", { desc = "Close all except current" } }, -- Hsplit with entered new fname
 
 
     --- Focusing ---
     -- number allowed (move n-th wins). Tips: 999 <leader>w<Left> for the leftmost win
-    {{"n"}, "<leader>w<Left>", "<C-w>h", {desc = "Focus left"}},
-    {{"n"}, "<leader>wh", "<C-w>h", {desc = "Focus left"}},
+    { { "n" }, "<leader>w<Left>", "<C-w>h", { desc = "Focus left" } },
+    { { "n" }, "<leader>wh", "<C-w>h", { desc = "Focus left" } },
 
     -- number allowed (//). Tips: 999 <leader>w<Right> for the rightmost win
-    {{"n"}, "<leader>w<Right>", "<C-w>l", {desc = "Focus right"}},
-    {{"n"}, "<leader>wl", "<C-w>l", {desc = "Focus right"}},
+    { { "n" }, "<leader>w<Right>", "<C-w>l", { desc = "Focus right" } },
+    { { "n" }, "<leader>wl", "<C-w>l", { desc = "Focus right" } },
 
     -- number allowed (//). Tips: 999 <leader>w<Down> for the bottommost win
-    {{"n"}, "<leader>w<Down>", "<C-w>j", {desc = "Focus down"}},
-    {{"n"}, "<leader>wj", "<C-w>j", {desc = "Focus down"}},
+    { { "n" }, "<leader>w<Down>", "<C-w>j", { desc = "Focus down" } },
+    { { "n" }, "<leader>wj", "<C-w>j", { desc = "Focus down" } },
 
     -- number allowed (//). Tips: 999 <leader>w<Up> for the topmost win
-    {{"n"}, "<leader>w<Up>", "<C-w>k", {desc = "Focus up"}},
-    {{"n"}, "<leader>wk", "<C-w>k", {desc = "Focus up"}},
+    { { "n" }, "<leader>w<Up>", "<C-w>k", { desc = "Focus up" } },
+    { { "n" }, "<leader>wk", "<C-w>k", { desc = "Focus up" } },
 
-    {{"n"}, "<leader>wt", "<C-w>t", {desc = "Focus top-left"}},
-    {{"n"}, "<leader>wb", "<C-w>b", {desc = "Focus bottom-right"}},
+    { { "n" }, "<leader>wt", "<C-w>t", { desc = "Focus top-left" } },
+    { { "n" }, "<leader>wb", "<C-w>b", { desc = "Focus bottom-right" } },
 
 
     --- Moving ---
-    {{"n"}, "<leader>w<M-r>", "<C-w>r", {desc = "Rot right"}},  -- col effect
-    {{"n"}, "<leader>w<M-S-r>", "<C-w><S-r>", {desc = "Rot left"}},  -- col effect
+    { { "n" }, "<leader>w<M-r>", "<C-w>r", { desc = "Rot right" } }, -- col effect
+    { { "n" }, "<leader>w<M-S-r>", "<C-w><S-r>", { desc = "Rot left" } }, -- col effect
 
     -- Swap with Nth win (counting from 1). Col effect. Number allowed
-    {{"n"}, "<leader>wx", "<C-w>x", {desc = "Win swap"}}, --
+    { { "n" }, "<leader>wx", "<C-w>x", { desc = "Win swap" } }, --
 
-    {{"n"}, "<leader>w<S-h>", "<C-w><S-h>", {desc = "Mov win far left"}},
-    {{"n"}, "<leader>w<S-l>", "<C-w><S-l>", {desc = "Mov win far right"}},
+    { { "n" }, "<leader>w<S-h>", "<C-w><S-h>", { desc = "Mov win far left" } },
+    { { "n" }, "<leader>w<S-l>", "<C-w><S-l>", { desc = "Mov win far right" } },
 
-    {{"n"}, "<leader>w<S-j>", "<C-w><S-j>", {desc = "Mov win bottom"}},
-    {{"n"}, "<leader>w<S-k>", "<C-w><S-k>", {desc = "Mov win top"}},
+    { { "n" }, "<leader>w<S-j>", "<C-w><S-j>", { desc = "Mov win bottom" } },
+    { { "n" }, "<leader>w<S-k>", "<C-w><S-k>", { desc = "Mov win top" } },
 
-    {{"n"}, "<leader>w<S-t>", "<C-w><S-t>", {desc = "Mov new tab"}},
+    { { "n" }, "<leader>w<S-t>", "<C-w><S-t>", { desc = "Mov new tab" } },
 
 
     --- Resizing ---
-    {{"n"}, "<leader>wre", "<C-w>=", {desc = "Equal"}},
-    {{"n"}, "<leader>wr_", "<C-w>_", {desc = "Full height"}},
-    {{"n"}, "<leader>wr|", "<C-w>|", {desc = "Full width"}},
+    { { "n" }, "<leader>wre", "<C-w>=", { desc = "Equal" } },
+    { { "n" }, "<leader>wr_", "<C-w>_", { desc = "Full height" } },
+    { { "n" }, "<leader>wr|", "<C-w>|", { desc = "Full width" } },
 
     -- Top origin (check moving direction later)
-    {{"n"}, "<C-M-j>", "<C-w>-", {desc = "Dec height"}},
-    {{"n"}, "<C-M-k>", "<C-w>+", {desc = "Inc height"}},
+    { { "n" }, "<C-M-j>", "<C-w>-", { desc = "Dec height" } },
+    { { "n" }, "<C-M-k>", "<C-w>+", { desc = "Inc height" } },
 
     -- Left origin (check moving direction later)
-    {{"n"}, "<C-M-h>", "<C-w><", {desc = "Dec width"}},
-    {{"n"}, "<C-M-l>", "<C-w>>", {desc = "Inc width"}},
+    { { "n" }, "<C-M-h>", "<C-w><", { desc = "Dec width" } },
+    { { "n" }, "<C-M-l>", "<C-w>>", { desc = "Inc width" } },
 }
 
 

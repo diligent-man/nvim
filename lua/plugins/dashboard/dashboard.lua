@@ -19,7 +19,7 @@ return {
     },
 
     opts = function()
-        ---@type LogoManager
+    ---@type LogoManager
         local logo_manager = LogoManager.new("ascii", 3)
 
         local opts = {
@@ -34,15 +34,15 @@ return {
 
             config = {
                 -- Center the Dashboard on the vertical (from top to bottom)
-                vertical_center =  true,
+                vertical_center = true,
                 disable_move = true,
 
                 header = logo_manager:get_logo(),
 
                 week_header = {
                     enable = WEEK_HEADER, --boolean use a week header
-                    concat = "",   --concat string after time string line
-                    append = {}    --table append after time string line
+                    concat = "", --concat string after time string line
+                    append = {} --table append after time string line
                 },
 
                 center = {
@@ -113,7 +113,7 @@ return {
 
                     ---@type string
                     local prompt = string.format("⚡ Neovim loaded %s/%s plugins in %.2f ms", stats.loaded, stats.count, ms)
-                    return {prompt}
+                    return { prompt }
                 end,
             },
         }
@@ -125,12 +125,12 @@ return {
         end
 
         -- Set color
-        set_hl(0, "DashboardHeader", {fg = "#52B65E"})
-        set_hl(0, "DashboardFooter", {fg = "#61974C"})
+        set_hl(0, "DashboardHeader", { fg = "#52B65E" })
+        set_hl(0, "DashboardFooter", { fg = "#61974C" })
 
-        set_hl(0, "DashboardDesc", {fg = "#FFF700"})
-        set_hl(0, "DashboardKey", {fg = "#FF80BF"})
-        set_hl(0, "DashboardIcon", {fg = "skyblue"})
+        set_hl(0, "DashboardDesc", { fg = "#FFF700" })
+        set_hl(0, "DashboardKey", { fg = "#FF80BF" })
+        set_hl(0, "DashboardIcon", { fg = "skyblue" })
         --set_hl(0, "DashboardShortCut", {fg = "#61974C"})
         return opts
     end

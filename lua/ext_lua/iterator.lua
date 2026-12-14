@@ -11,7 +11,7 @@ local function pairs_by_keys(t, fn)
     table.sort(copied_t, fn)
     local i = 0
 
-    local iter = function ()
+    local iter = function()
         i = i + 1
         if copied_t[i] == nil then
             return nil

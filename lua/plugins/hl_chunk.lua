@@ -3,12 +3,12 @@ return {
     verion = " v1.3.0",
     pin = true,
 
-    event = {"BufReadPre", "BufNewFile"},
+    event = { "BufReadPre", "BufNewFile" },
 
     config = function()
         require("hlchunk").setup({
-            blank = {enable = false},
-            line_num = {enable = false},
+            blank = { enable = false },
+            line_num = { enable = false },
             indent = {
                 delay = 200,
                 enable = true,
@@ -51,7 +51,7 @@ return {
                 style = "#61AFEF",
                 error_sign = true,
                 use_treesitter = true,
-                max_file_size = 1024 ^ 4,  -- 1TB
+                max_file_size = 1024^4, -- 1TB
 
                 chars = {
                     horizontal_line = "─",

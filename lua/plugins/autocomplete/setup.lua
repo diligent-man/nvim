@@ -16,18 +16,18 @@ return {
         'L3MON4D3/LuaSnip'
     },
 
-    config = function ()
+    config = function()
         require("blink.cmp").setup({
             keymap = keymap,
             --snippets = {preset = "default"},
-            snippets = {preset = "luasnip"},
+            snippets = { preset = "luasnip" },
             completion = {
-                keyword = {range = "full"},
+                keyword = { range = "full" },
                 -- trigger = {},
                 list = {
                     max_items = 9999,
-                    cycle = {from_top = true, from_bottom = true},
-                    selection = {preselect = false, auto_insert = true}
+                    cycle = { from_top = true, from_bottom = true },
+                    selection = { preselect = false, auto_insert = true }
                 },
                 --accept = {},
                 menu = {
@@ -37,23 +37,23 @@ return {
                     scrollbar = false,
                     border = "rounded",
                     draw = {
-                        treesitter = {"lsp"},
+                        treesitter = { "lsp" },
                         align_to = "kind_icon",
-                        columns = {{"item_idx"}, {"kind_icon"}, {"label", gap = 1, "label_description"}, {"source_name"}},
+                        columns = { { "item_idx" }, { "kind_icon" }, { "label", gap = 1, "label_description" }, { "source_name" } },
                         components = {
                             label = {
-                                width = {fill = false, max = 60},
+                                width = { fill = false, max = 60 },
                             },
                             label_description = {
-                                width = {max = 50},
+                                width = { max = 50 },
                                 text = function(ctx)
-                                    --[[
-                                    Some data fields
-                                        label_description,
-                                        label_detail
-                                        source_id (e.g. lsp, buffer, cmdline),
-                                        source_name (e.g. LSP, Buffer, Cmdkine)
-                                    ]]
+                                --[[
+                                Some data fields
+                                    label_description,
+                                    label_detail
+                                    source_id (e.g. lsp, buffer, cmdline),
+                                    source_name (e.g. LSP, Buffer, Cmdkine)
+                                ]]
                                     if ctx.source_id == "lsp" then
                                         if ctx.label_description:len() > 0 then
                                             return "(" .. ctx.label_description .. ")"
@@ -65,7 +65,7 @@ return {
                                     end
                                 end,
                                 highlight = function(_)
-                                    return {{ group = "DraculaComment"}}
+                                    return { { group = "DraculaComment" } }
                                 end
                             },
                             kind = {
@@ -93,7 +93,7 @@ return {
                                 highlight = "BlinkCmpItemIdx",
                                 text = function(ctx)
                                     if ctx.idx <= 10 then
-                                        return tostring(ctx.idx-1)
+                                        return tostring(ctx.idx - 1)
                                     else
                                         return " "
                                     end
@@ -105,20 +105,20 @@ return {
                 documentation = {
                     auto_show = false,
                     auto_show_delay_ms = 200,
-                    treesitter_highlighting = true,  -- Turn off if lag
+                    treesitter_highlighting = true, -- Turn off if lag
                     window = {
                         scrollbar = true,
                         border = "rounded",
                         winhighlight = "Normal:BlinkCmpDoc,FloatBorder:BlinkCmpDocBorder,EndOfBuffer:BlinkCmpDoc",
                     }
                 },
-                ghost_text = {enabled = true},
+                ghost_text = { enabled = true },
             },
 
             -- Experimental (Used built-in LSP instead)
             signature = {
                 enabled = false,
-                window = {border = "rounded"}
+                window = { border = "rounded" }
             },
 
             -- (Default) Rust fuzzy matcher for typo resistance and significantly better performance
@@ -146,12 +146,12 @@ return {
                     local success, node = pcall(vim.treesitter.get_node)
 
                     ---@type table
-                    local comment_signs = {"comment", "line_comment", "block_comment"}
+                    local comment_signs = { "comment", "line_comment", "block_comment" }
 
                     if success and node and vim.tbl_contains(comment_signs, node:type()) then
-                        return {"buffer"}
+                        return { "buffer" }
                     else
-                        return {"snippets", "lsp", "path", "buffer"}
+                        return { "snippets", "lsp", "path", "buffer" }
                     end
                 end,
 

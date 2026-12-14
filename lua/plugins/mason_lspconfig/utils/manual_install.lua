@@ -35,18 +35,18 @@ local function ensure_installed(server, cfg)
 
     vim.notify(string.format("[%s] not installed, installing %s in the background...", server, cfg.version))
 
-    vim.system({"bash", script, cfg.version}, {text = true}, function(result)
+    vim.system({ "bash", script, cfg.version }, { text = true }, function(result)
         vim.schedule(function()
             if result.code == 0 then
                 vim.notify(string.format(
-                    "[%s] %s installed. Reopen open buffers of that language (:e) to start the server.",
-                    server, cfg.version))
+                "[%s] %s installed. Reopen open buffers of that language (:e) to start the server.",
+                server, cfg.version))
             else
                 local output = vim.trim((result.stderr or "") .. (result.stdout or ""))
                 local lines = vim.split(output, "\n")
                 vim.notify(string.format("[%s] install failed (exit %d):\n%s\nRetry: bash %s %s",
-                    server, result.code, table.concat(lines, "\n", math.max(1, #lines - 5)), script, cfg.version),
-                    vim.log.levels.ERROR)
+                server, result.code, table.concat(lines, "\n", math.max(1, #lines - 5)), script, cfg.version),
+                vim.log.levels.ERROR)
             end
         end)
     end)

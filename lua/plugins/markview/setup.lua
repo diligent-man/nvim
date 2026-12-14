@@ -9,7 +9,7 @@ return {
     lazy = false,
 
     dependencies = {
-        "nvim-treesitter/nvim-treesitter",  -- parsers: markdown, markdown_inline, html, yaml
+        "nvim-treesitter/nvim-treesitter", -- parsers: markdown, markdown_inline, html, yaml
         "echasnovski/mini.icons",
     },
 
@@ -20,15 +20,15 @@ return {
                 -- mini.icons is set up in plugins/mini_icons.lua
                 icon_provider = "mini",
 
-                filetypes = {"markdown", "quarto", "rmd"},
-                ignore_buftypes = {"nofile"},
+                filetypes = { "markdown", "quarto", "rmd" },
+                ignore_buftypes = { "nofile" },
 
                 -- Render in normal & command mode; insert mode shows raw text.
-                modes = {"n", "no", "c"},
+                modes = { "n", "no", "c" },
 
                 -- Hybrid mode: in normal mode the cursor's line shows raw text, the rest stays rendered.
                 -- linewise = only that line; otherwise the whole block under the cursor is raw.
-                hybrid_modes = {"n"},
+                hybrid_modes = { "n" },
                 linewise_hybrid_mode = true,
 
                 -- Above this many lines only the visible part is rendered.

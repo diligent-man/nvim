@@ -18,7 +18,7 @@ local TS_INDENTEXPR = "v:lua.require'nvim-treesitter'.indentexpr()"
 ---@return void
 local function detach(buf)
     if vim.treesitter.highlighter.active[buf] then
-        vim.treesitter.stop(buf)  -- also re-applies the regex syntax of the new filetype
+        vim.treesitter.stop(buf) -- also re-applies the regex syntax of the new filetype
     end
     if vim.bo[buf].indentexpr == TS_INDENTEXPR then
         vim.bo[buf].indentexpr = ""
@@ -31,7 +31,7 @@ end
 local function attach(buf)
     local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
     if not lang or not pcall(vim.treesitter.start, buf, lang) then
-        detach(buf)  -- no parser for this filetype
+        detach(buf) -- no parser for this filetype
         return
     end
 
@@ -43,7 +43,7 @@ local function attach(buf)
 
     if vim.tbl_contains(INDENT_DISABLED, lang) or not vim.treesitter.query.get(lang, "indents") then
         if vim.bo[buf].indentexpr == TS_INDENTEXPR then
-            vim.bo[buf].indentexpr = ""  -- left over from a previous filetype
+            vim.bo[buf].indentexpr = "" -- left over from a previous filetype
         end
     else
         vim.bo[buf].indentexpr = TS_INDENTEXPR

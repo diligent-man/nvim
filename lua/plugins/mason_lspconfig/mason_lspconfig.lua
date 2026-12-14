@@ -24,16 +24,16 @@ return {
         ---@type table
         local ensure_installed = {}
         for server, cfg in pairs(servers) do
-            ---@type string | nil
+        ---@type string | nil
             local install_method = cfg.install_method or nil
 
             if install_method == nil then
-                list_extend(ensure_installed, {string.format("%s@%s", server, cfg.version)})
+                list_extend(ensure_installed, { string.format("%s@%s", server, cfg.version) })
             elseif install_method == "manual" then
-                -- Installed outside Mason: run the server's install script if its command is missing.
+            -- Installed outside Mason: run the server's install script if its command is missing.
                 require("plugins.mason_lspconfig.utils.manual_install").ensure_installed(server, cfg)
             else
-                -- Refresh first: on a fresh install the registry is empty and get_package() throws.
+            -- Refresh first: on a fresh install the registry is empty and get_package() throws.
                 mason_registry.refresh(function()
                     local ok, pkg = pcall(mason_registry.get_package, server)
                     if ok and not pkg:is_installed() then
@@ -46,13 +46,13 @@ return {
         require("mason-lspconfig").setup({
             ensure_installed = ensure_installed,
             -- stylua is a formatter: Mason maps it to an "lspconfig" name, but no server config exists for it.
-            automatic_enable = {exclude = {"stylua"}}
+            automatic_enable = { exclude = { "stylua" } }
         })
         ----------------------------------------------------------------------------------------------------------------
 
         for server, cfg in pairs(servers) do
-            -- install_method = "mason" marks plain tools (e.g. stylua, a formatter) that Mason installs
-            -- but that are not language servers; enabling them as LSP fails with "cmd: got nil".
+        -- install_method = "mason" marks plain tools (e.g. stylua, a formatter) that Mason installs
+        -- but that are not language servers; enabling them as LSP fails with "cmd: got nil".
             if cfg.install_method ~= "mason" then
                 override_capabilities(server, cfg.capabilities, cfg.opts)
             end

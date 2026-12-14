@@ -13,10 +13,10 @@ local OPTS = DEFAULT_KEYMAP_OPTS
 ---@type table
 local mappings = {
     --- Mason
-    {{"n"}, "<leader>mam", ":Mason<CR>", {desc = "Menu"}},
+    { { "n" }, "<leader>mam", ":Mason<CR>", { desc = "Menu" } },
 
     --- LSP
-    {{"i"}, "<C-Space>", function() lsp.completion.get() end, {desc = "Autocomplete"}},
+    { { "i" }, "<C-Space>", function() lsp.completion.get() end, { desc = "Autocomplete" } },
 }
 
 

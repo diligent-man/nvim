@@ -7,7 +7,7 @@ local ls = require("luasnip")
 local function change_choice(idx)
     if ls.choice_active() then
         ls.change_choice(idx)
-  end
+    end
 end
 
 

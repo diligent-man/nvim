@@ -84,7 +84,7 @@ local icon_sets_list = shuffle(get_vals(icon_sets))
 ---@type table
 local left_icon_components = {}
 for _, icons in pairs(icon_sets_list) do
-    table.insert(left_icon_components,{
+    table.insert(left_icon_components, {
         function()
             return get_random_icon(icons)
         end,
@@ -103,7 +103,7 @@ end
 ---@type table
 local right_icon_components = {}
 for _, icons in pairs(reverse(icon_sets_list)) do
-    table.insert(right_icon_components,{
+    table.insert(right_icon_components, {
         function()
             return get_random_icon(icons)
         end,
@@ -167,11 +167,11 @@ local left_sections = deep_extend("error", {}, {
         "filename",
 
         function()
-            ---@type self
+        ---@type self
             local os_symbols = {
-                unix = {" ", "Linux"},
-                dos = {"", "Win"},
-                mac = {"", "Darwin"},
+                unix = { " ", "Linux" },
+                dos = { "", "Win" },
+                mac = { "", "Darwin" },
             }
 
             ---@type string
@@ -258,7 +258,7 @@ local left_sections = deep_extend("error", {}, {
 left_sections = merge(left_sections, {
     {
         "searchcount",
-        color = {fg = colors.GREEN, gui = 'bold'}
+        color = { fg = colors.GREEN, gui = 'bold' }
     }
 })
 
@@ -273,71 +273,71 @@ end
 ---             encoding        -> git branch      -> sep      -> location   -> progress
 local right_sections = deep_extend("error", {}, {
     {
-    function()
-        local reg = reg_recording()
-        return reg ~= '' and '[' .. reg .. ']' or ''
-    end,
+        function()
+            local reg = reg_recording()
+            return reg ~= '' and '[' .. reg .. ']' or ''
+        end,
 
-    color = {
-        fg = colors.LIGHTBLUE,
-        gui = 'bold',
+        color = {
+            fg = colors.LIGHTBLUE,
+            gui = 'bold',
+        },
+
+        cond = function()
+            return reg_recording() ~= ''
+        end,
     },
-
-    cond = function()
-        return reg_recording() ~= ''
-    end,
-},
     {
-    'selectioncount',
-    color = {
-        fg = colors.GREEN,
-        gui = 'bold',
+        'selectioncount',
+        color = {
+            fg = colors.GREEN,
+            gui = 'bold',
+        },
     },
-},
     unpack(right_icon_components)
 })
 
 right_sections = merge(right_sections, {
     {
-    "cdate",
-    cond = partial(hide_in_width, 85),
+        "cdate",
+        cond = partial(hide_in_width, 85),
 
-    color = function()
-        return {fg = get_animated_color()}
-    end
-},
-    {
-    function()
-        local git_status = vim.b.gitsigns_status_dict
-
-        if git_status then
-            return string.format("+%d ~%d -%d",
-                    git_status.added or 0,
-                    git_status.changed or 0,
-                    git_status.removed or 0
-            )
+        color = function()
+            return { fg = get_animated_color() }
         end
-        return "none"
-    end,
-
-    icon = "",
-
-    color = {
-        fg = colors.RED,
-        gui = "bold",
     },
+    {
+        function()
+            local git_status = vim.b.gitsigns_status_dict
 
-    cond = function()
-        ---@type table | nil
-        local has_git = vim.b.gitsigns_status_dict
-        return has_git ~= nil and hide_in_width(73) or false
-    end
-},
-    create_separator(
-            "right", nil,
-            function()
-                return get_curr_buf_fpath():len() > 0 and partial(hide_in_width, 23) or function() return false end
+            if git_status then
+                return string.format("+%d ~%d -%d",
+                git_status.added or 0,
+                git_status.changed or 0,
+                git_status.removed or 0
+                )
             end
+            return "none"
+        end,
+
+        icon = "",
+
+        color = {
+            fg = colors.RED,
+            gui = "bold",
+        },
+
+        cond = function()
+        ---@type table | nil
+            local has_git = vim.b.gitsigns_status_dict
+            return has_git ~= nil and hide_in_width(73) or false
+        end
+    },
+    create_separator(
+    "right", nil,
+    function()
+        return get_curr_buf_fpath():len() > 0 and partial(hide_in_width, 23) or function() return false end
+    end
     ),
 
     {
@@ -356,84 +356,84 @@ right_sections = merge(right_sections, {
         cond = partial(hide_in_width, 23)
     },
     create_separator(
-            "right", nil,
-            function()
-                return get_curr_buf_fpath():len() > 0 and partial(hide_in_width, 23) or function() return false end
-            end
+    "right", nil,
+    function()
+        return get_curr_buf_fpath():len() > 0 and partial(hide_in_width, 23) or function() return false end
+    end
     ),
     {
-    "branch",
-    icon = " ",
-    --[[
-    Truncates and formats Git branch names for display in lualine:
-        First segment: Uppercase, truncated to 1 character.
-        Middle segments: Lowercase, truncated to 1 character.
-        Last segment: Unchanged.
-        Separator: › between truncated segments and the last segment.
+        "branch",
+        icon = " ",
+        --[[
+        Truncates and formats Git branch names for display in lualine:
+            First segment: Uppercase, truncated to 1 character.
+            Middle segments: Lowercase, truncated to 1 character.
+            Last segment: Unchanged.
+            Separator: › between truncated segments and the last segment.
 
-      Example Input/Output:
-               Branch Name                     Output
-          backend/setup/tailwind             Bs›tailwind
-          feature/add-ui                     Fa›add-ui
-          main                               main
-      ]]
-    fmt = function(branch)
-        if branch == "" or branch == nil then
-            return "No Repo"
-        end
-
-        -- Function to truncate a segment to a specified length
-        local function truncate_segment(segment, max_length)
-            if #segment > max_length then
-                return segment:sub(1, max_length)
+          Example Input/Output:
+                   Branch Name                     Output
+              backend/setup/tailwind             Bs›tailwind
+              feature/add-ui                     Fa›add-ui
+              main                               main
+          ]]
+        fmt = function(branch)
+            if branch == "" or branch == nil then
+                return "No Repo"
             end
-            return segment
-        end
 
-        -- Split the branch name by '/'
-        local segments = {}
-        for segment in branch:gmatch('[^/]+') do
-            table.insert(segments, segment)
-        end
+            -- Function to truncate a segment to a specified length
+            local function truncate_segment(segment, max_length)
+                if #segment > max_length then
+                    return segment:sub(1, max_length)
+                end
+                return segment
+            end
 
-        -- Truncate all segments except the last one
-        for i = 1, #segments - 1 do
-            segments[i] = truncate_segment(segments[i], 1) -- Truncate to 1 character
-        end
+            -- Split the branch name by '/'
+            local segments = {}
+            for segment in branch:gmatch('[^/]+') do
+                table.insert(segments, segment)
+            end
 
-        -- If there's only one segment (no '/'), return it as-is
-        if #segments == 1 then
-            return segments[1]
-        end
+            -- Truncate all segments except the last one
+            for i = 1, #segments - 1 do
+                segments[i] = truncate_segment(segments[i], 1) -- Truncate to 1 character
+            end
 
-        -- Capitalize the first segment and lowercase the rest (except the last one)
-        segments[1] = segments[1]:upper() -- First segment uppercase
-        for i = 2, #segments - 1 do
-            segments[i] = segments[i]:lower() -- Other segments lowercase
-        end
+            -- If there's only one segment (no '/'), return it as-is
+            if #segments == 1 then
+                return segments[1]
+            end
 
-        -- Combine the first segments with no separator and add '›' before the last segment
-        local truncated_branch = table.concat(segments, '', 1, #segments - 1) .. '›' .. segments[#segments]
+            -- Capitalize the first segment and lowercase the rest (except the last one)
+            segments[1] = segments[1]:upper() -- First segment uppercase
+            for i = 2, #segments - 1 do
+                segments[i] = segments[i]:lower() -- Other segments lowercase
+            end
 
-        -- Ensure the final result doesn't exceed a maximum length
-        local max_total_length = 15
-        if #truncated_branch > max_total_length then
-            truncated_branch = truncated_branch:sub(1, max_total_length) .. '…'
-        end
+            -- Combine the first segments with no separator and add '›' before the last segment
+            local truncated_branch = table.concat(segments, '', 1, #segments - 1) .. '›' .. segments[#segments]
 
-        return truncated_branch
-    end,
+            -- Ensure the final result doesn't exceed a maximum length
+            local max_total_length = 15
+            if #truncated_branch > max_total_length then
+                truncated_branch = truncated_branch:sub(1, max_total_length) .. '…'
+            end
 
-    color = function()
-        local mode_color = get_m2c()
-        return {
-            fg = mode_color,
-            gui = 'bold',
-        }
-    end,
+            return truncated_branch
+        end,
 
-    cond = partial(hide_in_width, 53)
-},
+        color = function()
+            local mode_color = get_m2c()
+            return {
+                fg = mode_color,
+                gui = 'bold',
+            }
+        end,
+
+        cond = partial(hide_in_width, 53)
+    },
     create_separator("right", nil, partial(hide_in_width, 29)),
     create_mode_based_component("location", nil, colors.BG, nil, partial(hide_in_width, 23)),
     create_mode_based_component("progress", nil, colors.BG, nil, partial(hide_in_width, 29))

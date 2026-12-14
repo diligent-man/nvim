@@ -4,5 +4,5 @@ return {
     version = "v2.4.0",
     pin = true,
 
-    event = {"BufReadPre", "BufNewFile"},
+    event = { "BufReadPre", "BufNewFile" },
 }

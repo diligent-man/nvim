@@ -28,14 +28,14 @@ local live_multigrep = function(opts)
             end
 
             ---@diagnostic disable-next-line: deprecated
-            return vim.tbl_flatten {
+            return vim.tbl_flatten{
                 args,
                 {
-                    "--color=never",    -- according to vimgrep_arguments in doc
-                    "--no-heading",     -- according to vimgrep_arguments in doc
-                    "--with-filename",  -- according to vimgrep_arguments in doc
-                    "--line-number",    -- according to vimgrep_arguments in doc
-                    "--column",         -- according to vimgrep_arguments in doc
+                    "--color=never", -- according to vimgrep_arguments in doc
+                    "--no-heading", -- according to vimgrep_arguments in doc
+                    "--with-filename", -- according to vimgrep_arguments in doc
+                    "--line-number", -- according to vimgrep_arguments in doc
+                    "--column", -- according to vimgrep_arguments in doc
                     "--smart-case",
                     "--trim"
                 },

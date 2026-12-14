@@ -25,7 +25,7 @@ local os_name = os_ops.os_name()
 
 ---@return void
 local function find_nvim_cfg()
-    find_files{cwd = std_path.config}
+    find_files{ cwd = std_path.config }
 end
 
 
@@ -36,7 +36,7 @@ local function get_src_root(lang)
 
     local proj_path
     if os_name == "unix" then
-        ---@type string | nil
+    ---@type string | nil
         local SOURCE_ROOT = os.getenv("SOURCE_ROOT")
 
         ---@type string | nil
@@ -47,12 +47,12 @@ local function get_src_root(lang)
 
         proj_path = string.format("%s%s%s%s%s", HOME, os_sep, SOURCE_ROOT, os_sep, lang)
     else
-        ---@type string | nil
+    ---@type string | nil
         local SOURCE_ROOT = os.getenv("SOURCE_ROOT")
 
         assert(SOURCE_ROOT ~= nil, "SOURCE_ROOT not in env")
 
-        proj_path = string.format("%s%s%s",SOURCE_ROOT, os_sep, lang)
+        proj_path = string.format("%s%s%s", SOURCE_ROOT, os_sep, lang)
     end
     return proj_path
 end

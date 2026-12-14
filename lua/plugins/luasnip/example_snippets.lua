@@ -94,130 +94,130 @@ end
 
 
 -- Simple form with manual invocation
-ls.add_snippets(filetype, {s("ex_1", t(sample_str))})
+ls.add_snippets(filetype, { s("ex_1", t(sample_str)) })
 
 ls.add_snippets(filetype, {
     s({
-        trig="ex_2",
-        desc="Detailed form with manual invocation"
+        trig = "ex_2",
+        desc = "Detailed form with manual invocation"
     }, t(sample_str))
 })
 
 ls.add_snippets(filetype, {
     s({
-        trig="ex_3",
-        wordTrig=true,
-        snippetType="autosnippet",  -- nil | snippet | autosnippet
-        desc="Complex form with auto-trigger invocation",
+        trig = "ex_3",
+        wordTrig = true,
+        snippetType = "autosnippet", -- nil | snippet | autosnippet
+        desc = "Complex form with auto-trigger invocation",
     }, t(sample_str))
 })
 
 ls.add_snippets(filetype, {
     s({
-        trig="ex_4",
-        desc="Multiple choice node"
+        trig = "ex_4",
+        desc = "Multiple choice node"
     },
-            c(1,
-                    {
-                        fmt("local {} = {} or {}", {
-                            i(1, "name"),
-                            i(2, "val"),
-                            i(3, "val")}
-                        ),
+    c(1,
+    {
+        fmt("local {} = {} or {}", {
+            i(1, "name"),
+            i(2, "val"),
+            i(3, "val") }
+        ),
 
-                        fmt("local {} = {}", {
-                            i(1, "global name"),
-                            i(2, "global val")}
-                        ),
+        fmt("local {} = {}", {
+            i(1, "global name"),
+            i(2, "global val") }
+        ),
 
-                        fmt("{} = {}", {
-                            i(1, "name"),
-                            i(2, "val")}
-                        )
-                    }
-            ))
-})
-
-ls.add_snippets(filetype, {
-    s({
-        trig="ex_5",
-        desc="Multiple argument choice node",
-    },
-            c(1,
-                    {
-                        fmta("local <> = <> or <>", {
-                            i(1, "name"),
-                            i(2, "val"),
-                            i(3, "val")}
-                        ),
-
-                        fmta("local <> = <>", {
-                            i(1, "global name"),
-                            i(2, "global val")}
-                        )
-                    }
-            ))
-})
-
-ls.add_snippets(filetype, {
-    s({
-        trig="ex_6",
-        desc="Function node"
-    }, c(1,
-            {
-                fmt([[require("{}")]], {
-                    i(1, "package_or_module_name")
-                }),
-
-                fmt([[
-                ---@type {}
-                local {} = require("{}")
-                ]], {
-                    i(1, "type"),
-                    f(function(values)
-                        local value = values[1][1]
-                        local path = split(value, "%.")
-                        return path[#path]
-                    end, {2}),
-                    i(2, "package_or_module_name")
-                })
-            }
+        fmt("{} = {}", {
+            i(1, "name"),
+            i(2, "val") }
+        )
+    }
     ))
 })
 
 ls.add_snippets(filetype, {
     s({
-        trig="ex_7",
-        desc="Dynamic node",
+        trig = "ex_5",
+        desc = "Multiple argument choice node",
+    },
+    c(1,
+    {
+        fmta("local <> = <> or <>", {
+            i(1, "name"),
+            i(2, "val"),
+            i(3, "val") }
+        ),
+
+        fmta("local <> = <>", {
+            i(1, "global name"),
+            i(2, "global val") }
+        )
+    }
+    ))
+})
+
+ls.add_snippets(filetype, {
+    s({
+        trig = "ex_6",
+        desc = "Function node"
+    }, c(1,
+    {
+        fmt([[require("{}")]], {
+            i(1, "package_or_module_name")
+        }),
+
+        fmt([[
+                ---@type {}
+                local {} = require("{}")
+                ]], {
+            i(1, "type"),
+            f(function(values)
+                local value = values[1][1]
+                local path = split(value, "%.")
+                return path[#path]
+            end, { 2 }),
+            i(2, "package_or_module_name")
+        })
+    }
+    ))
+})
+
+ls.add_snippets(filetype, {
+    s({
+        trig = "ex_7",
+        desc = "Dynamic node",
     }, fmt(fn_template, {
         d(3, function(values)
             local param_str = values[1][1]:gsub(" ", "")
 
             if param_str == "" then
-                return sn(1, {t("")})
+                return sn(1, { t("") })
             end
 
             local params = split(param_str, ",")
             local nodes = {}
             for idx, param in ipairs(params) do
                 table.insert(
-                        nodes,
-                        sn(
-                                idx,
-                                fmt("\n\n---@param {} {}", {t(param), i(1, "dtype")})
-                        )
+                nodes,
+                sn(
+                idx,
+                fmt("\n\n---@param {} {}", { t(param), i(1, "dtype") })
+                )
                 )
             end
 
             table.insert(
-                    nodes,
-                    sn(
-                            #nodes+1,
-                            fmt("\n\n---@return {}", {i(1, "return_type")})
-                    )
+            nodes,
+            sn(
+            #nodes + 1,
+            fmt("\n\n---@return {}", { i(1, "return_type") })
+            )
             )
             return sn(nil, nodes)
-        end, {2}),
+        end, { 2 }),
         i(1, "name"),
         i(2, "vals"),
         i(4, "Your code")

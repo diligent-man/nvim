@@ -8,13 +8,13 @@
 ]]
 
 vim.api.nvim_create_autocmd("LspTokenUpdate", {
-    group = vim.api.nvim_create_augroup("JavaStaticFinalField", {clear = true}),
+    group = vim.api.nvim_create_augroup("JavaStaticFinalField", { clear = true }),
     callback = function(args)
         local token = args.data.token
         if vim.bo[args.buf].filetype == "java"
-            and token.type == "property"
-            and token.modifiers.static
-            and token.modifiers.readonly then
+        and token.type == "property"
+        and token.modifiers.static
+        and token.modifiers.readonly then
             vim.lsp.semantic_tokens.highlight_token(token, args.buf, args.data.client_id, "LspStaticFinalField")
         end
     end,

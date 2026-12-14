@@ -61,7 +61,7 @@ local function make_fn(is_void)
     return
 
 
-]],{
+]], {
             i(1, "name"),
             i(2),
             i(3, "dtype"),
@@ -76,7 +76,7 @@ local function make_cls()
         i(1),
         i(2),
         d(3, function(values)
-            ---@type string
+        ---@type string
             local param_str = values[1][1]:gsub(" ", "")
 
             ---@type string
@@ -86,17 +86,17 @@ local function make_cls()
             local nodes = {}
 
             table.insert(nodes,
-                    sn(#nodes + 1,
-                            fmt("super({}, self).__init__()\n\t\t{}",
-                                    {
-                                        t(param),
-                                        i(1)
-                                    }
-                            )
-                    )
+            sn(#nodes + 1,
+            fmt("super({}, self).__init__()\n\t\t{}",
+            {
+                t(param),
+                i(1)
+            }
+            )
+            )
             )
             return sn(nil, nodes)
-        end, {1})
+        end, { 1 })
     }
 end
 
@@ -113,12 +113,12 @@ ls.add_snippets(ft, {
         trig = "__",
         desc = "Create magic method",
     }, fmt("def __{}__(self, {}) -> {}\n\t{}\n\treturn ",
-            {
-                i(1, "name"),
-                i(2),
-                i(3, "dtype"),
-                i(4, "# Your code"),
-            }
+    {
+        i(1, "name"),
+        i(2),
+        i(3, "dtype"),
+        i(4, "# Your code"),
+    }
     ))
 })
 ls.add_snippets(ft, {
@@ -126,38 +126,38 @@ ls.add_snippets(ft, {
         trig = "if",
         desc = "If/ If-else"
     }, c(1,
-            {
-                fmt([[if {}:
+    {
+        fmt([[if {}:
     {}
 ]], {
-                    i(1, "cond"),
-                    i(2, "code"),
-                }),
+            i(1, "cond"),
+            i(2, "code"),
+        }),
 
-                fmt([[if {}:
+        fmt([[if {}:
     {}
 else:
     {}
 ]], {
-                    i(1, "cond"),
-                    i(2, "code"),
-                    i(3, "code"),
-                }),
+            i(1, "cond"),
+            i(2, "code"),
+            i(3, "code"),
+        }),
 
-                fmt([[if {}:
+        fmt([[if {}:
     {}
 elif {}:
     {}
 else:
     {}
 ]], {
-                    i(1, "cond"),
-                    i(2, "code"),
-                    i(3, "cond"),
-                    i(4, "code"),
-                    i(5, "code")
-                })
-            }
+            i(1, "cond"),
+            i(2, "code"),
+            i(3, "cond"),
+            i(4, "code"),
+            i(5, "code")
+        })
+    }
     ))
 })
 ls.add_snippets(ft, {
@@ -165,10 +165,10 @@ ls.add_snippets(ft, {
         trig = "def",
         desc = "Define function",
     }, c(1,
-            {
-                make_fn(true),
-                make_fn(false)
-            }
+    {
+        make_fn(true),
+        make_fn(false)
+    }
     ))
 })
 ls.add_snippets(ft, {
@@ -176,10 +176,10 @@ ls.add_snippets(ft, {
         trig = "def",
         desc = "Define function",
     }, c(1,
-            {
-                make_fn(true),
-                make_fn(false)
-            }
+    {
+        make_fn(true),
+        make_fn(false)
+    }
     ))
 })
 ls.add_snippets(ft, {
@@ -187,9 +187,9 @@ ls.add_snippets(ft, {
         trig = "cls",
         desc = "Define function",
     }, c(1,
-            {
-                fmt(cls_template_1, make_cls()),
-                fmt(cls_template_2, make_cls())
-            }
+    {
+        fmt(cls_template_1, make_cls()),
+        fmt(cls_template_2, make_cls())
+    }
     ))
 })

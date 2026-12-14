@@ -22,8 +22,8 @@ local OPTS = DEFAULT_KEYMAP_OPTS
 
 ---@type table
 local mappings = {
-    {{"i", "s"}, "<C-l>", partial(change_choice, 1), {desc = "Next snippet (choiceNode only)"}},
-    {{"i", "s"}, "<C-h>", partial(change_choice, -1), {desc = "Prev snippet (choiceNode only)"}},
+    { { "i", "s" }, "<C-l>", partial(change_choice, 1), { desc = "Next snippet (choiceNode only)" } },
+    { { "i", "s" }, "<C-h>", partial(change_choice, -1), { desc = "Prev snippet (choiceNode only)" } },
 }
 
 

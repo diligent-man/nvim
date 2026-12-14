@@ -24,7 +24,7 @@ return {
             log_level = log.levels.INFO,
             max_concurrent_installers = math.floor(#vim.loop.cpu_info() / 2),
 
-            registries = {"github:mason-org/mason-registry"},
+            registries = { "github:mason-org/mason-registry" },
 
             -- Builtin providers are:
             --   - mason.providers.registry-api  - uses the https://api.mason-registry.dev API

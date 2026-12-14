@@ -10,9 +10,9 @@ local OPTS = DEFAULT_KEYMAP_OPTS
 
 ---@type table
 local mappings = {
-    {{"n"}, "<leader>C]", todo.jump_next, {desc = "Next ToDo"}},
-    {{"n"}, "<leader>C[", todo.jump_prev, {desc = "Prev ToDo"}},
-    {{"n"}, "<leader>Ct", ":TodoTelescope<CR>", {desc = "ToDo Telescope"}}
+    { { "n" }, "<leader>C]", todo.jump_next, { desc = "Next ToDo" } },
+    { { "n" }, "<leader>C[", todo.jump_prev, { desc = "Prev ToDo" } },
+    { { "n" }, "<leader>Ct", ":TodoTelescope<CR>", { desc = "ToDo Telescope" } }
 }
 
 

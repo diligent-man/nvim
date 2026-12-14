@@ -87,8 +87,8 @@ return {
         ---@type table
         local emoji = {
             action = function(emoji)
-                -- argument emoji is a table.
-                -- {name="", value="", cagegory="", description=""}
+            -- argument emoji is a table.
+            -- {name="", value="", cagegory="", description=""}
                 setreg("*", emoji.value)
                 vi_put({ emoji.value }, "c", false, true)
             end,
@@ -116,7 +116,7 @@ return {
             },
 
             on_project_selected = function(prompt_bufnr)
-                ---@type table
+            ---@type table
                 local picker = state.get_current_picker(prompt_bufnr)
 
                 if #picker:get_multi_selection() > 0 then
@@ -124,7 +124,7 @@ return {
                         open_proj_in_new_tab(entry.path, true)
                     end
                 else
-                    ---@type string
+                ---@type string
                     local proj_path = state.get_selected_entry(prompt_bufnr).value
                     open_proj_in_new_tab(proj_path, true)
                 end

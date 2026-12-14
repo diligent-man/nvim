@@ -30,7 +30,7 @@ local PARSERS = {
 -- yaml: a nested key typed under `key:` gets no indent;
 -- bash: a new `case` branch typed is not indented (tested Dec 2026, nvim-treesitter main).
 ---@type string[]
-local INDENT_DISABLED = {"python", "css", "ruby", "java", "yaml", "bash"}
+local INDENT_DISABLED = { "python", "css", "ruby", "java", "yaml", "bash" }
 
 
 return {

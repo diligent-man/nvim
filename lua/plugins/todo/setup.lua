@@ -4,22 +4,22 @@ return {
     version = "v1.4.0",
     pin = true,
 
-    dependencies = {"nvim-lua/plenary.nvim"},
+    dependencies = { "nvim-lua/plenary.nvim" },
 
-    config = function ()
+    config = function()
         require("plugins.todo.keymap")
         require("todo-comments").setup({
             signs = true, -- show icons in the signs column
             sign_priority = 8, -- sign priority
             -- keywords recognized as todo comments
             keywords = {
-                TODO = {icon = " ", color = "TODO"},
-                HACK = {icon = " ", color = "HACK"},
-                NOTE = {icon = " ", color = "NOTE", alt = {"INFO"}},
-                WARN = {icon = " ", color = "WARN", alt = {"WARNING", "XXX"}},
-                TEST = {icon = "⏲ ", color = "TEST", alt = {"TESTING", "PASSED", "FAILED"}},
-                FIX  = {icon = " ", color = "error", alt = {"FIXME", "BUG", "FIXIT", "ISSUE"}},
-                PERF = {icon = " ", color = "PERF", alt = {"OPTIM", "PERFORMANCE", "OPTIMIZE"}}
+                TODO = { icon = " ", color = "TODO" },
+                HACK = { icon = " ", color = "HACK" },
+                NOTE = { icon = " ", color = "NOTE", alt = { "INFO" } },
+                WARN = { icon = " ", color = "WARN", alt = { "WARNING", "XXX" } },
+                TEST = { icon = "⏲ ", color = "TEST", alt = { "TESTING", "PASSED", "FAILED" } },
+                FIX = { icon = " ", color = "error", alt = { "FIXME", "BUG", "FIXIT", "ISSUE" } },
+                PERF = { icon = " ", color = "PERF", alt = { "OPTIM", "PERFORMANCE", "OPTIMIZE" } }
             },
 
             gui_style = {
@@ -52,12 +52,12 @@ return {
             -- list of named colors where we try to extract the guifg from the
             -- list of highlight groups or use the hex color if hl not found as a fallback
             colors = {
-                TODO = {"#79CBDC"},
-                HACK = {"#10B981"},
-                NOTE = {"#FFAAFF"},
-                WARN = {"#FBBF24"},
-                PERF = {"#FF63AB"},
-                TEST = {"#FF00FF"}
+                TODO = { "#79CBDC" },
+                HACK = { "#10B981" },
+                NOTE = { "#FFAAFF" },
+                WARN = { "#FBBF24" },
+                PERF = { "#FF63AB" },
+                TEST = { "#FF00FF" }
             },
 
             search = {

@@ -12,9 +12,9 @@ end
 local function strip(str, strip_type)
     strip_type = strip_type or "both"
     assert(strip_type == "both" or
-            strip_type == "lstrip" or
-            strip_type == "rstrip",
-            "Wrong strip option"
+    strip_type == "lstrip" or
+    strip_type == "rstrip",
+    "Wrong strip option"
     )
 
     ---@type string
@@ -61,8 +61,8 @@ local function split(inp, delim, start)
     local delim_from, delim_to = string.find(inp, delim, start)
 
     while delim_from do
-        table.insert(res, string.sub(inp, i , delim_from-1))
-        i  = delim_to + 1
+        table.insert(res, string.sub(inp, i, delim_from - 1))
+        i = delim_to + 1
         delim_from, delim_to = string.find(inp, delim, i)
     end
 

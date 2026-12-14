@@ -23,107 +23,106 @@ local get_m2c = utils.get_m2c
 local partial = fn_ops.partial
 
 
-
 ---@class StatusBar
 ---@field __base table
 local StatusBar = {
     __base = {
-    options = {
-        component_separators = "",
-        section_separators = "",
+        options = {
+            component_separators = "",
+            section_separators = "",
 
-        theme = {
-            normal =
-            {
-                c = {fg = colors.FG}
+            theme = {
+                normal =
+                {
+                    c = { fg = colors.FG }
+                },
+
+                inactive =
+                {
+                    c = { fg = colors.FG, bg = "#364946" },
+                },
             },
 
-            inactive =
-            {
-                c = {fg = colors.FG, bg = "#364946"},
+            disabled_filetypes = {
+                statusline = {
+                    -- https://github.com/nvim-neo-tree/neo-tree.nvim
+                    "neo-tree",
+
+                    -- https://github.com/nvim-tree/nvim-tree.lua
+                    "NvimTree",
+                    "undotree",
+                    "sagaoutline",
+                    "diff"
+                },
+                winbar = {},
             },
-        },
 
-        disabled_filetypes = {
-            statusline = {
-                -- https://github.com/nvim-neo-tree/neo-tree.nvim
-                "neo-tree",
+            ignore_focus = { "Dashboard-Nvim" },
+            always_divide_middle = true,
+            always_show_tabline = true,
+            globalstatus = false,
 
-                -- https://github.com/nvim-tree/nvim-tree.lua
-                "NvimTree",
-                "undotree",
-                "sagaoutline",
-                "diff"
-            },
-            winbar = {},
-        },
-
-        ignore_focus = {"Dashboard-Nvim"},
-        always_divide_middle = true,
-        always_show_tabline = true,
-        globalstatus = false,
-
-        refresh = {
-            statusline = 500,
-            tabline = 1000,
-            winbar = 1000,
-            refresh_time = 16, -- ~60fps
-            events = {
-                "WinEnter",
-                "BufEnter",
-                "BufWritePost",
-                "SessionLoadPost",
-                "FileChangedShellPost",
-                "VimResized",
-                "Filetype",
-                --"CursorMoved",
-                --"CursorMovedI",
-                --"ModeChanged",
-            },
-        }
-    },
-
-    sections = {
-        lualine_a = {},
-        lualine_b = {},
-        lualine_c = {},
-        lualine_x = {},
-        lualine_y = {},
-        lualine_z = {},
-    },
-
-    inactive_sections = {
-        lualine_a = {},
-        lualine_b = {},
-        lualine_c = {
-            {
-                "filename",
-                color = function()
-                    return {
-                        fg = colors.BG,
-                        bg = get_m2c(),
-                        gui = "bold,italic",
-                    }
-                end
-            },
-        },
-
-        lualine_x = {
-            {
-                "location",
-                color = function()
-                    return {
-                        fg = colors.BG,
-                        bg = get_m2c(),
-                        gui = "bold,italic",
-                    }
-                end,
+            refresh = {
+                statusline = 500,
+                tabline = 1000,
+                winbar = 1000,
+                refresh_time = 16, -- ~60fps
+                events = {
+                    "WinEnter",
+                    "BufEnter",
+                    "BufWritePost",
+                    "SessionLoadPost",
+                    "FileChangedShellPost",
+                    "VimResized",
+                    "Filetype",
+                    --"CursorMoved",
+                    --"CursorMovedI",
+                    --"ModeChanged",
+                },
             }
         },
-        lualine_y = {},
-        lualine_z = {},
-    },
-}
+
+        sections = {
+            lualine_a = {},
+            lualine_b = {},
+            lualine_c = {},
+            lualine_x = {},
+            lualine_y = {},
+            lualine_z = {},
+        },
+
+        inactive_sections = {
+            lualine_a = {},
+            lualine_b = {},
+            lualine_c = {
+                {
+                    "filename",
+                    color = function()
+                        return {
+                            fg = colors.BG,
+                            bg = get_m2c(),
+                            gui = "bold,italic",
+                        }
+                    end
+                },
+            },
+
+            lualine_x = {
+                {
+                    "location",
+                    color = function()
+                        return {
+                            fg = colors.BG,
+                            bg = get_m2c(),
+                            gui = "bold,italic",
+                        }
+                    end,
+                }
+            },
+            lualine_y = {},
+            lualine_z = {},
+        },
+    }
 }
 
 StatusBar.__index = StatusBar

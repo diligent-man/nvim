@@ -19,7 +19,7 @@ local is_in = arr_ops.is_in
 local split = str_ops.split
 
 ---@return function
-local os_name  = os_ops.os_name
+local os_name = os_ops.os_name
 
 
 ---@class StdPath
@@ -39,8 +39,8 @@ local StdPath = {
 ---@field self self
 ---@field key string
 ---@return string
-StdPath.__index = function (self, key)
-    ---@type table
+StdPath.__index = function(self, key)
+---@type table
     local _paths = getmetatable(self).__paths
 
     assert(is_in(_paths, key) == true,
@@ -49,7 +49,7 @@ StdPath.__index = function (self, key)
 
     if key == "config_dirs" or key == "data_dirs" then
         local prompt = string.format("Additional \"%s\"",
-                    string.gsub(key, "_", " "))
+        string.gsub(key, "_", " "))
 
         if os_name() == "win" then
             prompt = prompt .. "in Windows in not applicable"
@@ -65,7 +65,7 @@ StdPath.__index = function (self, key)
         end
     end
     return stdpath(key)
-    end
+end
 
 
 ---@return StdPath
