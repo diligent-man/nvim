@@ -12,7 +12,7 @@ local utils = require("utils")
 local std_path = StdPath.new()
 
 ---@type function
-local make_title_str =  utils.make_title_str
+local make_title_str = utils.make_title_str
 
 
 --[[
@@ -59,8 +59,8 @@ o.allowrevins = false
 o.ambiwidth = "single"
 o.arabicshape = true
 o.casemap = "internal,keepascii"
-o.completeitemalign = "abbr,kind,menu"  -- item in popup menu
-o.cpoptions = "aABceFs_"  -- vi compatible options
+o.completeitemalign = "abbr,kind,menu" -- item in popup menu
+o.cpoptions = "aABceFs_" -- vi compatible options
 o.diffexpr = ""
 ------------------------------------------------------------------------------------------------------------------------
 
@@ -82,16 +82,16 @@ o.guifontwide = ""
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Bell ---
-o.belloff = ""  -- which events the bell will not be rung
-o.visualbell = true  -- make screen flash instead of ringing bell in error event
+o.belloff = "" -- which events the bell will not be rung
+o.visualbell = true -- make screen flash instead of ringing bell in error event
 o.errorbells = true
 ------------------------------------------------------------------------------------------------------------------------
 
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Directory ---
-o.autochdir = false  -- auto change dir to opened/ switched/ deleted buff
-o.directory = std_path.state .. "/nvim/swap//"  -- list comma-separated dir for swap file
+o.autochdir = false -- auto change dir to opened/ switched/ deleted buff
+o.directory = std_path.state .. "/nvim/swap//" -- list comma-separated dir for swap file
 ------------------------------------------------------------------------------------------------------------------------
 
 
@@ -114,9 +114,9 @@ Backup table
   on     |     off     |  del old, backup current
   on     |     on      |  del old, backup current
 --]]
-o.backup = true  -- make backup before overwriting a file. Leave it till file has been successfully written. (check backup table)
-o.backupext = "~"  -- appended str to backup file. Overridden by bo.bex
-o.backupcopy = "auto"  -- backup file writing strategies
+o.backup = true -- make backup before overwriting a file. Leave it till file has been successfully written. (check backup table)
+o.backupext = "~" -- appended str to backup file. Overridden by bo.bex
+o.backupcopy = "auto" -- backup file writing strategies
 o.writebackup = true -- make a backup before overwriting a file (check Backup table)
 o.backupdir = std_path.data .. "/backup/"
 -- left as default
@@ -126,18 +126,18 @@ o.backupdir = std_path.data .. "/backup/"
 
 ------------------------------------------------------------------------------------------------------------------------
 --- File writing ---
-o.autowrite = false  -- auto write to buff. Renam buff with ":file {name}" to avoid unwanted effect.
-o.autowriteall = true  -- this same to autowrite but with higher precedence
+o.autowrite = false -- auto write to buff. Renam buff with ":file {name}" to avoid unwanted effect.
+o.autowriteall = true -- this same to autowrite but with higher precedence
 ------------------------------------------------------------------------------------------------------------------------
 
 
 ------------------------------------------------------------------------------------------------------------------------
 --- UI ---
 o.background = "dark"
-o.equalalways = true  -- Split equal-sized windows
-o.eadirection = "both"  -- when apply equal split
-o.showmode = false  -- mode display is relegated to status bar config
-o.termguicolors = true  -- enables 24-bit RGB color instead of "cterm" attr in the TUI
+o.equalalways = true -- Split equal-sized windows
+o.eadirection = "both" -- when apply equal split
+o.showmode = false -- mode display is relegated to status bar config
+o.termguicolors = true -- enables 24-bit RGB color instead of "cterm" attr in the TUI
 
 --- Popup Win ---
 --o.winaltkeys = "menu"  -- Win32 only
@@ -152,7 +152,7 @@ o.winwidth = 20
 o.title = true
 o.titlestring = make_title_str()
 o.titlelen = 85
-o.titleold = ""  -- fallback of title string
+o.titleold = "" -- fallback of title string
 -----------------------------------------------------------------------------------------------------------------------
 
 
@@ -174,8 +174,8 @@ o.backspace = "indent,eol,start"
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Commandline mode ---
-o.hi = 10000  -- cmd history
-o.cedit = "<C-h>"  -- History cmd-mode
+o.hi = 10000 -- cmd history
+o.cedit = "<C-h>" -- History cmd-mode
 o.cmdwinheight = 5
 ------------------------------------------------------------------------------------------------------------------------
 
@@ -190,16 +190,16 @@ o.helpfile = VIMRUNTIME .. "/doc/help.txt"
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Digraph ---
-o.digraph = false  -- entering digraph with <BS>. Turn off due to the use of <C-k>
+o.digraph = false -- entering digraph with <BS>. Turn off due to the use of <C-k>
 ------------------------------------------------------------------------------------------------------------------------
 
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Searching & Replacing ---
-o.gdefault = false  -- replace all instead of one
-o.inccommand = "split"  -- additionally display partial result off-screen
-o.incsearch = true  -- allow incremental search with "/"
-o.hlsearch = true  -- highlight all searched results
+o.gdefault = false -- replace all instead of one
+o.inccommand = "split" -- additionally display partial result off-screen
+o.incsearch = true -- allow incremental search with "/"
+o.hlsearch = true -- highlight all searched results
 
 -- Case insensitive ---
 o.ignorecase = false
@@ -210,15 +210,15 @@ o.maxmempattern = 2000000
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Autocmd ---
-o.eventignore = ""  -- list of auto commands to be ignored
+o.eventignore = "" -- list of auto commands to be ignored
 ------------------------------------------------------------------------------------------------------------------------
 
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Folding ---
 o.foldclose = ""
-o.foldlevelstart = -1  -- -1: disabled <==> 0 | 0: all folds closed |1: some folds closed | 99: no fold closed
-o.foldopen = "block,hor,search,tag,undo"  -- types of command that fold will be opened
+o.foldlevelstart = -1 -- -1: disabled <==> 0 | 0: all folds closed |1: some folds closed | 99: no fold closed
+o.foldopen = "block,hor,search,tag,undo" -- types of command that fold will be opened
 ------------------------------------------------------------------------------------------------------------------------
 
 
@@ -237,21 +237,21 @@ Usage:
 
     3/ scrolling: check scroll-mouse-wheel
 ]]
-o.mouse = "nvic"  -- can be n|v|i|c|h|a|r
-o.mousefocus = false  -- should be off
-o.mousehide = true  -- hide mouse when typing
-o.mousemodel = "popup_setpos"  -- specifies right click ability. Can be define via keymap
-o.mousemoveevent = false  -- shoud be off for avoiding overhead
-o.mousescroll = "ver:3,hor:6"  -- scrolling lines. Can be disable by setting 0
-o.mousetime = 500  -- allowed max time for multiclick fn
+o.mouse = "nvic" -- can be n|v|i|c|h|a|r
+o.mousefocus = false -- should be off
+o.mousehide = true -- hide mouse when typing
+o.mousemodel = "popup_setpos" -- specifies right click ability. Can be define via keymap
+o.mousemoveevent = false -- shoud be off for avoiding overhead
+o.mousescroll = "ver:3,hor:6" -- scrolling lines. Can be disable by setting 0
+o.mousetime = 500 -- allowed max time for multiclick fn
 ------------------------------------------------------------------------------------------------------------------------
 
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Win splitting ---
-o.splitright = true  -- new win is on the right for :vs cmd
-o.splitbelow = true  -- new win is below for :split cmd
-o.splitkeep = "cursor"  -- scroll behavior when opening/ closing/ resizing horizontal split
+o.splitright = true -- new win is on the right for :vs cmd
+o.splitbelow = true -- new win is below for :split cmd
+o.splitkeep = "cursor" -- scroll behavior when opening/ closing/ resizing horizontal split
 ------------------------------------------------------------------------------------------------------------------------
 
 
@@ -264,23 +264,23 @@ o.sidescroll = 1
 -- min line to scroll vertically. Use "scrolloff" in local2window opt instead.
 -- For smoothing horizontal scroll, it should be 0
 o.scrolljump = 0
-o.scrollopt = "hor,ver,jump"  -- currently off (see local2window opt)
+o.scrollopt = "hor,ver,jump" -- currently off (see local2window opt)
 ------------------------------------------------------------------------------------------------------------------------
 
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Keymap ---
 o.timeout = true
-o.timeoutlen = 1000  -- timeout for a seq of keymap. Useful for insert/ visual keymap
+o.timeoutlen = 1000 -- timeout for a seq of keymap. Useful for insert/ visual keymap
 o.ttimeout = true
-o.ttimeoutlen = 50  -- timeout for a seq of keymap in terminal
+o.ttimeoutlen = 50 -- timeout for a seq of keymap in terminal
 ------------------------------------------------------------------------------------------------------------------------
 
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Swap file ---
 o.updatecount = 200
-o.updatetime = 250  -- affect LspReferenceText (CursorHold event) & swap file writing
+o.updatetime = 250 -- affect LspReferenceText (CursorHold event) & swap file writing
 ------------------------------------------------------------------------------------------------------------------------
 
 
@@ -299,16 +299,16 @@ This option acts as a bridge.
 
 --]]
 o.clipboard = "unnamed,unnamedplus"
-o.confirm = true  -- confirmation for unsaved changes
+o.confirm = true -- confirmation for unsaved changes
 ------------------------------------------------------------------------------------------------------------------------
 
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Indentation ---
-o.smarttab = true  -- combine with shiftwidth opt for 4-space tab
+o.smarttab = true -- combine with shiftwidth opt for 4-space tab
 ------------------------------------------------------------------------------------------------------------------------
 
-o.fileignorecase = false  -- file to ignore when searching. Case-sensitive treating in *nix, and case-insensitive in Win
+o.fileignorecase = false -- file to ignore when searching. Case-sensitive treating in *nix, and case-insensitive in Win
 o.undoreload = 10000
 
 
@@ -395,7 +395,6 @@ o.showmatch = false
 o.showtabline = 1
 
 
-
 o.spellsuggest = "best"
 
 
@@ -423,7 +422,7 @@ o.verbosefile = ""
 o.viewdir = std_path.state .. "/nvim/view//"
 o.viewoptions = "folds,cursor,curdir"
 o.warn = true
-o.whichwrap = "b,s"
+o.whichwrap = "b,s,h,l,<,>,[,]" -- h/l and <Left>/<Right> wrap to the previous/next line
 o.wildchar = 9 -- Tab keycode
 o.wildcharm = 0
 o.wildignore = ""
