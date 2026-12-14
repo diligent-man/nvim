@@ -16,6 +16,16 @@ local SHOW_PREVIEW = {
 local warned = false
 
 
+-- Options for the references / implementations pickers: the preview, and file / line / column / code in
+-- different colors (see result_format.lua).
+---@return table
+local function picker_opts()
+    return vim.tbl_extend("force", SHOW_PREVIEW, {
+        entry_maker = require("plugins.mason_lspconfig.utils.result_format").telescope_entry_maker(),
+    })
+end
+
+
 -- Telescope's pickers, or nil (with one warning) when Telescope is not available.
 ---@return table | nil
 local function get_builtin()
@@ -36,7 +46,7 @@ end
 local function lsp_references()
     local builtin = get_builtin()
     if builtin then
-        builtin.lsp_references(SHOW_PREVIEW)
+        builtin.lsp_references(picker_opts())
     else
         vim.lsp.buf.references()
     end
@@ -47,7 +57,7 @@ end
 local function lsp_implementations()
     local builtin = get_builtin()
     if builtin then
-        builtin.lsp_implementations(SHOW_PREVIEW)
+        builtin.lsp_implementations(picker_opts())
     else
         vim.lsp.buf.implementation()
     end
