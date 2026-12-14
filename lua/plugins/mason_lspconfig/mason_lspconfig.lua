@@ -29,14 +29,16 @@ return {
 
             if install_method == nil then
                 list_extend(ensure_installed, {string.format("%s@%s", server, cfg.version)})
+            elseif install_method == "manual" then
+                -- Installed outside Mason (binary on PATH); nothing to install here.
             else
-                if not mason_registry.get_package(server):is_installed() then
-                    mason_registry.refresh(
-                            function()
-                                vicmd(string.format(":MasonInstall %s@%s", server, cfg.version))
-                            end
-                    )
-                end
+                -- Refresh first: on a fresh install the registry is empty and get_package() throws.
+                mason_registry.refresh(function()
+                    local ok, pkg = pcall(mason_registry.get_package, server)
+                    if ok and not pkg:is_installed() then
+                        vicmd(string.format(":MasonInstall %s@%s", server, cfg.version))
+                    end
+                end)
             end
         end
 

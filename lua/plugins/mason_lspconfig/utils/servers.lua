@@ -6,16 +6,15 @@
         settings (table): Override the default settings passed when initializing the server.
         root_markers (table): A list of files or folders. We will use this to determine the root of the project.
 
-    MUST have fields:
-        + version: retrieved from official github
-        + doc: url to official doc
-        + default_cfg: url to default server config
-        + opts
-            - filetypes
-            - root_markers
+   MUST have fields:
+       + version: retrieved from official github
+       + doc: url to official doc
+       + default_cfg: url to default server config
+       + opts
+           - filetypes
+           - root_markers
 
-    Optional fields: the rest
-
+   Optional fields: the rest
 ]]
 
 ---@type table
@@ -74,9 +73,14 @@ local servers =
     },
 
     ["jdtls"] = {
-        version = "v1.48.0",
+        version = "v1.64.0",
         doc = "https://projects.eclipse.org/projects/eclipse.jdt.ls",
         default_cfg = "https://github.com/neovim/nvim-lspconfig/blob/master/lua/lspconfig/configs/jdtls.lua",
+
+        -- Mason's registry points at a deleted Eclipse snapshot, so jdtls is installed by hand:
+        -- ~/App/jdtls-1.64.0 (milestone build), symlinked as ~/.local/bin/jdtls.
+        -- To go back to Mason later, delete this line and run :MasonUpdate.
+        install_method = "manual",
         opts = {
             filetypes = {"java"},
             root_markers = {
@@ -102,14 +106,16 @@ local servers =
         }
     },
 
-    -- not work !
+    -- The installed nvim-lspconfig has no built-in config for this server, so "cmd" must be given here;
+    -- without it Neovim never starts the server.
     ["docker_language_server"] = {
         version = "v0.15.0",
-        doc = "",
-        default_cfg = "https://github.com/neovim/nvim-lspconfig/blob/master/lua/lspconfig/configs/dockerls.lua",
+        doc = "https://github.com/docker/docker-language-server",
+        default_cfg = nil,
         opts = {
+            cmd = {"docker-language-server", "start", "--stdio"},
             filetypes = {"dockerfile"},
-            root_markers = {".git"}
+            root_markers = {"Dockerfile", ".git"}
         }
     },
 

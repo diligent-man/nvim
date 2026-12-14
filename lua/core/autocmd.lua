@@ -84,7 +84,6 @@ cr_aucmd("TermOpen", {
 })
 
 cr_aucmd("TermOpen", {
-  pattern = "",
   command = "startinsert"
 })
 
