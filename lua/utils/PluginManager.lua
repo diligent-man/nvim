@@ -126,6 +126,14 @@ function PluginManager:post_init()
     set_hl(0, "LspDiagnosticsError", { sp = "#FF9580" })
     set_hl(0, "LspDiagnosticsInfo", { sp = "#2C763B" })
 
+    --- Border of floating windows (hover info, signature help, diagnostics float): the purple of the
+    --- blink.cmp documentation window. The theme's default is a dark gray that is almost invisible.
+    set_hl(0, "FloatBorder", { fg = "#9580FF" })
+
+    --- Line/column numbers in the quickfix list (e.g. the results of gbi, gbr):
+    --  Uses the comment color of the PyCharm scheme "Dracula Pro (Van Helsing)".
+    set_hl(0, "qfLineNr", { fg = "#708CA9" })
+
     --- Signs text
     set_hl(0, "DiagnosticSignWarn", { fg = "#FFFF80" })
     set_hl(0, "DiagnosticSignHint", { fg = "#80FFEA" })
