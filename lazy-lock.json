@@ -1,5 +1,6 @@
 {
   "LuaSnip": { "branch": "master", "commit": "458560534a73f7f8d7a11a146c801db00b081df0" },
+  "agentic.nvim": { "branch": "main", "commit": "4750d6ce4298b3018dd67f975a1457afbeeaa09f" },
   "blink.cmp": { "branch": "main", "commit": "bae4bae0eedd1fa55f34b685862e94a222d5c6f8" },
   "dashboard-nvim": { "branch": "master", "commit": "c42fcfbd96dfcaa486c0a0ab52494316f1c31350" },
   "dracula-pro.nvim": { "branch": "main", "commit": "5c772ec96c3e92e6ac824504811a4dd3216f69cc" },

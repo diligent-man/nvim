@@ -190,6 +190,7 @@ function PluginManager:post_init()
         set_hl(0, "WhichKeyBorder", { fg = COLORS.purple })
 
         wk.add({
+            { "<leader>a", group = "Claude" },
             { "<leader>q", group = "Quit" },
             { "<leader>p", group = "Session" },
             { "<leader>t", group = "Toggle settings" },
