@@ -23,7 +23,7 @@ return {
         filter = function(mapping)
             -- Neovim reports a <NOP> mapping with an empty rhs
             local is_nop = (mapping.rhs == "" or (type(mapping.rhs) == "string" and mapping.rhs:lower() == "<nop>"))
-                and mapping.callback == nil
+                    and mapping.callback == nil
             return not is_nop
         end,
 
@@ -36,8 +36,7 @@ return {
             }
         },
 
-        win =
-        {
+        win = {
             border = "rounded", -- the color is WhichKeyBorder (see utils/PluginManager.lua)
             wo = {
                 -- value between 0-100 0 for fully opaque and 100 for fully transparent
@@ -47,16 +46,17 @@ return {
 
         layout = { spacing = 1 },
         keys = { scroll_down = "<c-j>", scroll_up = "<c-k>" },
-        icons =
-        {
-            rules =
-            {
+        icons = {
+            rules = {
                 -- normal case for pattern
                 { pattern = "buffer", icon = "", color = "orange" },
                 { pattern = "emoji", icon = "😀", color = "yellow" },
                 { pattern = "nvim", icon = "", color = "green" },
                 { pattern = "help", icon = "󰋖", color = "purple" },
                 { pattern = "command", icon = "</>", color = "silver" },
+                { pattern = "markdown", icon = "󰍔", color = "azure" },
+                { pattern = "claude", icon = "", color = "orange" },
+                { pattern = "whichkey", icon = "󰌌", color = "cyan" },
 
                 { pattern = "register", icon = "📋", color = "white" },
                 { pattern = "project", icon = "📚", color = "lightred" },
@@ -71,7 +71,7 @@ return {
             function()
                 require("which-key").show({ global = false })
             end,
-            desc = "Sample",
+            desc = "Whichkey",
         },
     }
 }
