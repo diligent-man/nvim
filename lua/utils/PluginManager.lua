@@ -1,7 +1,6 @@
 require("utils.alias")
 require("utils.constant")
 
-
 ---@type table
 local utils = require("utils")
 
@@ -10,7 +9,6 @@ local StdPath = require("utils.StdPath").StdPath
 
 ---@type function
 local set_leader = utils.set_leader
-
 
 ---@class PluginManager
 ---@field __lazy_path string
@@ -22,13 +20,11 @@ local PluginManager = {
 
 PluginManager.__index = PluginManager
 
-
 ---@return PluginManager
 function PluginManager.new()
     local obj = setmetatable({}, PluginManager)
     return obj
 end
-
 
 ---@return void
 function PluginManager:pre_init()
@@ -36,21 +32,20 @@ function PluginManager:pre_init()
     g.loaded_netrwPlugin = 1
 end
 
-
 ---@return void
 function PluginManager:bootstrap()
     set_leader("<Space>", " ", "\\")
 
     if not (vim.uv or vim.loop).fs_stat(self.__lazy_path) then
         local out = fn.system(
-        {
-            "git",
-            "clone",
-            "--filter=blob:none",
-            "--branch=stable",
-            self.__lazy_repo,
-            self.__lazy_path
-        }
+                {
+                    "git",
+                    "clone",
+                    "--filter=blob:none",
+                    "--branch=stable",
+                    self.__lazy_repo,
+                    self.__lazy_path
+                }
         )
 
         if vim.v.shell_error ~= 0 then
@@ -68,25 +63,27 @@ function PluginManager:bootstrap()
     o.rtp:prepend(self.__lazy_path)
 end
 
-
 ---@return void
 function PluginManager:run_setup()
     require("lazy").
     setup({
-        spec =
-        {
+        spec = {
             { import = "plugins" },
         }
     })
 end
 
-
 ---@return void
 function PluginManager:post_init()
---- Colorscheme ---
+    --- Colorscheme ---
     vicmd("syntax on")
     vicmd("syntax enable")
     vicmd("colorscheme dracula_pro_van_helsing_custom")
+
+    --------------------------------------------------------------------------------------------------------------------
+    --- Tab line ---
+    set_hl(0, "TabLineSel", { fg = COLORS.azure, underline = true, sp = COLORS.azure, update = true })
+    set_hl(0, "TabLine", { underline = true, sp = COLORS.charcoal, update = true })
 
     --------------------------------------------------------------------------------------------------------------------
     --- NVim Tree ---
@@ -186,7 +183,7 @@ function PluginManager:post_init()
     --- Which-keys ---
     local has_which_key = pcall(require, "which-key")
     if has_which_key then
-    ---@type table
+        ---@type table
         local wk = require("which-key")
 
         -- Border of the popup (win.border in plugins/which_key.lua): the same purple as the other popups
@@ -230,7 +227,7 @@ function PluginManager:post_init()
             { "<leader>fg", group = "Git" },
         })
     end
---------------------------------------------------------------------------------------------------------------------
+    --------------------------------------------------------------------------------------------------------------------
 end
 
 
