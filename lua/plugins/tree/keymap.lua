@@ -4,6 +4,7 @@ require("utils.constant")
 
 ---@type table
 local api = require("nvim-tree.api")
+local preview = require("plugins.tree.preview")
 
 
 --[[
@@ -77,7 +78,7 @@ local api_mappings = {
     --- File Ops ---
     --- File opening
     { "n", "<CR>", api.node.open.edit, "Open" },
-    { "n", "<Tab>", api.node.open.preview, "Preview" },
+    { "n", "<Tab>", preview.toggle, "Toggle Preview" },
     { "n", "<leader>evs", api.node.open.vertical, "Vsplit" }, -- overlap with core/keymap/windows
     { "n", "<leader>esp", api.node.open.horizontal, "Hsplit" }, -- overlap with core/keymap/windows
     { "n", "<leader>et", api.node.open.tab, "Open in new tab" }, -- overlap with core/keymap/windows

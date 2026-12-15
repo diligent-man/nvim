@@ -240,7 +240,7 @@ CARDS = {
     ]),
     "treein": ("File tree: open & navigate", "#FFB86C", [
         (["<CR>", "<2-LeftMouse>"], "Open"),
-        (["<Tab>"], "Preview"),
+        (["<Tab>"], "Preview, again to close"),
         (["<Space>evs"], "Open in vertical split"),
         (["<Space>esp"], "Open in horizontal split"),
         (["<Space>et"], "Open in new tab"),
