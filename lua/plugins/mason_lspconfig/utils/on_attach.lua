@@ -40,7 +40,7 @@ local disabled_mappings = {
     { { "n" }, "gO" }, -- document symbols       (use gbs)
     { { "n" }, "K" }, -- hover info             (use <C-Space>)
 
-    -- Type definition and declaration (go to definition is <C-l> / Ctrl+click)
+    -- Type definition and declaration (go to definition is <A-i> / Ctrl+click)
     { { "n" }, "gbd" }, -- type definition
     { { "i" }, "<C-l>d" }, -- type definition (insert mode)
 
@@ -54,7 +54,7 @@ local disabled_mappings = {
 
     -- Diagnostics
     { { "n" }, "gd" }, -- would show the diagnostics of the current line in a floating window
-    -- (also Vim's own "go to local definition", unused here: use <C-l> / Ctrl+click)
+    -- (also Vim's own "go to local definition", unused here: use <A-i> / Ctrl+click)
 
     -- Restart the language server (the :LspRestart command still works)
     { { "n" }, "gblsprs" },
@@ -96,14 +96,13 @@ local on_attach = function(client, bufnr)
 
 
         -- Like JetBrains: Ctrl+click jumps to the definition of the symbol under the mouse
-        -- (the <LeftMouse> first moves the cursor to the click); <C-l> does the same for the symbol under the cursor.
-        -- Go back (to where the last definition jump started) with the mouse back button or <C-h>;
+        -- (the <LeftMouse> first moves the cursor to the click); <A-i> does the same for the symbol under the cursor.
+        -- Go back (to where the last definition jump started) with <A-o>;
         -- see utils/jump.lua for why this is not <C-o>.
         { { "n" }, "<C-LeftMouse>", "<LeftMouse><Cmd>lua require('plugins.mason_lspconfig.utils.jump').go_to_definition()<CR>", { desc = "Go to definition (click)", buffer = bufnr } },
-        { { "n" }, "<C-l>", jump.go_to_definition, { desc = "Go to definition", buffer = bufnr } },
+        { { "n" }, "<A-i>", jump.go_to_definition, { desc = "Go to definition", buffer = bufnr } },
 
-        { { "n" }, "<X1Mouse>", jump.back, { desc = "Jump back (mouse back button)", buffer = bufnr } },
-        { { "n" }, "<C-h>", jump.back, { desc = "Jump back", buffer = bufnr } },
+        { { "n" }, "<A-o>", jump.back, { desc = "Jump back", buffer = bufnr } },
     }
 
     for _, mapping in pairs(mappings) do
