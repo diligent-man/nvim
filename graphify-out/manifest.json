@@ -1,0 +1,668 @@
+{
+  ".luarc.json": {
+    "mtime": 1797300518.0502706,
+    "seen": 1797304855.9793227,
+    "ast_hash": "26655c47681de9b3672a7c0b8d4cc95d",
+    "semantic_hash": "26655c47681de9b3672a7c0b8d4cc95d"
+  },
+  "init.lua": {
+    "mtime": 1797235253.5064616,
+    "seen": 1797304855.9793272,
+    "ast_hash": "62eb289be82d27ca1707f257d4083561",
+    "semantic_hash": "62eb289be82d27ca1707f257d4083561"
+  },
+  "lazy-lock.json": {
+    "mtime": 1797304731.3731205,
+    "seen": 1797304855.9793298,
+    "ast_hash": "44be2d255e0b29272c7a3c572f806fd0",
+    "semantic_hash": "44be2d255e0b29272c7a3c572f806fd0"
+  },
+  "lua/core/autocmd.lua": {
+    "mtime": 1797300518.0511444,
+    "seen": 1797304855.9793308,
+    "ast_hash": "64884bd6174a1b0350c05a7b7421e8bb",
+    "semantic_hash": "64884bd6174a1b0350c05a7b7421e8bb"
+  },
+  "lua/core/init.lua": {
+    "mtime": 1797242457.925008,
+    "seen": 1797304855.9793317,
+    "ast_hash": "86ff3eef4647d526e33b2f1fe091ca62",
+    "semantic_hash": "86ff3eef4647d526e33b2f1fe091ca62"
+  },
+  "lua/core/keymap/common.lua": {
+    "mtime": 1797300518.0515673,
+    "seen": 1797304855.979333,
+    "ast_hash": "808529ce0add6c53b76bd00fe25d2e93",
+    "semantic_hash": "808529ce0add6c53b76bd00fe25d2e93"
+  },
+  "lua/core/keymap/init.lua": {
+    "mtime": 1797235253.5069206,
+    "seen": 1797304855.9793339,
+    "ast_hash": "fa1f9bd0848ce6bf1dd3ddba644d9f87",
+    "semantic_hash": "fa1f9bd0848ce6bf1dd3ddba644d9f87"
+  },
+  "lua/core/keymap/toggling.lua": {
+    "mtime": 1797304839.075,
+    "seen": 1797304855.9793346,
+    "ast_hash": "b4de3eb66cf027f9e856000288e8183e",
+    "semantic_hash": "b4de3eb66cf027f9e856000288e8183e"
+  },
+  "lua/core/keymap/windows.lua": {
+    "mtime": 1797300518.0518777,
+    "seen": 1797304855.9793353,
+    "ast_hash": "ac6b021743adec9e65dd55b3abbbf258",
+    "semantic_hash": "ac6b021743adec9e65dd55b3abbbf258"
+  },
+  "lua/core/lang_highlight/init.lua": {
+    "mtime": 1797242457.9058726,
+    "seen": 1797304855.9793363,
+    "ast_hash": "c6ccf03f2838ba9f7e565aa28e85f5ca",
+    "semantic_hash": "c6ccf03f2838ba9f7e565aa28e85f5ca"
+  },
+  "lua/core/lang_highlight/java_highlight.lua": {
+    "mtime": 1797300518.0524435,
+    "seen": 1797304855.979337,
+    "ast_hash": "9327244a923bb7b3738a2deda195f1fe",
+    "semantic_hash": "9327244a923bb7b3738a2deda195f1fe"
+  },
+  "lua/core/options/global.lua": {
+    "mtime": 1797300518.0526626,
+    "seen": 1797304855.979338,
+    "ast_hash": "709acdd963e3f02b676b3c45b36d0ca4",
+    "semantic_hash": "709acdd963e3f02b676b3c45b36d0ca4"
+  },
+  "lua/core/options/init.lua": {
+    "mtime": 1797235253.5073855,
+    "seen": 1797304855.9793384,
+    "ast_hash": "aae937c23524f69704cabcc50de168d5",
+    "semantic_hash": "aae937c23524f69704cabcc50de168d5"
+  },
+  "lua/core/options/local_to_buffer.lua": {
+    "mtime": 1797300518.0528626,
+    "seen": 1797304855.9793394,
+    "ast_hash": "95b56cf9abd95d4738028f4d8ac2b337",
+    "semantic_hash": "95b56cf9abd95d4738028f4d8ac2b337"
+  },
+  "lua/core/options/local_to_window.lua": {
+    "mtime": 1797304815.879,
+    "seen": 1797304855.97934,
+    "ast_hash": "c1229111b2f347072a797a52fea8dc43",
+    "semantic_hash": "c1229111b2f347072a797a52fea8dc43"
+  },
+  "lua/core/spellcheck.lua": {
+    "mtime": 1797300518.053124,
+    "seen": 1797304855.9793408,
+    "ast_hash": "86125335ba36a11e6cade9815abc1ccf",
+    "semantic_hash": "86125335ba36a11e6cade9815abc1ccf"
+  },
+  "lua/core/usr_cmd.lua": {
+    "mtime": 1797300518.0532582,
+    "seen": 1797304855.9793413,
+    "ast_hash": "a82affd2c374149f1594d8ce1c4e9964",
+    "semantic_hash": "a82affd2c374149f1594d8ce1c4e9964"
+  },
+  "lua/ext_lua/arr_ops.lua": {
+    "mtime": 1797300518.0533721,
+    "seen": 1797304855.9793422,
+    "ast_hash": "42354c9a36132a98218c8fba8bc231f3",
+    "semantic_hash": "42354c9a36132a98218c8fba8bc231f3"
+  },
+  "lua/ext_lua/dict_ops.lua": {
+    "mtime": 1797235253.5079975,
+    "seen": 1797304855.979343,
+    "ast_hash": "b311d47bf92270c6dfc0648d69a7ad85",
+    "semantic_hash": "b311d47bf92270c6dfc0648d69a7ad85"
+  },
+  "lua/ext_lua/fn_ops.lua": {
+    "mtime": 1797300518.0534844,
+    "seen": 1797304855.9793437,
+    "ast_hash": "656a8037741d69911ae9d7afcd82daa1",
+    "semantic_hash": "656a8037741d69911ae9d7afcd82daa1"
+  },
+  "lua/ext_lua/iterator.lua": {
+    "mtime": 1797300518.0535855,
+    "seen": 1797304855.9793444,
+    "ast_hash": "76f490b3a0cf65939d4ca205e1a2cd69",
+    "semantic_hash": "76f490b3a0cf65939d4ca205e1a2cd69"
+  },
+  "lua/ext_lua/os_ops.lua": {
+    "mtime": 1797300518.0537248,
+    "seen": 1797304855.9793448,
+    "ast_hash": "874a16b0bda2df662f7e778600f73896",
+    "semantic_hash": "874a16b0bda2df662f7e778600f73896"
+  },
+  "lua/ext_lua/str_ops.lua": {
+    "mtime": 1797300518.0539556,
+    "seen": 1797304855.979346,
+    "ast_hash": "51f66dbcf949e53e9174251b274a07e8",
+    "semantic_hash": "51f66dbcf949e53e9174251b274a07e8"
+  },
+  "lua/ext_vim_lua/dict_ops.lua": {
+    "mtime": 1797235253.508484,
+    "seen": 1797304855.979347,
+    "ast_hash": "91ad9d2ef17fa3566a4d3a8db45a278d",
+    "semantic_hash": "91ad9d2ef17fa3566a4d3a8db45a278d"
+  },
+  "lua/plugins/autocomplete/init.lua": {
+    "mtime": 1797235253.5085561,
+    "seen": 1797304855.9793477,
+    "ast_hash": "a388f8e847fa33c8377e952d877113c6",
+    "semantic_hash": "a388f8e847fa33c8377e952d877113c6"
+  },
+  "lua/plugins/autocomplete/keymap.lua": {
+    "mtime": 1797300518.0542395,
+    "seen": 1797304855.9793484,
+    "ast_hash": "9418a754f449f3de7b109383a2a5b459",
+    "semantic_hash": "9418a754f449f3de7b109383a2a5b459"
+  },
+  "lua/plugins/autocomplete/setup.lua": {
+    "mtime": 1797300518.0544214,
+    "seen": 1797304855.979349,
+    "ast_hash": "c7405d63b44be3880a8d8ad60fe78334",
+    "semantic_hash": "c7405d63b44be3880a8d8ad60fe78334"
+  },
+  "lua/plugins/autocomplete/utils/utils.lua": {
+    "mtime": 1797300518.0546649,
+    "seen": 1797304855.9793499,
+    "ast_hash": "9548939414e18a623c3bdcc008ff92ee",
+    "semantic_hash": "9548939414e18a623c3bdcc008ff92ee"
+  },
+  "lua/plugins/autopairs.lua": {
+    "mtime": 1797235253.5092893,
+    "seen": 1797304855.9793503,
+    "ast_hash": "7167f5791df1d2b918c761f57f3ae078",
+    "semantic_hash": "7167f5791df1d2b918c761f57f3ae078"
+  },
+  "lua/plugins/colorscheme.lua": {
+    "mtime": 1797300518.056242,
+    "seen": 1797304855.979351,
+    "ast_hash": "f49c97de4514adc62eb2ab3c2402f7a7",
+    "semantic_hash": "f49c97de4514adc62eb2ab3c2402f7a7"
+  },
+  "lua/plugins/dashboard/collected_logos.lua": {
+    "mtime": 1797300518.0567682,
+    "seen": 1797304855.9793515,
+    "ast_hash": "940a1f90f847ab3e939fc6149b72af3b",
+    "semantic_hash": "940a1f90f847ab3e939fc6149b72af3b"
+  },
+  "lua/plugins/dashboard/dashboard.lua": {
+    "mtime": 1797300518.0569823,
+    "seen": 1797304855.9793522,
+    "ast_hash": "6f328e74b7f659bf55533dd9b18e7f5a",
+    "semantic_hash": "6f328e74b7f659bf55533dd9b18e7f5a"
+  },
+  "lua/plugins/dashboard/init.lua": {
+    "mtime": 1797235253.5100737,
+    "seen": 1797304855.9793532,
+    "ast_hash": "35817781623d9401669b2d571bb34aa2",
+    "semantic_hash": "35817781623d9401669b2d571bb34aa2"
+  },
+  "lua/plugins/devicons.lua": {
+    "mtime": 1797300518.057246,
+    "seen": 1797304855.9793537,
+    "ast_hash": "5191849f075276c50b2bf5349a6f96d5",
+    "semantic_hash": "5191849f075276c50b2bf5349a6f96d5"
+  },
+  "lua/plugins/friendly_snippets.lua": {
+    "mtime": 1797300518.0576043,
+    "seen": 1797304855.9793544,
+    "ast_hash": "5172a80d7ab792efa30ab521a7b41063",
+    "semantic_hash": "5172a80d7ab792efa30ab521a7b41063"
+  },
+  "lua/plugins/git_dashboard.lua": {
+    "mtime": 1797300518.0579274,
+    "seen": 1797304855.979355,
+    "ast_hash": "7522c6bc5037e2d153abfb8d012958a9",
+    "semantic_hash": "7522c6bc5037e2d153abfb8d012958a9"
+  },
+  "lua/plugins/gitsigns.lua": {
+    "mtime": 1797300518.0583508,
+    "seen": 1797304855.9793556,
+    "ast_hash": "81945155f8571f1ff0da50697558d618",
+    "semantic_hash": "81945155f8571f1ff0da50697558d618"
+  },
+  "lua/plugins/hl_chunk.lua": {
+    "mtime": 1797300518.05846,
+    "seen": 1797304855.9793565,
+    "ast_hash": "735b518b0103e75d11bff30b01e6f242",
+    "semantic_hash": "735b518b0103e75d11bff30b01e6f242"
+  },
+  "lua/plugins/lsp.lua": {
+    "mtime": 1797300518.0585964,
+    "seen": 1797304855.979357,
+    "ast_hash": "24fa2c2caad116700748f06fc6516d46",
+    "semantic_hash": "24fa2c2caad116700748f06fc6516d46"
+  },
+  "lua/plugins/lualine/cosmic.lua": {
+    "mtime": 1797300518.0587354,
+    "seen": 1797304855.9793577,
+    "ast_hash": "800f2d99693a609663f82abb621a0a8f",
+    "semantic_hash": "800f2d99693a609663f82abb621a0a8f"
+  },
+  "lua/plugins/lualine/init.lua": {
+    "mtime": 1797300518.0589604,
+    "seen": 1797304855.9793584,
+    "ast_hash": "7c9bdb651614c7d0f8ab346abe9e6dd3",
+    "semantic_hash": "7c9bdb651614c7d0f8ab346abe9e6dd3"
+  },
+  "lua/plugins/lualine/utils/StatusBar.lua": {
+    "mtime": 1797300518.059236,
+    "seen": 1797304855.979359,
+    "ast_hash": "4999b820f55cefb94ecfa182d6b89aff",
+    "semantic_hash": "4999b820f55cefb94ecfa182d6b89aff"
+  },
+  "lua/plugins/lualine/utils/colors.lua": {
+    "mtime": 1797235253.5115175,
+    "seen": 1797304855.9793596,
+    "ast_hash": "4765ce44e23e34d4cf552f32dbdeb92f",
+    "semantic_hash": "4765ce44e23e34d4cf552f32dbdeb92f"
+  },
+  "lua/plugins/lualine/utils/icon_sets.lua": {
+    "mtime": 1797300518.0593305,
+    "seen": 1797304855.9793615,
+    "ast_hash": "9805ab15722a1e7cb90e1c288f037cc2",
+    "semantic_hash": "9805ab15722a1e7cb90e1c288f037cc2"
+  },
+  "lua/plugins/lualine/utils/mappings.lua": {
+    "mtime": 1797235253.5116498,
+    "seen": 1797304855.9793622,
+    "ast_hash": "ebd738d19e6a49ad638a34de705d60cd",
+    "semantic_hash": "ebd738d19e6a49ad638a34de705d60cd"
+  },
+  "lua/plugins/lualine/utils/utils.lua": {
+    "mtime": 1797300518.0596168,
+    "seen": 1797304855.979363,
+    "ast_hash": "b2d4e62a72c3985b9abdb6fa4775e6bb",
+    "semantic_hash": "b2d4e62a72c3985b9abdb6fa4775e6bb"
+  },
+  "lua/plugins/luasnip/example_snippets.lua": {
+    "mtime": 1797300518.0597253,
+    "seen": 1797304855.9793637,
+    "ast_hash": "335b50b040e49c2efdcb41e77e96cbed",
+    "semantic_hash": "335b50b040e49c2efdcb41e77e96cbed"
+  },
+  "lua/plugins/luasnip/init.lua": {
+    "mtime": 1797235253.511858,
+    "seen": 1797304855.9793644,
+    "ast_hash": "137b6f684f87e0678ade71f6c97e7863",
+    "semantic_hash": "137b6f684f87e0678ade71f6c97e7863"
+  },
+  "lua/plugins/luasnip/keymap.lua": {
+    "mtime": 1797300518.0598125,
+    "seen": 1797304855.979365,
+    "ast_hash": "3a4bc4d9dacd36e80766b1de9103c015",
+    "semantic_hash": "3a4bc4d9dacd36e80766b1de9103c015"
+  },
+  "lua/plugins/luasnip/setup.lua": {
+    "mtime": 1797300518.0600152,
+    "seen": 1797304855.9793656,
+    "ast_hash": "08776da646ad697014eca2b8525e4e08",
+    "semantic_hash": "08776da646ad697014eca2b8525e4e08"
+  },
+  "lua/plugins/luasnip/utils/utils.lua": {
+    "mtime": 1797300518.0601323,
+    "seen": 1797304855.9793663,
+    "ast_hash": "b4e1926987c03749e80f12d0e8c6b567",
+    "semantic_hash": "b4e1926987c03749e80f12d0e8c6b567"
+  },
+  "lua/plugins/markview/init.lua": {
+    "mtime": 1797247103.0753832,
+    "seen": 1797304855.9793673,
+    "ast_hash": "211ced53901f04f18fcf536b78ddefab",
+    "semantic_hash": "211ced53901f04f18fcf536b78ddefab"
+  },
+  "lua/plugins/markview/keymap.lua": {
+    "mtime": 1797300518.0604823,
+    "seen": 1797304855.9793677,
+    "ast_hash": "787ae3e5a132568e14aaa4b1d1fb8fa2",
+    "semantic_hash": "787ae3e5a132568e14aaa4b1d1fb8fa2"
+  },
+  "lua/plugins/markview/setup.lua": {
+    "mtime": 1797300518.0605702,
+    "seen": 1797304855.9793684,
+    "ast_hash": "f5abf8fd59318128415dc08dc6ad51ab",
+    "semantic_hash": "f5abf8fd59318128415dc08dc6ad51ab"
+  },
+  "lua/plugins/mason.lua": {
+    "mtime": 1797300518.0606616,
+    "seen": 1797304855.9793692,
+    "ast_hash": "c4d8b86efa049a1c5723cb5aea881b75",
+    "semantic_hash": "c4d8b86efa049a1c5723cb5aea881b75"
+  },
+  "lua/plugins/mason_lspconfig/autocmd.lua": {
+    "mtime": 1797300518.0607448,
+    "seen": 1797304855.9793696,
+    "ast_hash": "43d0c069c373a6815807299542272c55",
+    "semantic_hash": "43d0c069c373a6815807299542272c55"
+  },
+  "lua/plugins/mason_lspconfig/diagnostic.lua": {
+    "mtime": 1797300518.0608292,
+    "seen": 1797304855.9793708,
+    "ast_hash": "1da1aac04550baf543f3f709e4051fbb",
+    "semantic_hash": "1da1aac04550baf543f3f709e4051fbb"
+  },
+  "lua/plugins/mason_lspconfig/init.lua": {
+    "mtime": 1797300518.0609095,
+    "seen": 1797304855.9793715,
+    "ast_hash": "53ab88fbfc5f08811888c886111332f1",
+    "semantic_hash": "53ab88fbfc5f08811888c886111332f1"
+  },
+  "lua/plugins/mason_lspconfig/keymap.lua": {
+    "mtime": 1797300518.0609937,
+    "seen": 1797304855.979372,
+    "ast_hash": "2bd815031f995235fd15ff19a8437113",
+    "semantic_hash": "2bd815031f995235fd15ff19a8437113"
+  },
+  "lua/plugins/mason_lspconfig/mason_lspconfig.lua": {
+    "mtime": 1797300518.0610876,
+    "seen": 1797304855.9793727,
+    "ast_hash": "c76d873d3da1ea2e24aafed246a73223",
+    "semantic_hash": "c76d873d3da1ea2e24aafed246a73223"
+  },
+  "lua/plugins/mason_lspconfig/utils/jump.lua": {
+    "mtime": 1797300518.0611844,
+    "seen": 1797304855.9793735,
+    "ast_hash": "7cc2eff112d91857f868fac80a1ce011",
+    "semantic_hash": "7cc2eff112d91857f868fac80a1ce011"
+  },
+  "lua/plugins/mason_lspconfig/utils/manual_install.lua": {
+    "mtime": 1797300518.0615046,
+    "seen": 1797304855.9793742,
+    "ast_hash": "185988c13ab5f665331dcaf7ac7ff515",
+    "semantic_hash": "185988c13ab5f665331dcaf7ac7ff515"
+  },
+  "lua/plugins/mason_lspconfig/utils/on_attach.lua": {
+    "mtime": 1797300518.0616379,
+    "seen": 1797304855.979375,
+    "ast_hash": "0860afe09267dc2857d4cf9be249f596",
+    "semantic_hash": "0860afe09267dc2857d4cf9be249f596"
+  },
+  "lua/plugins/mason_lspconfig/utils/pickers.lua": {
+    "mtime": 1797300518.0617406,
+    "seen": 1797304855.9793756,
+    "ast_hash": "5d5e9e98aa9d20cd637b643767062684",
+    "semantic_hash": "5d5e9e98aa9d20cd637b643767062684"
+  },
+  "lua/plugins/mason_lspconfig/utils/result_format.lua": {
+    "mtime": 1797300518.0618343,
+    "seen": 1797304855.979376,
+    "ast_hash": "e9e75f420018e15218009e633a05fbe7",
+    "semantic_hash": "e9e75f420018e15218009e633a05fbe7"
+  },
+  "lua/plugins/mason_lspconfig/utils/servers.lua": {
+    "mtime": 1797300518.0619438,
+    "seen": 1797304855.9793773,
+    "ast_hash": "2fecaf5e68ff08f17d17a4776bad5af0",
+    "semantic_hash": "2fecaf5e68ff08f17d17a4776bad5af0"
+  },
+  "lua/plugins/mason_lspconfig/utils/utils.lua": {
+    "mtime": 1797300518.062038,
+    "seen": 1797304855.9793782,
+    "ast_hash": "5e9d1161d6a1bdf911ee935d2d66443e",
+    "semantic_hash": "5e9d1161d6a1bdf911ee935d2d66443e"
+  },
+  "lua/plugins/mini_icons.lua": {
+    "mtime": 1797300518.062129,
+    "seen": 1797304855.9793787,
+    "ast_hash": "b191bd4bad957c32b0f6ef77b33ecab2",
+    "semantic_hash": "b191bd4bad957c32b0f6ef77b33ecab2"
+  },
+  "lua/plugins/persistence.lua": {
+    "mtime": 1797300518.0622168,
+    "seen": 1797304855.9793794,
+    "ast_hash": "ecfb9438709cd9466b0c102ea3374206",
+    "semantic_hash": "ecfb9438709cd9466b0c102ea3374206"
+  },
+  "lua/plugins/telescope/init.lua": {
+    "mtime": 1797235253.5128999,
+    "seen": 1797304855.9793801,
+    "ast_hash": "45b435b011b7837abe2ae0100e9678dd",
+    "semantic_hash": "45b435b011b7837abe2ae0100e9678dd"
+  },
+  "lua/plugins/telescope/keymap/nvim.lua": {
+    "mtime": 1797300518.0623484,
+    "seen": 1797304855.9793808,
+    "ast_hash": "5acca932838fa731a6076d7ca47514b2",
+    "semantic_hash": "5acca932838fa731a6076d7ca47514b2"
+  },
+  "lua/plugins/telescope/keymap/telescope.lua": {
+    "mtime": 1797235253.513053,
+    "seen": 1797304855.9793816,
+    "ast_hash": "423829c77fb839cd05db9b42030899f3",
+    "semantic_hash": "423829c77fb839cd05db9b42030899f3"
+  },
+  "lua/plugins/telescope/setup.lua": {
+    "mtime": 1797300518.0625265,
+    "seen": 1797304855.9793823,
+    "ast_hash": "0de547449845e12138de6f30cca79ab7",
+    "semantic_hash": "0de547449845e12138de6f30cca79ab7"
+  },
+  "lua/plugins/telescope/utils/default_setup.lua": {
+    "mtime": 1797300518.06263,
+    "seen": 1797304855.979383,
+    "ast_hash": "3dbc3b6994d4422870856cf13fba02b2",
+    "semantic_hash": "3dbc3b6994d4422870856cf13fba02b2"
+  },
+  "lua/plugins/telescope/utils/find_yaml_node.lua": {
+    "mtime": 1797300518.0627127,
+    "seen": 1797304855.9793835,
+    "ast_hash": "6243c888af2986ec500a7fe2efae697f",
+    "semantic_hash": "6243c888af2986ec500a7fe2efae697f"
+  },
+  "lua/plugins/telescope/utils/multigrep.lua": {
+    "mtime": 1797300518.0628014,
+    "seen": 1797304855.9793844,
+    "ast_hash": "98a5ad8eeeeb11c91d22fd0c774762e0",
+    "semantic_hash": "98a5ad8eeeeb11c91d22fd0c774762e0"
+  },
+  "lua/plugins/telescope/utils/utils.lua": {
+    "mtime": 1797300518.062959,
+    "seen": 1797304855.979385,
+    "ast_hash": "ad075d5ce91d3d0c7358254e77d766a5",
+    "semantic_hash": "ad075d5ce91d3d0c7358254e77d766a5"
+  },
+  "lua/plugins/todo/init.lua": {
+    "mtime": 1797235253.5136602,
+    "seen": 1797304855.9793859,
+    "ast_hash": "5f6a7dac6727a649c2d6abef76d41818",
+    "semantic_hash": "5f6a7dac6727a649c2d6abef76d41818"
+  },
+  "lua/plugins/todo/keymap.lua": {
+    "mtime": 1797300518.0630453,
+    "seen": 1797304855.9793863,
+    "ast_hash": "22482b70ebb9c2c8ea72e50860c4a7ff",
+    "semantic_hash": "22482b70ebb9c2c8ea72e50860c4a7ff"
+  },
+  "lua/plugins/todo/setup.lua": {
+    "mtime": 1797300518.063163,
+    "seen": 1797304855.979387,
+    "ast_hash": "c2b6eb075839438e99ce6b61bbd56ddd",
+    "semantic_hash": "c2b6eb075839438e99ce6b61bbd56ddd"
+  },
+  "lua/plugins/tree/autocmd.lua": {
+    "mtime": 1797300518.0632613,
+    "seen": 1797304855.979388,
+    "ast_hash": "b41280722875ace90c66c94322416fc0",
+    "semantic_hash": "b41280722875ace90c66c94322416fc0"
+  },
+  "lua/plugins/tree/init.lua": {
+    "mtime": 1797235253.5139098,
+    "seen": 1797304855.9793887,
+    "ast_hash": "dcb6fc8015e51d42dfa69439644cab28",
+    "semantic_hash": "dcb6fc8015e51d42dfa69439644cab28"
+  },
+  "lua/plugins/tree/keymap.lua": {
+    "mtime": 1797300518.0633876,
+    "seen": 1797304855.9793894,
+    "ast_hash": "31b3fe255f8bf32548b8b219daae31a1",
+    "semantic_hash": "31b3fe255f8bf32548b8b219daae31a1"
+  },
+  "lua/plugins/tree/tree.lua": {
+    "mtime": 1797300518.0634975,
+    "seen": 1797304855.9793901,
+    "ast_hash": "86133605ad47bdba997f2a61cd998daf",
+    "semantic_hash": "86133605ad47bdba997f2a61cd998daf"
+  },
+  "lua/plugins/tree/utils.lua": {
+    "mtime": 1797300518.0636077,
+    "seen": 1797304855.9793909,
+    "ast_hash": "d2ab70c7839c4043a3cefadfa2945a2f",
+    "semantic_hash": "d2ab70c7839c4043a3cefadfa2945a2f"
+  },
+  "lua/plugins/treesitter/attach.lua": {
+    "mtime": 1797300518.0637226,
+    "seen": 1797304855.9793916,
+    "ast_hash": "f03425e09a2b992ee6b18db52738bc37",
+    "semantic_hash": "f03425e09a2b992ee6b18db52738bc37"
+  },
+  "lua/plugins/treesitter/init.lua": {
+    "mtime": 1797300518.0641794,
+    "seen": 1797304855.979393,
+    "ast_hash": "4bd5acd22c3f3d914cb38a44e35e7e69",
+    "semantic_hash": "4bd5acd22c3f3d914cb38a44e35e7e69"
+  },
+  "lua/plugins/treesitter/parsers.lua": {
+    "mtime": 1797300518.064344,
+    "seen": 1797304855.9793937,
+    "ast_hash": "085683b853edc8034f66cfc32c633759",
+    "semantic_hash": "085683b853edc8034f66cfc32c633759"
+  },
+  "lua/plugins/treesitter/setup.lua": {
+    "mtime": 1797300518.064472,
+    "seen": 1797304855.9793947,
+    "ast_hash": "459572d15e26b7a9a135036b3b6ea6e2",
+    "semantic_hash": "459572d15e26b7a9a135036b3b6ea6e2"
+  },
+  "lua/plugins/which_key.lua": {
+    "mtime": 1797300518.0645864,
+    "seen": 1797304855.9793954,
+    "ast_hash": "d9bbe8a61264457fc3e38aef277f7582",
+    "semantic_hash": "d9bbe8a61264457fc3e38aef277f7582"
+  },
+  "lua/snippets/lua.lua": {
+    "mtime": 1797300518.0647366,
+    "seen": 1797304855.9793959,
+    "ast_hash": "48f1202defb4efe7f6d79ca03da31374",
+    "semantic_hash": "48f1202defb4efe7f6d79ca03da31374"
+  },
+  "lua/snippets/python.lua": {
+    "mtime": 1797300518.0649195,
+    "seen": 1797304855.9793966,
+    "ast_hash": "98d3b9f406e4ad801d8079c58d1d9acb",
+    "semantic_hash": "98d3b9f406e4ad801d8079c58d1d9acb"
+  },
+  "lua/utils/Notifier.lua": {
+    "mtime": 1797300518.0650258,
+    "seen": 1797304855.9793973,
+    "ast_hash": "7efc0b062773d885133c8bf23fef8f73",
+    "semantic_hash": "7efc0b062773d885133c8bf23fef8f73"
+  },
+  "lua/utils/PluginManager.lua": {
+    "mtime": 1797300518.0652075,
+    "seen": 1797304855.9793978,
+    "ast_hash": "393a309fdfc6e20fefb75a114b118e2d",
+    "semantic_hash": "393a309fdfc6e20fefb75a114b118e2d"
+  },
+  "lua/utils/PyScriptCaller.lua": {
+    "mtime": 1797300518.0653613,
+    "seen": 1797304855.9793987,
+    "ast_hash": "b55c4165e1f1fc979273ecf30b8a3580",
+    "semantic_hash": "b55c4165e1f1fc979273ecf30b8a3580"
+  },
+  "lua/utils/StdPath.lua": {
+    "mtime": 1797300518.0654793,
+    "seen": 1797304855.9793994,
+    "ast_hash": "fe6d7a26a53d79dcc7c35533f4fc75ae",
+    "semantic_hash": "fe6d7a26a53d79dcc7c35533f4fc75ae"
+  },
+  "lua/utils/alias.lua": {
+    "mtime": 1797300518.0656106,
+    "seen": 1797304855.9794002,
+    "ast_hash": "a9a7cf00341ada050028e8491481a80d",
+    "semantic_hash": "a9a7cf00341ada050028e8491481a80d"
+  },
+  "lua/utils/constant.lua": {
+    "mtime": 1797300518.0657377,
+    "seen": 1797304855.9794009,
+    "ast_hash": "ac1777e14a48e44359d54714dad0d670",
+    "semantic_hash": "ac1777e14a48e44359d54714dad0d670"
+  },
+  "lua/utils/init.lua": {
+    "mtime": 1797300518.065854,
+    "seen": 1797304855.9794018,
+    "ast_hash": "5264ac7ee8bb415feee680c2d7b4472d",
+    "semantic_hash": "5264ac7ee8bb415feee680c2d7b4472d"
+  },
+  "lua/utils/path.lua": {
+    "mtime": 1797248134.4063432,
+    "seen": 1797304855.9794025,
+    "ast_hash": "3e3ebda323ad59b471157e74d1d469a8",
+    "semantic_hash": "3e3ebda323ad59b471157e74d1d469a8"
+  },
+  "lua/utils/scrolling.lua": {
+    "mtime": 1797300518.0659475,
+    "seen": 1797304855.979403,
+    "ast_hash": "ce15f11acd823527d82bc6eac8f39de4",
+    "semantic_hash": "ce15f11acd823527d82bc6eac8f39de4"
+  },
+  "lua/utils/utils.lua": {
+    "mtime": 1797300518.0660472,
+    "seen": 1797304855.9794037,
+    "ast_hash": "4e4baed27ae6fbb6b5bc044637a19704",
+    "semantic_hash": "4e4baed27ae6fbb6b5bc044637a19704"
+  },
+  "lua/utils/vim_env.lua": {
+    "mtime": 1797235253.5151546,
+    "seen": 1797304855.9794044,
+    "ast_hash": "ba0a2ccb46d552ce8cc276b31ffd3688",
+    "semantic_hash": "ba0a2ccb46d552ce8cc276b31ffd3688"
+  },
+  "misc/font_setup/win/font_setup.ps1": {
+    "mtime": 1797235253.515306,
+    "seen": 1797304855.9794052,
+    "ast_hash": "1b3467eff27fe4ba3ffe6ee50c1b755f",
+    "semantic_hash": "1b3467eff27fe4ba3ffe6ee50c1b755f"
+  },
+  "py/fs.py": {
+    "mtime": 1797235253.5156977,
+    "seen": 1797304855.9794059,
+    "ast_hash": "7ad50cd60a120e4a04840a34a0e174a5",
+    "semantic_hash": "7ad50cd60a120e4a04840a34a0e174a5"
+  },
+  "scripts/install_jdtls.sh": {
+    "mtime": 1797243328.543973,
+    "seen": 1797304855.9794066,
+    "ast_hash": "a16c8a89011402f12c0ce3b6c1a975e9",
+    "semantic_hash": "a16c8a89011402f12c0ce3b6c1a975e9"
+  },
+  "README.md": {
+    "mtime": 1797235253.5063794,
+    "seen": 1797304855.9794073,
+    "ast_hash": "19ce84cf7f933a98ac964a205b6865ba",
+    "semantic_hash": "19ce84cf7f933a98ac964a205b6865ba"
+  },
+  "lua/ext_lua/README.md": {
+    "mtime": 1797235253.5078251,
+    "seen": 1797304855.9794078,
+    "ast_hash": "3b46056f761f2f69673924571cad7a3e",
+    "semantic_hash": "3b46056f761f2f69673924571cad7a3e"
+  },
+  "lua/ext_vim_lua/README.md": {
+    "mtime": 1797235253.50841,
+    "seen": 1797304855.9794087,
+    "ast_hash": "e9d4940102bd9a89d2bbc5462923c986",
+    "semantic_hash": "e9d4940102bd9a89d2bbc5462923c986"
+  },
+  "misc/font_setup/win/Readme.txt": {
+    "mtime": 1797235253.5152435,
+    "seen": 1797304855.9794095,
+    "ast_hash": "2d0a8f2f69c8aa73aadc13319d149395",
+    "semantic_hash": "2d0a8f2f69c8aa73aadc13319d149395"
+  },
+  "misc/nvim_note.txt": {
+    "mtime": 1797235253.5155234,
+    "seen": 1797304855.97941,
+    "ast_hash": "dc1bf1502cfaf6ae6290e6d1daa993fa",
+    "semantic_hash": "dc1bf1502cfaf6ae6290e6d1daa993fa"
+  }
+}
