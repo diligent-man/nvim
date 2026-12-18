@@ -1,8 +1,5 @@
-require("utils.alias")
+local set_mappings = require("utils.keymap").set_mappings
 
-
----@type table
-local OPTS = DEFAULT_KEYMAP_OPTS
 
 
 -- <leader>m is taken by Mason, so Markdown uses <leader>M
@@ -16,7 +13,4 @@ local mappings = {
 }
 
 
-for _, mapping in pairs(mappings) do
-    local modes, lhs, rhs, other = unpack(mapping)
-    keymap(modes, lhs, rhs, other, OPTS)
-end
+set_mappings(mappings)

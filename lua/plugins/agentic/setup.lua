@@ -9,6 +9,7 @@ return {
 
     config = function()
         require("plugins.agentic.keymap")
+        require("plugins.agentic.plain_paths").install()
 
         ---@type UsageQuotaChecker
         local quota_checker = require("plugins.agentic.UsageQuotaChecker").UsageQuotaChecker.new()

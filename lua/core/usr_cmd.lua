@@ -1,4 +1,4 @@
-require("utils.alias")
+local cr_usr_cmd = vim.api.nvim_create_user_command
 
 
 ---@type table

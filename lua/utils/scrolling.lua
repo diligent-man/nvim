@@ -1,17 +1,20 @@
-require("utils.alias")
-require("utils.constant")
+local api = vim.api
+local cr_aucmd = api.nvim_create_autocmd
+local cr_augroup = api.nvim_create_augroup
+local SCROLLOFF_PERCENT = require("utils.constant").SCROLLOFF_PERCENT
+local SIDESCROLLOFF_PERCENT = require("utils.constant").SIDESCROLLOFF_PERCENT
 
 
 ---@param win? integer window id, default: current window
 ---@return number
-function get_scrolloff(window_id)
+local function get_scrolloff(window_id)
     return math.floor(api.nvim_win_get_height(window_id or 0) * SCROLLOFF_PERCENT)
 end
 
 
 ---@param win? integer window id, default: current window
 ---@return number
-function get_sidescrolloff(window_id)
+local function get_sidescrolloff(window_id)
     return math.floor(api.nvim_win_get_width(window_id or 0) * SIDESCROLLOFF_PERCENT)
 end
 
@@ -44,8 +47,6 @@ end
 
 
 return {
-    get_scrolloff = get_scrolloff,
-    get_sidescrolloff = get_sidescrolloff,
     apply_scrolloff = apply_scrolloff,
     setup_scrolloff_autocmds = setup_scrolloff_autocmds,
 }

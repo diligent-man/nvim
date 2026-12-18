@@ -1,4 +1,5 @@
-require("utils.alias")
+local winwidth = vim.fn.winwidth
+local mode = vim.fn.mode
 
 
 ---@type table
@@ -71,43 +72,6 @@ local function get_animated_color(mode_color)
 end
 
 
----@param color1 string
----@param color2 string
----@param step number
----@return string
-local function interpolate_color(color1, color2, step)
--- Blend two colors based on the given step factor (0.0 -> color1, 1.0 -> color2)
-    local blend = function(c1, c2, stp)
-        return math.floor(c1 + (c2 - c1) * stp)
-    end
-    -- Extract the RGB values of both colors (in hex)
-    local r1, g1, b1 = tonumber(color1:sub(2, 3), 16), tonumber(color1:sub(4, 5), 16), tonumber(color1:sub(6, 7), 16)
-    local r2, g2, b2 = tonumber(color2:sub(2, 3), 16), tonumber(color2:sub(4, 5), 16), tonumber(color2:sub(6, 7), 16)
-
-    -- Calculate the new RGB values for the blended color
-    local r = blend(r1, r2, step)
-    local g = blend(g1, g2, step)
-    local b = blend(b1, b2, step)
-
-    -- Return the blended color in hex format
-    return string.format('#%02X%02X%02X', r, g, b)
-end
-
-
----@param color_step number
----@return string
-local function get_middle_color(color_step)
--- Set default value for color_step if not provided
-    color_step = color_step or 0.5 -- If color_step is nil, default to 0.5
-
-    local color1 = get_m2c() -- Get the current mode color
-    local color2 = get_opposite_color(color1) -- Get the opposite color
-
-    -- Return an interpolated color between the two (based on the color_step value)
-    return interpolate_color(color1, color2, color_step)
-end
-
-
 ---@param content string | function | nil
 ---@param icon string | function | nil
 ---@param color_fg string | nil
@@ -170,6 +134,15 @@ local function create_separator(side, use_mode_color, cond)
 end
 
 
+---@param text string
+---@return string
+local function stl_literal(text)
+-- A status line is a 'statusline' string: "%{...}" in a name from a repository or a file would run as an expression.
+-- lualine does not escape what a function component or a `fmt` returns
+    return (text:gsub("%c", "?"):gsub("%%", "%%%%"))
+end
+
+
 ---@param icons table
 ---@return string
 local function get_random_icon(icons)
@@ -179,6 +152,7 @@ end
 
 return {
     hide_in_width = hide_in_width,
+    stl_literal = stl_literal,
 
     get_m2m = get_m2m,
     get_m2c = get_m2c,
@@ -186,8 +160,6 @@ return {
     get_random_icon = get_random_icon,
     get_opposite_color = get_opposite_color,
     get_animated_color = get_animated_color,
-    interpolate_color = interpolate_color,
-    get_middle_color = get_middle_color,
 
     create_separator = create_separator,
     create_mode_based_component = create_mode_based_component

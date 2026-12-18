@@ -1,25 +1,19 @@
----@type table
-local arr_ops = require("ext_lua.arr_ops")
-
----@type table
-local dict_ops = require("ext_lua.dict_ops")
-
-
----@type function
-local is_in = arr_ops.is_in
-
----@type function
-local get_keys = dict_ops.get_keys
+---@return string[] the names of vim.log.levels (TRACE, DEBUG, ...), sorted
+local function get_log_levels()
+    local levels = vim.tbl_keys(vim.log.levels)
+    table.sort(levels)
+    return levels
+end
 
 
 ---@class Notifier
 ---@field __opts table
 ---@field __level string
----@field __log_levels string | table
+---@field __log_levels string[]
 local Notifier = {
     __opts = {},
     __level = "WARN",
-    __log_levels = get_keys(log.levels, true)
+    __log_levels = get_log_levels()
 }
 
 Notifier.__index = Notifier
@@ -43,14 +37,12 @@ function Notifier:notify(msg, level, opts)
         level = self.__level
     else
         level = level:upper()
-        assert(is_in(self.__log_levels, level) == true,
-        string.format("Invalid level. Should be in %s",
-        get_keys(log.levels, true, "string")
-        )
+        assert(vim.tbl_contains(self.__log_levels, level),
+        string.format("Invalid level. Should be in %s", vim.json.encode(self.__log_levels))
         )
     end
 
-    notify(string.format("%s: %s", level, msg), log.levels[level], opts or self.__opts)
+    vim.notify(string.format("%s: %s", level, msg), vim.log.levels[level], opts or self.__opts)
 end
 
 

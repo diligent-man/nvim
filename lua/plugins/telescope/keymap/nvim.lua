@@ -1,5 +1,4 @@
-require("utils.alias")
-require("utils.constant")
+local set_mappings = require("utils.keymap").set_mappings
 
 
 ---@type table
@@ -19,14 +18,11 @@ local yaml_symbols = require("plugins.telescope.utils.find_yaml_node").yaml_symb
 ---@type function
 local find_nvim_cfg = utils.find_nvim_cfg
 
----@type table
-local OPTS = DEFAULT_KEYMAP_OPTS
-
 
 ---@type table
 local mappings = {
     --- Find File---
-    { { "n" }, "<leader>ffb", builtin.oldfiles, { desc = "File Browser" } },
+    { { "n" }, "<leader>ffb", builtin.oldfiles, { desc = "Recent Files" } },
     { { "n" }, "<leader>fff", builtin.find_files, { desc = "Find Files" } },
     { { "n" }, "<leader>ffp", builtin.oldfiles, { desc = "Prev Files" } },
 
@@ -63,7 +59,4 @@ local mappings = {
 
 }
 
-for _, mapping in pairs(mappings) do
-    local modes, lhs, rhs, other = unpack(mapping)
-    keymap(modes, lhs, rhs, other, OPTS)
-end
+set_mappings(mappings)

@@ -6,12 +6,12 @@ return {
 
     event = "InsertEnter",
 
+    -- No "disable_filetype" here: an empty one would turn pairs on in Telescope prompts
     opts = {
         fast_wrap = {},
-        disable_filetype = {},
     },
 
-    config = function()
-        require("nvim-autopairs").setup({})
+    config = function(_, opts)
+        require("nvim-autopairs").setup(opts)
     end
 }

@@ -1,7 +1,7 @@
-require("utils.alias")
 
 -- In conjunction with core/keymap/windows to completely disable built-in commands for <C-w>
-keymap("n", "<C-w>", "NOP")
+-- A function, not "<Nop>": which-key takes over a key mapped to nothing and then waits for a second key
+vim.keymap.set("n", "<C-w>", function() end)
 
 return {
     "folke/which-key.nvim",

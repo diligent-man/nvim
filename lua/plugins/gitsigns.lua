@@ -1,5 +1,27 @@
 --TODO: Keymap set later
-require("utils.alias")
+
+-- ":Gitsigns diffthis" and ":Gitsigns show" name a revision's buffer "gitsigns://<git folder>//..." and give that
+-- name to :diffsplit and :edit, which run the backticks in a folder's name. Load the module which does it with a
+-- "vim.cmd" which takes a name literally. Re-check when moving the pinned commit
+local function harden()
+    ---@param command string
+    ---@return function
+    local function literal(command)
+        return function(args)
+            args = type(args) == "table" and args or { args }
+            return vim.cmd[command](vim.tbl_extend("force", args, { magic = { file = false, bar = false } }))
+        end
+    end
+
+    local cmd = setmetatable({ diffsplit = literal("diffsplit"), edit = literal("edit") }, { __index = vim.cmd })
+    -- The module's other globals are the real ones, also those it sets
+    local env = setmetatable({ vim = setmetatable({ cmd = cmd }, { __index = vim }) }, { __index = _G, __newindex = _G })
+
+    package.preload["gitsigns.diffthis"] = function(name)
+        local path = vim.api.nvim_get_runtime_file("lua/gitsigns/diffthis.lua", false)[1]
+        return setfenv(assert(loadfile(assert(path))), env)(name)
+    end
+end
 
 
 return {
@@ -8,6 +30,7 @@ return {
     pin = true,
 
     config = function()
+        harden()
         require("gitsigns").setup{
             signs = {
                 add = { text = "+" },
@@ -36,7 +59,6 @@ return {
                 follow_files = true
             },
 
-            auto_attach = false,
             attach_to_untracked = true,
             current_line_blame = false, -- Toggle with `:Gitsigns toggle_current_line_blame`
 

@@ -1,5 +1,5 @@
 --[[
-  Go to definition, and back/forward between those jumps (like JetBrains' Navigate Back/Forward).
+  Go to definition, and back from those jumps (like JetBrains' Navigate Back).
 
   Neovim's jumplist (<C-o>) is not used for going back: it also holds every file opened before,
   e.g. from the file tree, so "back" before any definition jump lands in the tree. Here only the
@@ -14,8 +14,8 @@
 ---@type integer
 local MAX_HISTORY = 100
 
----@type {back: JumpLocation[], forward: JumpLocation[]}
-local history = {back = {}, forward = {}}
+---@type JumpLocation[]
+local history = {}
 
 
 ---@return JumpLocation
@@ -56,23 +56,6 @@ local function go_to(loc)
 end
 
 
--- Move to the newest location of `from` that still exists and differs from the current one;
--- the current location goes onto `to`. Does nothing when `from` is empty.
----@param from JumpLocation[]
----@param to JumpLocation[]
----@return void
-local function step(from, to)
-    local origin = current_location()
-    while #from > 0 do
-        local loc = table.remove(from)
-        if not same_location(loc, origin) and go_to(loc) then
-            push(to, origin)
-            return
-        end
-    end
-end
-
-
 ---@return void
 local function go_to_definition()
     local origin = current_location()
@@ -84,11 +67,11 @@ local function go_to_definition()
                 return
             end
 
-            push(history.back, origin)
-            history.forward = {}
+            push(history, origin)
 
+            -- on_list gets no client in its context, only the buffer and the method: ask for the client of the request
             local item = opts.items[1]
-            local client = opts.context and vim.lsp.get_client_by_id(opts.context.client_id)
+            local client = vim.lsp.get_clients({ bufnr = origin.buf, method = "textDocument/definition" })[1]
             if #opts.items == 1 and item.user_data and client then
                 vim.lsp.util.show_document(item.user_data, client.offset_encoding, {reuse_win = true, focus = true})
             else
@@ -101,9 +84,17 @@ local function go_to_definition()
 end
 
 
+-- Move to the newest remembered location that still exists and differs from the current one.
+-- Does nothing when there is none.
 ---@return void
 local function back()
-    step(history.back, history.forward)
+    local origin = current_location()
+    while #history > 0 do
+        local loc = table.remove(history)
+        if not same_location(loc, origin) and go_to(loc) then
+            return
+        end
+    end
 end
 
 

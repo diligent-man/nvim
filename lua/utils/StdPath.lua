@@ -1,22 +1,8 @@
-require("utils.alias")
-
 ---@return Notifier
 local Notifier = require("utils.Notifier").Notifier
 
 ---@return table
 local os_ops = require("ext_lua.os_ops")
-
----@return table
-local arr_ops = require("ext_lua.arr_ops")
-
----@return table
-local str_ops = require("ext_lua.str_ops")
-
----@return function
-local is_in = arr_ops.is_in
-
----@return function
-local split = str_ops.split
 
 ---@return function
 local os_name = os_ops.os_name
@@ -43,8 +29,8 @@ StdPath.__index = function(self, key)
 ---@type table
     local _paths = getmetatable(self).__paths
 
-    assert(is_in(_paths, key) == true,
-    string.format("Attr should be in %s. Get \"%s\" instead", vim.json.encode(tbl_values(_paths)), key)
+    assert(vim.tbl_contains(_paths, key),
+    string.format("Attr should be in %s. Get \"%s\" instead", vim.json.encode(_paths), key)
     )
 
     if key == "config_dirs" or key == "data_dirs" then
@@ -55,16 +41,16 @@ StdPath.__index = function(self, key)
             prompt = prompt .. "in Windows in not applicable"
             error(prompt)
         else
-            for _, word in pairs(split(key, "_")) do
+            for _, word in pairs(vim.split(key, "_")) do
                 prompt = prompt .. " MUST be changed to " .. string.format("\"%s\" by stdpath(\"%s\")", word, word)
                 break
             end
 
             getmetatable(self).__notifier:notify(prompt, "WARN")
-            key = split(key, "_")[1]
+            key = vim.split(key, "_")[1]
         end
     end
-    return stdpath(key)
+    return vim.fn.stdpath(key)
 end
 
 

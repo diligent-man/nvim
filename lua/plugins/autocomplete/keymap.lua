@@ -25,11 +25,11 @@ return {
     ["<A-j>"] = { "scroll_documentation_down", "fallback" },
 
     -- Selection --
-    ["<Tab>"] = { "accept", "fallback" },
+    ["<Tab>"] = { "select_and_accept", "fallback" }, -- the first item when none is selected
     ["<CR>"] = { "accept", "fallback" },
 
     -- Others --
-    ["<C-e>"] = { "hide" or "canel", "fallback" },
+    ["<C-e>"] = { "hide", "fallback" },
     ["<C-space>"] = { "show", "show_documentation", "hide_documentation" },
 
     -- Quick select

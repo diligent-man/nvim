@@ -17,7 +17,6 @@ local mappings = {
         ["<C-u>"] = actions.nop,
         ["<C-d>"] = actions.nop,
         ["<C-f>"] = actions.nop,
-        ["<C-k>"] = actions.nop,
         ["<C-w>"] = actions.nop,
         ["<C-_>"] = actions.nop,
         ["<C-r><C-w>"] = actions.nop,
@@ -79,11 +78,7 @@ local mappings = {
         ["<C-u>"] = actions.nop,
         ["<C-d>"] = actions.nop,
         ["<C-f>"] = actions.nop,
-        ["<C-k>"] = actions.nop,
-        ["<PageUp>"] = actions.nop,
-        ["<PageDown>"] = actions.nop,
         ["<M-f>"] = actions.nop,
-        ["<M-k>"] = actions.nop,
         ["?"] = actions.nop,
 
         -- Keymap to set

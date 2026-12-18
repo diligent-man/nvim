@@ -1,7 +1,8 @@
-require("utils.alias")
-
 ---@type table
 local keymap = require("plugins.autocomplete.keymap")
+
+---@type table
+local shell_names = require("plugins.autocomplete.shell_names")
 
 
 return {
@@ -17,6 +18,8 @@ return {
     },
 
     config = function()
+        shell_names.install()
+
         require("blink.cmp").setup({
             keymap = keymap,
             --snippets = {preset = "default"},
@@ -33,7 +36,19 @@ return {
                 menu = {
                     max_height = 12,
                     scrolloff = 3,
-                    auto_show = false,
+                    -- Not while a snippet jump is pending: <C-j> / <C-k> would move in the menu, and auto_insert would
+                    -- write an item into the placeholder. <C-Space> still opens it. (trigger.show_in_snippet = false
+                    -- would also hide it for a trigger word that is merely expandable.)
+                    auto_show = function()
+                        local ls = require("luasnip")
+                        local node = require("luasnip.session").current_nodes[vim.api.nvim_get_current_buf()]
+
+                        -- With history = true the finished snippet stays current (its exit node, pos 0):
+                        -- nothing is pending there, unless it is the exit of a snippet nested in another one
+                        local pending = node ~= nil and ls.in_snippet()
+                            and (node.pos ~= 0 or node.parent.parent_node ~= nil)
+                        return not pending
+                    end,
                     scrollbar = false,
                     border = "rounded",
                     draw = {
@@ -67,16 +82,6 @@ return {
                                 highlight = function(_)
                                     return { { group = "DraculaComment" } }
                                 end
-                            },
-                            kind = {
-                                text = function(ctx)
-                                    return ctx.kind
-                                end,
-
-                                highlight = function(ctx)
-                                    local _, hl, _ = require("mini.icons").get("lsp", ctx.kind)
-                                    return hl
-                                end,
                             },
                             kind_icon = {
                                 text = function(ctx)
@@ -131,11 +136,12 @@ return {
                     force_version = "v1.6.0"
                 },
                 sorts = {
-                    -- Style 1
-                    "exact", "kind", "label", "score", "sort_text",
+                    -- Style 1: by kind and name first. <Tab> then takes the alphabetically first loose match
+                    -- (":!rm test<Tab>" gives "attest.py" instead of "test.py")
+                    --"exact", "kind", "label", "score", "sort_text",
 
-                    -- Style 2
-                    --"exact", "score", "sort_text", "kind", "label"
+                    -- Style 2: the best match first
+                    "exact", "score", "sort_text", "kind", "label"
                 }
             },
 
@@ -160,6 +166,11 @@ return {
                 -- appends it to the markdown sources, so don't declare it here (duplicate id => assert error).
                 per_filetype = {
                     -- lua = { inherit_defaults = true, 'lsp', 'path' },
+                },
+
+                providers = {
+                    -- Names completed into ":!" and ":terminal" are escaped for the shell
+                    cmdline = { transform_items = shell_names.transform_items },
                 },
             },
 

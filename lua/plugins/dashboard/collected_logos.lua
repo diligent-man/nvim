@@ -1,4 +1,4 @@
-require("utils.alias")
+local split = vim.split
 
 
 ---@class LogoManager
@@ -731,7 +731,7 @@ function LogoManager.new(logo_type, pos)
     assert(logo_type == "ascii", "Invalid logo type.")
 
     if logo_type == "ascii" then
-        assert(pos >= 1 or pos <= #LogoManager.__ascii_logos, "Invalid logo position")
+        assert(pos >= 1 and pos <= #LogoManager.__ascii_logos, "Invalid logo position")
     end
 
     local obj = setmetatable({

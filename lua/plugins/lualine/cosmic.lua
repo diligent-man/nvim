@@ -5,12 +5,7 @@ local arr_ops = require("ext_lua.arr_ops")
 local fn_ops = require("ext_lua.fn_ops")
 
 
----@type table
-local dict_ops = require("ext_lua.dict_ops")
-
-
 ---@type function
-local get_icon = require("nvim-web-devicons").get_icon
 
 
 ---@type function
@@ -32,16 +27,7 @@ local icon_sets = require("plugins.lualine.utils.icon_sets").icon_sets
 
 
 ---@type function
-local reverse = arr_ops.reverse
-
----@type function
 local shuffle = arr_ops.shuffle
-
----@type function
-local merge = arr_ops.merge
-
----@type function
-local get_vals = dict_ops.get_vals
 
 ---@type function
 local partial = fn_ops.partial
@@ -58,6 +44,9 @@ local hide_in_width = utils.hide_in_width
 
 ---@type function
 local get_random_icon = utils.get_random_icon
+
+---@type function
+local stl_literal = utils.stl_literal
 
 ---@type function
 local create_separator = utils.create_separator
@@ -79,7 +68,7 @@ math.randomseed(os.time())
 local status_bar = StatusBar.new()
 
 ---@type table
-local icon_sets_list = shuffle(get_vals(icon_sets))
+local icon_sets_list = shuffle(vim.tbl_values(icon_sets))
 
 ---@type table
 local left_icon_components = {}
@@ -102,7 +91,7 @@ end
 
 ---@type table
 local right_icon_components = {}
-for _, icons in pairs(reverse(icon_sets_list)) do
+for _, icons in pairs(vim.iter(icon_sets_list):rev():totable()) do
     table.insert(right_icon_components, {
         function()
             return get_random_icon(icons)
@@ -122,7 +111,7 @@ end
 ------------------------------------------------------------------------------------------------------------------------
 --- Left Sections ---
 --- Order: Mode -> Sep -> Dir -> Sep -> Fname -> sep -> Lsp -> Cur time -> Icons -> Search count
-local left_sections = deep_extend("error", {}, {
+local left_sections = vim.tbl_deep_extend("error", {}, {
     {
         get_m2m,
 
@@ -139,13 +128,13 @@ local left_sections = deep_extend("error", {}, {
     create_separator("left", true),
     {
         function()
-            return fnamemodify(getcwd(), ':t')
+            return stl_literal(vim.fn.fnamemodify(vim.fn.getcwd(), ':t'))
         end,
 
         icon = "",
 
         color = function()
-            local virtual_env = vienv.VIRTUAL_ENV
+            local virtual_env = vim.env.VIRTUAL_ENV
 
             if virtual_env then
                 return {
@@ -165,24 +154,6 @@ local left_sections = deep_extend("error", {}, {
     create_separator("right", nil, partial(hide_in_width, 41)),
     {
         "filename",
-
-        function()
-        ---@type self
-            local os_symbols = {
-                unix = { " ", "Linux" },
-                dos = { "", "Win" },
-                mac = { "", "Darwin" },
-            }
-
-            ---@type string
-            local icon = get_icon(vim.fn.fnamemodify(get_curr_buf_fpath(), ":t"))
-
-            ---@type string
-            local format = vim.bo.fileformat
-            format = os_symbols[format][2]
-
-            return string.format("(%s) %s", format, icon)
-        end,
 
         color = function()
             local mode_color = get_m2c()
@@ -209,8 +180,8 @@ local left_sections = deep_extend("error", {}, {
     {
         function()
             local msg = "No Active Lsp"
-            local buf_ft = buf_get_option(0, "filetype")
-            local clients = lsp.get_clients()
+            local buf_ft = vim.bo[0].filetype
+            local clients = vim.lsp.get_clients()
             if next(clients) == nil then
                 return msg
             end
@@ -231,8 +202,8 @@ local left_sections = deep_extend("error", {}, {
             }
             for _, client in ipairs(clients) do
                 local filetypes = client.config.filetypes
-                if filetypes and index(filetypes, buf_ft) ~= -1 then
-                    return lsp_short_names[client.name] or client.name:sub(1, 2)
+                if filetypes and vim.fn.index(filetypes, buf_ft) ~= -1 then
+                    return stl_literal(lsp_short_names[client.name] or client.name:sub(1, 2))
                 end
             end
             return msg
@@ -255,7 +226,7 @@ local left_sections = deep_extend("error", {}, {
     unpack(left_icon_components)
 })
 
-left_sections = merge(left_sections, {
+left_sections = vim.list_extend(left_sections, {
     {
         "searchcount",
         color = { fg = colors.GREEN, gui = 'bold' }
@@ -271,10 +242,10 @@ end
 --- Right Sections ---
 --- Right part: macro recording -> selection count -> cur date -> Git status -> sep ->
 ---             encoding        -> git branch      -> sep      -> location   -> progress
-local right_sections = deep_extend("error", {}, {
+local right_sections = vim.tbl_deep_extend("error", {}, {
     {
         function()
-            local reg = reg_recording()
+            local reg = vim.fn.reg_recording()
             return reg ~= '' and '[' .. reg .. ']' or ''
         end,
 
@@ -284,7 +255,7 @@ local right_sections = deep_extend("error", {}, {
         },
 
         cond = function()
-            return reg_recording() ~= ''
+            return vim.fn.reg_recording() ~= ''
         end,
     },
     {
@@ -297,7 +268,7 @@ local right_sections = deep_extend("error", {}, {
     unpack(right_icon_components)
 })
 
-right_sections = merge(right_sections, {
+right_sections = vim.list_extend(right_sections, {
     {
         "cdate",
         cond = partial(hide_in_width, 85),
@@ -336,7 +307,7 @@ right_sections = merge(right_sections, {
     create_separator(
     "right", nil,
     function()
-        return get_curr_buf_fpath():len() > 0 and partial(hide_in_width, 23) or function() return false end
+        return get_curr_buf_fpath():len() > 0 and hide_in_width(23)
     end
     ),
 
@@ -353,12 +324,13 @@ right_sections = merge(right_sections, {
             }
         end,
         show_bomb = true,
+        fmt = stl_literal, -- a modeline can set any text as 'fileencoding'
         cond = partial(hide_in_width, 23)
     },
     create_separator(
     "right", nil,
     function()
-        return get_curr_buf_fpath():len() > 0 and partial(hide_in_width, 23) or function() return false end
+        return get_curr_buf_fpath():len() > 0 and hide_in_width(23)
     end
     ),
     {
@@ -382,13 +354,9 @@ right_sections = merge(right_sections, {
                 return "No Repo"
             end
 
-            -- Function to truncate a segment to a specified length
-            local function truncate_segment(segment, max_length)
-                if #segment > max_length then
-                    return segment:sub(1, max_length)
-                end
-                return segment
-            end
+            -- lualine has already doubled each "%": cutting such a pair in half would leave a bare one. Shorten the
+            -- real name and escape the result
+            branch = branch:gsub("%%%%", "%%")
 
             -- Split the branch name by '/'
             local segments = {}
@@ -398,12 +366,12 @@ right_sections = merge(right_sections, {
 
             -- Truncate all segments except the last one
             for i = 1, #segments - 1 do
-                segments[i] = truncate_segment(segments[i], 1) -- Truncate to 1 character
+                segments[i] = vim.fn.strcharpart(segments[i], 0, 1) -- Truncate to 1 character
             end
 
             -- If there's only one segment (no '/'), return it as-is
             if #segments == 1 then
-                return segments[1]
+                return stl_literal(segments[1])
             end
 
             -- Capitalize the first segment and lowercase the rest (except the last one)
@@ -418,10 +386,12 @@ right_sections = merge(right_sections, {
             -- Ensure the final result doesn't exceed a maximum length
             local max_total_length = 15
             if #truncated_branch > max_total_length then
-                truncated_branch = truncated_branch:sub(1, max_total_length) .. '…'
+                -- The limit is in bytes: stop before a character which does not fit whole
+                local last = max_total_length + vim.str_utf_start(truncated_branch, max_total_length + 1)
+                truncated_branch = truncated_branch:sub(1, last) .. '…'
             end
 
-            return truncated_branch
+            return stl_literal(truncated_branch)
         end,
 
         color = function()

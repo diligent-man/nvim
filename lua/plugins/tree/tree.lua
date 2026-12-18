@@ -1,6 +1,3 @@
-require("utils.alias")
-require("utils.constant")
-
 return {
     "nvim-tree/nvim-tree.lua",
     branch = "master",
@@ -60,15 +57,11 @@ return {
             sort = { sorter = "case_sensitive" },
 
             actions = {
+                expand_all = { exclude = { ".git", "target", "build" } },
                 open_file = {
                     -- Allow to pick window when select other files
-                    window_picker = { enable = true }
-                }
-            },
-
-            actions = {
-                expand_all = { exclude = { ".git", "target", "build" } },
-                open_file = { window_picker = { chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" } },
+                    window_picker = { enable = true, chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" }
+                },
 
                 -- due to "nvim-telescope/telescope-project.nvim"
                 change_dir = { restrict_above_cwd = false },
@@ -81,5 +74,7 @@ return {
                 sync = { open = true, close = true },
             }
         }
+
+        require("plugins.tree.parent_dir")
     end
 }

@@ -94,6 +94,13 @@ local servers =
                 "pom.xml", -- Maven
                 "settings.gradle", -- Gradle
                 "settings.gradle.kts", -- Gradle
+            },
+            -- nvim-lspconfig shows this status with 'echo "<message>"': a '"' in the message, which the server makes
+            -- up (also of names in the project), ends the string and the rest is evaluated
+            handlers = {
+                ["language/status"] = vim.schedule_wrap(function(_, result)
+                    vim.api.nvim_echo({ { result.message, "ModeMsg" } }, false, {})
+                end)
             }
         }
     },

@@ -39,7 +39,6 @@ local function telescope_entry_maker(opts)
             if opts.trim_text then
                 text = vim.trim(text)
             end
-            text = text:gsub(".* | ", "")
 
             -- 0-based byte offsets, end exclusive
             local line_start = #file + 1

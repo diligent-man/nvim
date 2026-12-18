@@ -1,38 +1,29 @@
--- Global constants shared across the config (loaded with require("utils.constant"))
+-- Constants shared across the config: local COLORS = require("utils.constant").COLORS
 
 ---@type number
 ---@usage Maximum number of backup files kept per file; older ones are removed (see core/autocmd.lua).
-MAX_NUM_BAK_FILES = 5
+local MAX_NUM_BAK_FILES = 5
 
 ---@type number
 ---@usage 'scrolloff' as a fraction of the window height (@see utils/scrolling.lua).
-SCROLLOFF_PERCENT = 0.2
+local SCROLLOFF_PERCENT = 0.2
 
 ---@type number
 ---@usage 'sidescrolloff' as a fraction of the window width (@see utils/scrolling.lua).
-SIDESCROLLOFF_PERCENT = 0.15
+local SIDESCROLLOFF_PERCENT = 0.15
 
 ---@type table
----@usage Keymap options for terminal-mode mappings. Currently unused.
-TERM_OPTS = { silent = true }
-
----@type table
----@usage Default options for keymaps: non-recursive and no command echo.
-DEFAULT_KEYMAP_OPTS = { noremap = true, silent = true }
+---@usage Default options for keymaps: non-recursive and no command echo (applied by utils/keymap.lua).
+local DEFAULT_KEYMAP_OPTS = { noremap = true, silent = true }
 
 ---@type boolean
 ---@usage Whether the dashboard shows the week header (days of the week) instead of the plain one (see plugins/dashboard/dashboard.lua).
-WEEK_HEADER = false
-
----@type number
----@usage Layout of the completion menu columns. Currently unused.
-CMP_COLUMN_TYPE = 0
-
+local WEEK_HEADER = false
 
 ---@type table<string, string>
 ---@usage Hex colors of the highlight overrides in utils/PluginManager.lua, as COLORS.<name>. The first group is the
 ---Dracula Pro palette; "lavender" is one digit off "purple" (#9580F9 vs #9580FF) and kept as it was.
-COLORS = {
+local COLORS = {
     -- Dracula Pro palette
     red = "#FF9580",
     yellow = "#FFFF80",
@@ -55,4 +46,14 @@ COLORS = {
     khaki = "#AFAF85",      -- telescope prompt counter
     charcoal = "#2B2D30",   -- file tree background
     lavender = "#9580F9",   -- symlinked folder names in the file tree
+}
+
+
+return {
+    MAX_NUM_BAK_FILES = MAX_NUM_BAK_FILES,
+    SCROLLOFF_PERCENT = SCROLLOFF_PERCENT,
+    SIDESCROLLOFF_PERCENT = SIDESCROLLOFF_PERCENT,
+    DEFAULT_KEYMAP_OPTS = DEFAULT_KEYMAP_OPTS,
+    WEEK_HEADER = WEEK_HEADER,
+    COLORS = COLORS,
 }

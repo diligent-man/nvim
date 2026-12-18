@@ -1,4 +1,4 @@
-require("utils.alias")
+local wo = vim.wo
 
 ---@type table
 local utils = require("utils")
@@ -75,7 +75,7 @@ wo.winfixwidth = false
 
 
 
-wo.arabic = false
+--wo.arabic -- left as default (-A)
 
 wo.breakindent = false
 wo.breakindentopt = ""
@@ -91,7 +91,7 @@ wo.eventignorewin = ""
 wo.list = false
 
 wo.previewwindow = false
-wo.rightleft = false
+--wo.rightleft -- left as default (-A, -H)
 --wo.rightleftcmd = "cmd"
 
 

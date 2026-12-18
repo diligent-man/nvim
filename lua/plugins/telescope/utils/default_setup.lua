@@ -23,7 +23,7 @@ local default_setup = {
 
     dynamic_preview_title = true,
     preview = {
-        filesize_limit = 1024, -- MB
+        filesize_limit = 25, -- MB
         timeout = 10000, -- ms
         treesitter =
         {

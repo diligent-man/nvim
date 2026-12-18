@@ -1,5 +1,10 @@
-require("utils.alias")
-require("utils.constant")
+local set_mappings = require("utils.keymap").set_mappings
+local cr_aucmd = vim.api.nvim_create_autocmd
+local cr_augroup = vim.api.nvim_create_augroup
+local cl_aucmds = vim.api.nvim_clear_autocmds
+local has = vim.fn.has
+local deep_extend = vim.tbl_deep_extend
+local lsp = vim.lsp
 
 
 ---@type table
@@ -11,9 +16,6 @@ local jump = require("plugins.mason_lspconfig.utils.jump")
 ---@type table
 local pickers = require("plugins.mason_lspconfig.utils.pickers")
 
-
----@type table
-local OPTS = DEFAULT_KEYMAP_OPTS
 
 ---@type function
 local check_triggeredChr = utils.check_triggeredChr
@@ -63,7 +65,7 @@ local disabled_mappings = {
 
 for _, mapping in pairs(disabled_mappings) do
     local modes, lhs = unpack(mapping)
-    keymap(modes, lhs, "<NOP>")
+    vim.keymap.set(modes, lhs, "<NOP>")
 end
 
 
@@ -105,21 +107,25 @@ local on_attach = function(client, bufnr)
         { { "n" }, "<A-o>", jump.back, { desc = "Jump back", buffer = bufnr } },
     }
 
-    for _, mapping in pairs(mappings) do
-        local modes, lhs, rhs, other = unpack(mapping)
-        keymap(modes, lhs, rhs, other, OPTS)
-    end
+    set_mappings(mappings)
 
     -- Signature pop up (ref NvChad)
+    local signature_group = cr_augroup("LspSignature", { clear = false })
+    cl_aucmds({ group = signature_group, buffer = bufnr }) -- of an earlier client of this buffer only
+
     cr_aucmd(
     { "TextChangedI", "CursorHold", "CursorHoldI", "VimResized" },
     {
         desc = "Auto pop up fn/ method signature with triggerChars in specified events",
-        group = cr_augroup("LspSignature", { clear = true }),
+        group = signature_group,
         buffer = bufnr,
         callback = function()
-            if client.server_capabilities.signatureHelpProvider then
-                local triggerChars = client.server_capabilities.signatureHelpProvider.triggerCharacters
+            -- Looked up on each event: the client that attached last may be one without signature help
+            local signature_client = lsp.get_clients({ bufnr = bufnr, method = "textDocument/signatureHelp" })[1]
+
+            if signature_client then
+                -- A dynamically registered client passes the method filter without a static provider
+                local triggerChars = (signature_client.server_capabilities.signatureHelpProvider or {}).triggerCharacters
 
                 if check_triggeredChr(triggerChars) then
                     lsp.buf.signature_help({
@@ -141,26 +147,26 @@ local on_attach = function(client, bufnr)
 end
 
 
+-- Configure and enable a server. Keymaps and the signature popup are set up by on_attach() from the
+-- LspAttach autocmd (autocmd.lua): a per-server "on_attach" here would replace the one of nvim-lspconfig.
 ---@param server string
+---@param capabilities? table only what the server's entry in servers.lua overrides
 ---@param opts table
 ---@return void
 local function override_capabilities(server, capabilities, opts)
-    capabilities = capabilities or {}
-    local default_capabilities = lsp.protocol.make_client_capabilities()
 
     if has("nvim-0.11") == 0 then
     -- not tested !
         require("lspconfig")[server].setup(opts)
         require("lspconfig")[server].setup({
-            on_attach = on_attach,
-            capabilities = deep_extend("force", default_capabilities, capabilities),
+            capabilities = deep_extend("force", lsp.protocol.make_client_capabilities(), capabilities or {}),
         })
     else
         lsp.config(server, opts)
-        lsp.config(server, {
-            on_attach = on_attach,
-            capabilities = deep_extend("force", default_capabilities, capabilities)
-        })
+        -- Setting the full default capabilities here would override the global ones of blink.cmp
+        if capabilities then
+            lsp.config(server, { capabilities = capabilities })
+        end
     end
 
     lsp.enable(server)

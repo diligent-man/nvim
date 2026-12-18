@@ -144,7 +144,6 @@ CARDS = {
     ]),
     "snip": ("Snippets", "#FFFF80", [
         (["<C-j>", "<C-k>"], "Next / previous field (menu closed)"),
-        (["<Tab>", "<S-Tab>"], "Jump between fields", D),
         (["<C-l>", "<C-h>"], "Next / previous choice (LuaSnip)"),
     ]),
     "cmdline": ("Command-line completion", "#80FFEA", [
@@ -352,7 +351,7 @@ PAGES = [
 
 SOURCES = (
     "Keys read from Neovim 0.13.0 running this config. Default keymap files compared with GitHub at the installed "
-    "commits: neovim/neovim v0.13.0 · nvim-telescope/telescope.nvim 5255aa2 · telescope-file-browser 3610dc7 · "
+    "commits: neovim/neovim v0.13.0 · nvim-telescope/telescope.nvim 1e1bab7 · telescope-file-browser 3610dc7 · "
     "telescope-project 8e11df9 · saghen/blink.cmp bae4bae · folke/lazy.nvim 306a055 · mason-org/mason.nvim 197f635"
 )
 

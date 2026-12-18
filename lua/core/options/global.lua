@@ -1,5 +1,4 @@
-require("utils.alias")
-require("utils.vim_env")
+local o = vim.opt
 
 ---@type StdPath
 local StdPath = require("utils.StdPath").StdPath
@@ -20,6 +19,8 @@ Note:
 1/ Finding regex: \s\s\sglobal\s\s. Use with Regular Expression Search in Chrome
 2/ Opts with "left as default" as the end will be considered later on
 3/ Commented options are unavailable in nvim v0.11.3
+4/ This runs after the command line was read: setting an option to its default would undo a flag or "--cmd"
+   (the flag is named at the ones left out for this reason, also in the other option files)
 --]]
 
 
@@ -91,7 +92,7 @@ o.errorbells = true
 ------------------------------------------------------------------------------------------------------------------------
 --- Directory ---
 o.autochdir = false -- auto change dir to opened/ switched/ deleted buff
-o.directory = std_path.state .. "/nvim/swap//" -- list comma-separated dir for swap file
+o.directory = std_path.state .. "/swap//" -- list comma-separated dir for swap file
 ------------------------------------------------------------------------------------------------------------------------
 
 
@@ -118,9 +119,13 @@ o.backup = true -- make backup before overwriting a file. Leave it till file has
 o.backupext = "~" -- appended str to backup file. Overridden by bo.bex
 o.backupcopy = "auto" -- backup file writing strategies
 o.writebackup = true -- make a backup before overwriting a file (check Backup table)
-o.backupdir = std_path.data .. "/backup/"
--- left as default
---o.backupskip  -- acts like .gitignore or .dockerignore
+o.backupdir = std_path.data .. "/backup//" -- "//": name backups after the full path (see core/autocmd.lua)
+-- No backup copies of secrets. Acts like .gitignore or .dockerignore
+-- "*" also matches "/": "*/name" is a file of that name in any folder
+o.backupskip:append({
+    "*/.env*", "*.pem", "*.key", "*.p12", "*.pfx", "*.tfvars",
+    "*/id_rsa*", "*/id_ed25519*", "*/.netrc", "*/.npmrc", "*/credentials", "*/.ssh/*",
+})
 ------------------------------------------------------------------------------------------------------------------------
 
 
@@ -184,7 +189,7 @@ o.cmdwinheight = 5
 --- Help Menu ---
 --o.helpheight = 50
 o.helplang = "en"
-o.helpfile = VIMRUNTIME .. "/doc/help.txt"
+o.helpfile = vim.env.VIMRUNTIME .. "/doc/help.txt"
 ------------------------------------------------------------------------------------------------------------------------
 
 
@@ -279,7 +284,7 @@ o.ttimeoutlen = 50 -- timeout for a seq of keymap in terminal
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Swap file ---
-o.updatecount = 200
+--o.updatecount -- left as default: 200 (-R, -n)
 o.updatetime = 250 -- affect LspReferenceText (CursorHold event) & swap file writing
 ------------------------------------------------------------------------------------------------------------------------
 
@@ -331,7 +336,7 @@ o.laststatus = 2
 o.lazyredraw = false
 --o.lines -- left as default
 o.linespace = 0
-o.loadplugins = true
+--o.loadplugins -- left as default (--noplugin)
 o.magic = true
 o.makeef = ""
 o.matchtime = 5
@@ -343,7 +348,7 @@ o.menuitems = 25
 o.messagesopt = "hit-enter,history:1000"
 o.mkspellmem = "460000,2000,500"
 o.modelineexpr = false
-o.modeline = true
+--o.modeline -- left as default (-b)
 o.modelines = 5
 o.more = true
 
@@ -374,7 +379,7 @@ o.selection = "inclusive"
 o.selectmode = ""
 o.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,terminal"
 --o.shada -- left as default
-o.shadafile = ""
+--o.shadafile -- left as default (-i)
 --o.shell = -- left as default
 --o.shellcmdflag = -- left as default
 --o.shellpipe = -- left as default
@@ -414,12 +419,12 @@ o.termpastefilter = "BS,HT,ESC,DEL"
 o.termsync = true
 o.tildeop = false
 
-o.undodir = std_path.state .. "/nvim/undo//"
+o.undodir = std_path.state .. "/undo//"
 
 
-o.verbose = 0
-o.verbosefile = ""
-o.viewdir = std_path.state .. "/nvim/view//"
+--o.verbose -- left as default (-V)
+--o.verbosefile -- left as default (-V)
+o.viewdir = std_path.state .. "/view//"
 o.viewoptions = "folds,cursor,curdir"
 o.warn = true
 o.whichwrap = "b,s,h,l,<,>,[,]" -- h/l and <Left>/<Right> wrap to the previous/next line
@@ -431,7 +436,7 @@ o.wildmenu = true
 o.wildmode = "full"
 o.wildoptions = "pum,tagfile"
 o.wrapscan = true
-o.write = true
+--o.write -- left as default (-m, -M)
 o.writeany = false
 
 o.writedelay = 0

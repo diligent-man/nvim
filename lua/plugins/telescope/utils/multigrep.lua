@@ -5,6 +5,11 @@ local conf = require("telescope.config").values
 
 
 local live_multigrep = function(opts)
+    if vim.fn.executable("rg") == 0 then
+        vim.notify('Live Multigrep needs ripgrep: no "rg" program on the PATH', vim.log.levels.WARN)
+        return
+    end
+
     opts = opts or {}
     opts.cwd = opts.cwd or vim.uv.cwd()
 
@@ -27,19 +32,15 @@ local live_multigrep = function(opts)
                 table.insert(args, pieces[2])
             end
 
-            ---@diagnostic disable-next-line: deprecated
-            return vim.tbl_flatten{
-                args,
-                {
-                    "--color=never", -- according to vimgrep_arguments in doc
-                    "--no-heading", -- according to vimgrep_arguments in doc
-                    "--with-filename", -- according to vimgrep_arguments in doc
-                    "--line-number", -- according to vimgrep_arguments in doc
-                    "--column", -- according to vimgrep_arguments in doc
-                    "--smart-case",
-                    "--trim"
-                },
-            }
+            return vim.list_extend(args, {
+                "--color=never", -- according to vimgrep_arguments in doc
+                "--no-heading", -- according to vimgrep_arguments in doc
+                "--with-filename", -- according to vimgrep_arguments in doc
+                "--line-number", -- according to vimgrep_arguments in doc
+                "--column", -- according to vimgrep_arguments in doc
+                "--smart-case",
+                "--trim"
+            })
         end,
         entry_maker = make_entry.gen_from_vimgrep(opts),
         cwd = opts.cwd,

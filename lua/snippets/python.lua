@@ -1,4 +1,4 @@
-require("utils.alias")
+local split = vim.split
 
 
 ---@type table
@@ -112,7 +112,7 @@ ls.add_snippets(ft, {
     s({
         trig = "__",
         desc = "Create magic method",
-    }, fmt("def __{}__(self, {}) -> {}\n\t{}\n\treturn ",
+    }, fmt("def __{}__(self, {}) -> {}:\n\t{}\n\treturn ",
     {
         i(1, "name"),
         i(2),
@@ -173,19 +173,8 @@ ls.add_snippets(ft, {
 })
 ls.add_snippets(ft, {
     s({
-        trig = "def",
-        desc = "Define function",
-    }, c(1,
-    {
-        make_fn(true),
-        make_fn(false)
-    }
-    ))
-})
-ls.add_snippets(ft, {
-    s({
         trig = "cls",
-        desc = "Define function",
+        desc = "Define class",
     }, c(1,
     {
         fmt(cls_template_1, make_cls()),

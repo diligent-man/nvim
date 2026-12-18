@@ -10,7 +10,8 @@ local function visit_yaml_node(node, name, yaml_path, result, file_path, bufnr)
     local key = ''
     if node:type() == "block_mapping_pair" then
         local field_key = node:field("key")[1]
-        key = vim.treesitter.get_node_text(field_key, bufnr)
+        -- an entry may have none (": value", or a line which is half typed)
+        key = field_key and vim.treesitter.get_node_text(field_key, bufnr) or ""
     end
 
     if key ~= nil and string.len(key) > 0 then
@@ -30,7 +31,7 @@ local function visit_yaml_node(node, name, yaml_path, result, file_path, bufnr)
     end
 
     if key ~= nil and string.len(key) > 0 then
-        table.remove(yaml_path, table.maxn(yaml_path))
+        table.remove(yaml_path)
     end
 end
 
@@ -69,8 +70,13 @@ local yaml_symbols = function(opts)
     local yaml_path = {}
     local result = {}
     local bufnr = vim.api.nvim_get_current_buf()
-    local ft = vim.api.nvim_buf_get_option(bufnr, "ft")
-    local tree = vim.treesitter.get_parser(bufnr, ft):parse()[1]
+    local ft = vim.bo[bufnr].filetype
+    -- also the compound ones, e.g. "yaml.docker-compose"
+    if not vim.tbl_contains(vim.split(ft, ".", { plain = true }), "yaml") then
+        vim.notify("YAML symbols: not a YAML buffer", vim.log.levels.WARN)
+        return
+    end
+    local tree = vim.treesitter.get_parser(bufnr, "yaml"):parse()[1]
     local file_path = vim.api.nvim_buf_get_name(bufnr)
     local root = tree:root()
     for node, name in root:iter_children() do

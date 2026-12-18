@@ -1,5 +1,4 @@
-require("utils.alias")
-require("utils.constant")
+local set_mappings = require("utils.keymap").set_mappings
 
 
 ---@type table
@@ -17,28 +16,25 @@ Glyphs for git status (Default). Check nvim-tree.renderer.icons.glyphs.git
     }
 
 Tree filter:                                           <f> + regex
-Tree search: same as nvim (inc)search
+Tree search: same as nvim (inc)search, but <n> creates a file here ("/pattern<CR>" again for the next match)
 
 
 View toggling
-    1/ Toggle ignored files (by .gitignore):           <S-i>
-    2/ Toggle dotfiles:                                <S-h>
-    3/ Toggle git clean (show file tracked by git):    <S-c>
-    4/ Toggle loaded files (file on buffer):           <S-b>
-    5/ Toogle bookmarked files:                        <S-m>
-    6/ Toogle regex matched files:                     <S-u>
-    7/ Recursively expand all:                         <S-e>
+    Toggle dotfiles:                                   <H>
+    Toggle ignored files (by .gitignore):              <I>
+    Toggle bookmarked files only:                      <S>
+    Recursively expand all:                            <E>
 
 File ops:
-    Trash file:                                        <S-d>
-    Remove file (permanent delete !):                  <d>
+    Trash file:                                        <d>
+    Remove file (permanent delete !):                  <D>
 
-    Create file/ dir:                                  <a> + fname/ dir_name
+    Create file/ dir:                                  <n> + fname/ dir_name
         -> Dir must end with "/" (Linux)
 
     Copy:                                              <c> + new location + <p>
     Move:                                              <x> + new location + <p>
-    Rename:                                            <e> or same philosophy with Linux
+    Rename:                                            <F2>
 
 API call: api.<module>.<fn>
 ]]
@@ -152,10 +148,7 @@ local api_mappings = {
 }
 
 
-for _, mapping in pairs(cmd_mappings) do
-    local modes, lhs, rhs, other = unpack(mapping)
-    keymap(modes, lhs, rhs, other, DEFAULT_KEYMAP_OPTS)
-end
+set_mappings(cmd_mappings)
 
 
 local function on_attach(bufnr)
@@ -170,7 +163,7 @@ local function on_attach(bufnr)
 
     for _, mapping in pairs(api_mappings) do
         local modes, lhs, rhs, desc = unpack(mapping)
-        keymap(modes, lhs, rhs, opts(desc, bufnr))
+        vim.keymap.set(modes, lhs, rhs, opts(desc, bufnr))
     end
 end
 

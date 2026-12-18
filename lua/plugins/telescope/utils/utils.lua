@@ -1,4 +1,4 @@
-require("utils.alias")
+local vicmd = vim.cmd
 
 
 ---@type table
@@ -30,39 +30,32 @@ end
 
 
 ---@param lang string
----@return string
+---@return string | nil  nil when SOURCE_ROOT (or, on unix, HOME) is not set
 local function get_src_root(lang)
     lang = lang or ""
 
-    local proj_path
+    ---@type string | nil
+    local SOURCE_ROOT = os.getenv("SOURCE_ROOT")
+
+    if SOURCE_ROOT == nil or SOURCE_ROOT == "" then
+        return nil
+    end
+
     if os_name == "unix" then
     ---@type string | nil
-        local SOURCE_ROOT = os.getenv("SOURCE_ROOT")
-
-        ---@type string | nil
         local HOME = os.getenv("HOME")
 
-        assert(SOURCE_ROOT ~= nil, "SOURCE_ROOT not in env")
-        assert(HOME ~= nil, "HOME not in env")
-
-        proj_path = string.format("%s%s%s%s%s", HOME, os_sep, SOURCE_ROOT, os_sep, lang)
-    else
-    ---@type string | nil
-        local SOURCE_ROOT = os.getenv("SOURCE_ROOT")
-
-        assert(SOURCE_ROOT ~= nil, "SOURCE_ROOT not in env")
-
-        proj_path = string.format("%s%s%s", SOURCE_ROOT, os_sep, lang)
+        return HOME and string.format("%s%s%s%s%s", HOME, os_sep, SOURCE_ROOT, os_sep, lang)
     end
-    return proj_path
+    return string.format("%s%s%s", SOURCE_ROOT, os_sep, lang)
 end
 
 
 ---@param proj_path string
----@param  focus_tree boolean
+---@param  focus_tree boolean | nil  true unless given as false
 ---@return void
 local function open_proj_in_new_tab(proj_path, focus_tree)
-    focus_tree = focus_tree or true
+    focus_tree = focus_tree ~= false
 
     local has_nvim_tree, _ = pcall(require, "nvim-tree")
     local project_utils = require("telescope._extensions.project.utils")

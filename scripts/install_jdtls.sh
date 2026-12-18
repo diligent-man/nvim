@@ -115,10 +115,16 @@ find_java_home() {
 
 # --- 2. Download, verify, extract --------------------------------------------------
 
+# fetch CURL_ARGS...: curl which gives up on a server that does not answer (20 s), or sends
+# under 1000 bytes/s for a minute. Without these the script would wait forever, holding the lock.
+fetch() {
+    curl -fsSL --connect-timeout 20 --speed-limit 1000 --speed-time 60 "$@"
+}
+
 # find_tarball: print the file name of the $VERSION milestone build; fail if none.
 find_tarball() {
     local name
-    name="$(curl -fsSL "$BASE_URL/" \
+    name="$(fetch "$BASE_URL/" \
         | grep -oE "jdt-language-server-${VERSION//./\\.}-[0-9]+\.tar\.gz" \
         | sort -u | tail -1)" || true
     [[ -n "$name" ]] || return 1
@@ -131,8 +137,8 @@ download_verified() {
     local tarball="$1" dest="$2" expected actual
 
     log "downloading $tarball"
-    curl -fsSL "$BASE_URL/$tarball" -o "$dest/$tarball"
-    curl -fsSL "$BASE_URL/$tarball.sha256" -o "$dest/$tarball.sha256"
+    fetch "$BASE_URL/$tarball" -o "$dest/$tarball"
+    fetch "$BASE_URL/$tarball.sha256" -o "$dest/$tarball.sha256"
 
     expected="$(cut -d' ' -f1 "$dest/$tarball.sha256")"
     actual="$(sha256sum "$dest/$tarball" | cut -d' ' -f1)"
@@ -180,14 +186,13 @@ main() {
     local java_home tarball
 
     init_config "$@"
+    check_dependencies # before the lock, which itself needs flock
     acquire_lock
 
     if is_installed; then
         log "jdtls $VERSION is already installed ($INSTALL_DIR)"
         return 0
     fi
-
-    check_dependencies
 
     java_home="$(find_java_home)" \
         || die "no JDK >= $MIN_JAVA found. Install one (e.g. sudo apt install openjdk-25-jdk-headless) or set JDTLS_JAVA_HOME"

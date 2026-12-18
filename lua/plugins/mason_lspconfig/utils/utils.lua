@@ -1,4 +1,9 @@
-require("utils.alias")
+local api = vim.api
+local cr_aucmd = api.nvim_create_autocmd
+local cr_augroup = api.nvim_create_augroup
+local cl_aucmds = api.nvim_clear_autocmds
+local has = vim.fn.has
+local lsp = vim.lsp
 
 
 ---@param bufnr number
@@ -31,6 +36,7 @@ local function highlight_symbol(bufnr)
     { "LspDetach" },
     {
         group = group,
+        buffer = bufnr,
         callback = function(_)
             lsp.buf.clear_references()
             cl_aucmds{ group = group, buffer = bufnr }
@@ -40,11 +46,16 @@ local function highlight_symbol(bufnr)
 end
 
 
----@param  triggerChr string
+---@param triggerChr? string[] the server's triggerCharacters, optional in the protocol
 ---@return boolean
 local function check_triggeredChr(triggerChr)
     local cur_line = api.nvim_get_current_line()
     local pos = api.nvim_win_get_cursor(0)[2]
+
+    -- At column 0 nothing was typed yet; sub(-1, -1) below would read the end of the line
+    if triggerChr == nil or pos == 0 then
+        return false
+    end
 
     local prev_char = cur_line:sub(pos - 1, pos - 1)
     local cur_char = cur_line:sub(pos, pos)
@@ -54,6 +65,7 @@ local function check_triggeredChr(triggerChr)
             return true
         end
     end
+    return false
 end
 
 

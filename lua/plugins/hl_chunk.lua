@@ -1,6 +1,6 @@
 return {
     "shellRaining/hlchunk.nvim",
-    verion = " v1.3.0",
+    commit = "474ec5d0f220158afa83aaefab32402e710d3032", -- v1.3.0 + 22
     pin = true,
 
     event = { "BufReadPre", "BufNewFile" },
@@ -51,7 +51,7 @@ return {
                 style = "#61AFEF",
                 error_sign = true,
                 use_treesitter = true,
-                max_file_size = 1024^4, -- 1TB
+                max_file_size = 1024 * 1024, -- 1MB
 
                 chars = {
                     horizontal_line = "─",

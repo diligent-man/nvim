@@ -1,6 +1,6 @@
 require("core.options")
 require("core.autocmd")
 require("core.usr_cmd")
+require("core.ui_input")
 require("core.keymap")
-require("core.spellcheck")
 require("core.lang_highlight")

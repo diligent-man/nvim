@@ -1,5 +1,10 @@
-require("utils.alias")
-require("utils.constant")
+local api = vim.api
+local set_hl = api.nvim_set_hl
+local fn = vim.fn
+local vicmd = vim.cmd
+local g = vim.g
+local o = vim.opt
+local COLORS = require("utils.constant").COLORS
 
 ---@type table
 local utils = require("utils")
@@ -48,15 +53,9 @@ function PluginManager:bootstrap()
                 }
         )
 
+        -- An error, not an exit: init.lua catches it and loads the core config, so files can be edited without plugins
         if vim.v.shell_error ~= 0 then
-            api.nvim_echo({
-                { "Failed to clone lazy.nvim:\n", "ErrorMsg" },
-                { out, "WarningMsg" },
-                { "\nPress any key to exit..." },
-            }, true, {})
-
-            fn.getchar()
-            os.exit(1)
+            error("Failed to clone lazy.nvim:\n" .. out, 0)
         end
     end
 
@@ -78,7 +77,12 @@ function PluginManager:post_init()
     --- Colorscheme ---
     vicmd("syntax on")
     vicmd("syntax enable")
-    vicmd("colorscheme dracula_pro_van_helsing_custom")
+    -- A theme which is not installed (yet) only costs the colours
+    local found, reason = pcall(vicmd, "colorscheme dracula_pro_van_helsing_custom")
+
+    if not found then
+        vim.notify("No colorscheme: " .. (tostring(reason):match("E%d+:.*") or tostring(reason)), vim.log.levels.WARN)
+    end
 
     --------------------------------------------------------------------------------------------------------------------
     --- Tab line ---
@@ -117,12 +121,6 @@ function PluginManager:post_init()
 
     --------------------------------------------------------------------------------------------------------------------
     --- Lsp Diagnostics ---
-    --- Underline of diagnostics linehl (currently disabled in mason_lspconfig/utils/diagnostic.lua)
-    set_hl(0, "LspDiagnosticsWarn", { sp = COLORS.yellow })
-    set_hl(0, "LspDiagnosticsHint", { sp = COLORS.cyan })
-    set_hl(0, "LspDiagnosticsError", { sp = COLORS.red })
-    set_hl(0, "LspDiagnosticsInfo", { sp = COLORS.dark_green })
-
     --- Border of floating windows (hover info, signature help, diagnostics float): the purple of the
     --- blink.cmp documentation window. The theme's default is a dark gray that is almost invisible.
     set_hl(0, "FloatBorder", { fg = COLORS.purple })
@@ -234,7 +232,7 @@ end
 
 -- Call PluginManager immediately when import due to bootstraping other plugins
 ---@type PluginManager
-plugin_manager = PluginManager.new()
+local plugin_manager = PluginManager.new()
 
 plugin_manager:bootstrap()
 plugin_manager:pre_init()

@@ -1,4 +1,5 @@
-require("utils.alias")
+local cr_aucmd = vim.api.nvim_create_autocmd
+local expand = vim.fn.expand
 
 
 ---@type table
@@ -15,7 +16,8 @@ cr_aucmd(
     nested = true,
     callback = function()
         local winnr = tonumber(expand("<amatch>"))
-        schedule_wrap(autoclose_tab_buffer(winnr))
+        -- Called now: the window is gone once this event is over. What has to wait is scheduled inside
+        autoclose_tab_buffer(winnr)
     end
 }
 )

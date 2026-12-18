@@ -6,7 +6,7 @@ Each snippet is created via add_snippets(filetype, snippets, opts), in which
     snippets: a table input by a snippet node (s). Each snippet node includes context, nodes, opts. (check nodes/snippet.lua)
     opts: a table of options includes "strict", "select", "pos" (check init.lua of LuaSnipp)
 ]]
-require("utils.alias")
+local split = vim.split
 
 ---@type table
 local ls = require("luasnip")

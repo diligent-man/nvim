@@ -1,5 +1,4 @@
-require("utils.alias")
-require("utils.constant")
+local set_mappings = require("utils.keymap").set_mappings
 
 
 ---@type table
@@ -16,9 +15,6 @@ local partial = fn_ops.partial
 local change_choice = utils.change_choice
 
 
----@type table
-local OPTS = DEFAULT_KEYMAP_OPTS
-
 
 ---@type table
 local mappings = {
@@ -27,7 +23,4 @@ local mappings = {
 }
 
 
-for _, mapping in pairs(mappings) do
-    local modes, lhs, rhs, other = unpack(mapping)
-    keymap(modes, lhs, rhs, other, OPTS)
-end
+set_mappings(mappings)

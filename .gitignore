@@ -48,3 +48,4 @@ luac.out
 .idea/
 misc/tmp/
 misc/dracula-pro.nvim/
+graphify-out/

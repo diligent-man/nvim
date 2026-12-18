@@ -1,4 +1,4 @@
-require("utils.alias")
+local split = vim.split
 
 
 ---@type table
@@ -83,9 +83,9 @@ end
 ---@return table
 local function make_var(is_local)
     return fmt(is_local and "---@type {}\nlocal {} = {}" or "---@type {}\n{} = {}", {
+        i(1, "dtype"),
         i(2, "name"),
-        i(3, "val"),
-        i(1, "dtype")
+        i(3, "val")
     })
 end
 

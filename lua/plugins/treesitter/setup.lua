@@ -21,6 +21,7 @@ local attach = require("plugins.treesitter.attach").attach
 return {
     "nvim-treesitter/nvim-treesitter",
     branch = "main",
+    pin = true,
 
     lazy = false, -- the main branch does not support lazy-loading
     build = ":TSUpdate",

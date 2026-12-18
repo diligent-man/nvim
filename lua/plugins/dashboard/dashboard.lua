@@ -1,5 +1,5 @@
-require("utils.alias")
-require("utils.constant")
+local set_hl = vim.api.nvim_set_hl
+local WEEK_HEADER = require("utils.constant").WEEK_HEADER
 
 
 ---@type LogoManager
@@ -10,7 +10,9 @@ return {
     "nvimdev/dashboard-nvim",
     commit = "c42fcfbd96dfcaa486c0a0ab52494316f1c31350",
     pin = true,
-    event = 'VimEnter',
+    -- The header runs git (the heatmap): with a file argument no dashboard is shown, so build it only on :Dashboard
+    event = vim.fn.argc() == 0 and "VimEnter" or nil,
+    cmd = "Dashboard",
 
     dependencies = {
         "folke/persistence.nvim",
@@ -24,7 +26,6 @@ return {
 
         local opts = {
             theme = "doom",
-            change_to_vcs_root = true,
 
             hide = {
                 -- this is taken care of by lualine
@@ -71,13 +72,14 @@ return {
                         key = "l"
                     },
                     {
-                        action = "!cd $PYCHARM && ./pycharm.sh &",
+                        -- ":?" stops when unset: a plain "cd" would go to $HOME and run what is there
+                        action = '!cd "${PYCHARM:?not set}" && ./pycharm.sh &',
                         icon = " ",
                         desc = " Pycharm",
                         key = "P"
                     },
                     {
-                        action = "!cd $INTELLIJ && ./idea &",
+                        action = '!cd "${INTELLIJ:?not set}" && ./idea &',
                         icon = "󰬷 ",
                         desc = " IntelliJ",
                         key = "I"

@@ -5,7 +5,7 @@ globally via vim.o in lieu of vim.bo
 Finding regex: \s\s\slocal to buffer\s\s.
 Use with Regular Expression Search in Chrome
 ]]
-require("utils.alias")
+local o = vim.opt
 
 
 ---------------------------------------------------------------------------------------------------------------------------
@@ -18,9 +18,18 @@ o.scrollback = 10000 -- max lines kept beyond the visible screen & deleted if ne
 o.tabstop = 4
 o.shiftwidth = 4 -- Indent have width of 4
 o.softtabstop = -1 -- # cols for a <Tab>. O for off feature
-o.expandtab = true -- convert <Tab> to <Space>
-o.autoindent = false -- copy indent from current to new line (use smartindent instead)
-o.smartindent = true -- use softtabstop instead
+o.expandtab = not vim.go.binary -- convert <Tab> to <Space>, except in binary mode (-b): the bytes stay as typed
+-- 'smartindent' is off, as in Neovim: it is a C-like rule (indent after "{" and after a line starting with a word of
+-- 'cinwords', "#" to column 0) which makes a staircase of prose, commit messages and settings files. Languages have
+-- an indent script, or 'cindent'; PowerShell has none that suffices, so it gets the option (below)
+vim.api.nvim_create_autocmd("FileType", {
+    group = vim.api.nvim_create_augroup("SmartindentFor", { clear = true }),
+    pattern = "ps1",
+    desc = "smartindent where no indent script does the job",
+    callback = function(args)
+        vim.bo[args.buf].smartindent = true
+    end,
+})
 
 o.indentexpr = ""
 o.indentkeys = "0{,0},0),0],:,0#,!^F,o,O,e"
@@ -39,10 +48,10 @@ o.spelloptions = ""
 ---------------------------------------------------------------------------------------------------------------------------
 
 
-o.binary = false
+--bo.binary -- left as default (-b)
 o.bomb = false
 o.bufhidden = ""
-o.buflisted = on
+o.buflisted = true
 o.buftype = ""
 --bo.busy = 0
 --bo.channel = 0
@@ -59,34 +68,34 @@ o.copyindent = false
 o.endoffile = false
 o.endofline = true
 
-o.fileencoding = ""
+--bo.fileencoding -- left as default (-b; setting it fails with -M)
 --bo.fileformat  -- left as default
 o.filetype = ""
 o.fixendofline = true
 o.formatexpr = ""
 o.formatlistpat = "^\\s*\\d\\+[\\]:.)}\\t ]\\s*"
 o.formatoptions = "tcqj"
-o.iminsert = 0
+--bo.iminsert -- left as default (-H)
 o.imsearch = -1
 o.includeexpr = ""
 
 o.infercase = false
 o.iskeyword = "@,48-57,_,192-255"
-o.keymap = ""
+--bo.keymap -- left as default (-H)
 -- 'lisp' left at its default (off): when set, Vim ignores 'indentexpr', so `=` and auto-indent
 -- would use Lisp rules in every filetype.
 o.matchpairs = "(:),{:},[:]"
 --bo.modeline -- left as default
-o.modifiable = true
-o.modified = false
+--bo.modifiable -- left as default (-M)
+--bo.modified -- left as default
 o.nrformats = "bin,hex"
 o.omnifunc = ""
 o.preserveindent = false
 o.quoteescape = "\\"
-o.readonly = false
+--bo.readonly -- left as default (-R)
 
 o.suffixesadd = ""
-o.swapfile = true
+--bo.swapfile -- left as default (--cmd "set noswapfile")
 o.synmaxcol = 3000
 o.syntax = ""
 

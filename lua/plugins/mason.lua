@@ -21,8 +21,8 @@ return {
             PATH = "append", -- "prepend" | "append" | "skip"
             install_root_dir = std_path.data .. "/mason",
 
-            log_level = log.levels.INFO,
-            max_concurrent_installers = math.floor(#vim.loop.cpu_info() / 2),
+            log_level = vim.log.levels.INFO,
+            max_concurrent_installers = math.max(1, math.floor(#vim.loop.cpu_info() / 2)),
 
             registries = { "github:mason-org/mason-registry" },
 

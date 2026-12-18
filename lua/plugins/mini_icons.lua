@@ -1,6 +1,7 @@
 return {
     "echasnovski/mini.icons",
     version = "*",
+    pin = true,
     priority = 1000,
 
     config = function()
@@ -22,10 +23,13 @@ return {
             }
         })
 
-        MiniIcons.mock_nvim_web_devicons()
+        ---@type table
+        local mini_icons = require("mini.icons")
+
+        mini_icons.mock_nvim_web_devicons()
 
         -- Check https://github.com/echasnovski/mini.nvim/blob/main/readmes/mini-icons.md
         -- Features: Tweaking built-in maps for "LSP kind" to include icons.
-        MiniIcons.tweak_lsp_kind()
+        mini_icons.tweak_lsp_kind()
     end
 }

@@ -66,12 +66,19 @@ function UsageQuotaChecker:fetch()
     end)
 end
 
----@param status table  `{ pools = { { poolId, meters = { { meterId, usedPercent } } } } }`
+---@param value any
+---@return table # the value if it is a table, else an empty one
+local function as_table(value)
+    return type(value) == "table" and value or {}
+end
+
+--- The status comes from the adapter: anything of an unexpected type is left out
+---@param status any  `{ pools = { { poolId, meters = { { meterId, usedPercent } } } } }`
 function UsageQuotaChecker:update(status)
     local parts = {}
-    for _, pool in ipairs(status.pools or {}) do
-        for _, meter in ipairs(pool.poolId == "plan" and pool.meters or {}) do
-            local label = self.LABELS[meter.meterId]
+    for _, pool in ipairs(as_table(as_table(status).pools)) do
+        for _, meter in ipairs(as_table(as_table(pool).poolId == "plan" and pool.meters)) do
+            local label = self.LABELS[as_table(meter).meterId]
             if label and type(meter.usedPercent) == "number" then
                 -- "%%%%" leaves "%%" in the text, which the winbar draws as "%"
                 table.insert(parts, string.format("%s %.0f%%%%", label, meter.usedPercent))
@@ -93,11 +100,14 @@ end
 --- narrow sidebar cuts off the tail (`%<`) and not the percentages
 ---@return string
 function UsageQuotaChecker:header(parts, session_state)
-    local header = WindowDecoration._build_default_header("chat", parts, session_state)
+    -- The winbar is a 'statusline' string and the model and mode names come from the agent: keep their "%" literal
+    local header = WindowDecoration._build_default_header("chat", parts, session_state):gsub("%%", "%%%%")
     if not self.summary then
         return header
     end
-    return parts.title .. " | " .. self.summary .. "%<" .. header:sub(#parts.title + 1)
+    -- The title heads the escaped header, so it is cut off at its escaped length
+    local title = parts.title:gsub("%%", "%%%%")
+    return title .. " | " .. self.summary .. "%<" .. header:sub(#title + 1)
 end
 
 return {

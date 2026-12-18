@@ -1,8 +1,6 @@
 --[[
 Reference: https://www.youtube.com/playlist?list=PL0EgBggsoPCnZ3a6c0pZuQRMgS_Z8-Fnr
 ]]
-require("utils.alias")
-
 ---@type string
 local os_name = require("ext_lua.os_ops").os_name()
 

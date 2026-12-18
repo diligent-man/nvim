@@ -1,6 +1,5 @@
-require("utils.alias")
-require("utils.constant")
-
+---@type function
+local set_mappings = require("utils.keymap").set_mappings
 
 ---@type Notifier
 local Notifier = require("utils.Notifier").Notifier
@@ -20,37 +19,34 @@ local function set_leader(leader, new_leader_val, new_local_leader_val)
     new_local_leader_val = new_local_leader_val or "\\"
 
     -- reset mapleader
-    keymap("", leader, "<Nop>", DEFAULT_KEYMAP_OPTS)
+    set_mappings({ { "", leader, "<Nop>" } })
 
     -- set new val
-    g.mapleader = new_leader_val
-    g.maplocalleader = new_local_leader_val
-
-    _G["IS_LEADER_MAP"] = true
+    vim.g.mapleader = new_leader_val
+    vim.g.maplocalleader = new_local_leader_val
 end
 
 
----@return string
+---@return string 'titlestring' value: "host (system-version) --- " and the full path of the current file
 local function make_title_str()
----@type table
-    sys_info = os_uname()
-
     ---@type table
-    infra = {
-        os_gethostname(),
-        sys_info["sysname"],
-        sys_info["version"]:match("~([0-9a-zAZ].*-%a*)")
-    }
+    local sys_info = vim.uv.os_uname()
 
-    infra = string.format("%s (%s-%s)", infra[1], infra[2], infra[3])
-    abs_fname = expand("%:p")
-    return string.format("%s --- %s", infra, abs_fname)
+    ---@type string|nil only Ubuntu's version string has the "~" part
+    local version = sys_info["version"]:match("~([0-9a-zAZ].*-%a*)")
+
+    ---@type string
+    local prefix = string.format("%s (%s%s)", vim.uv.os_gethostname(), sys_info["sysname"], version and "-" .. version or "")
+
+    -- 'titlestring' has the format of 'statusline', so a path pasted into it would be evaluated ("%{...}" in a
+    -- file name would run code). Name the file with the "%F" item instead, which also follows buffer switches.
+    return (prefix:gsub("%%", "%%%%")) .. " --- %F"
 end
 
 
 ---@return string
 local function get_curr_buf_fpath()
-    return buf_get_name(0)
+    return vim.api.nvim_buf_get_name(0)
 end
 
 
@@ -64,7 +60,7 @@ local function open_help_next_tab(arg)
         notifier:notify("Get empty topic for help redirect to help.txt", "WARN", { "open_help_next_tab" })
     end
 
-    vicmd("tab help " .. topic)
+    vim.cmd("tab help " .. topic)
 end
 
 

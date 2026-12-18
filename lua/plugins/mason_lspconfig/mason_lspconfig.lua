@@ -9,7 +9,7 @@ return {
     "mason-org/mason-lspconfig.nvim",
 
     branch = "main",
-    version = "2.0.1",
+    commit = "5e085efe67fccb13372d54331d849219662a7e93",
     pin = true,
 
     dependencies = {
@@ -28,7 +28,7 @@ return {
             local install_method = cfg.install_method or nil
 
             if install_method == nil then
-                list_extend(ensure_installed, { string.format("%s@%s", server, cfg.version) })
+                vim.list_extend(ensure_installed, { string.format("%s@%s", server, cfg.version) })
             elseif install_method == "manual" then
             -- Installed outside Mason: run the server's install script if its command is missing.
                 require("plugins.mason_lspconfig.utils.manual_install").ensure_installed(server, cfg)
@@ -37,7 +37,7 @@ return {
                 mason_registry.refresh(function()
                     local ok, pkg = pcall(mason_registry.get_package, server)
                     if ok and not pkg:is_installed() then
-                        vicmd(string.format(":MasonInstall %s@%s", server, cfg.version))
+                        vim.cmd(string.format(":MasonInstall %s@%s", server, cfg.version))
                     end
                 end)
             end

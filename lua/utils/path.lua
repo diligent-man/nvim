@@ -16,6 +16,5 @@ end
 
 
 return {
-    LOCAL_BIN = LOCAL_BIN,
     ensure_local_bin_on_path = ensure_local_bin_on_path,
 }

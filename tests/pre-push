@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# A git pre-push hook: runs the whole suite and stops the push when a test fails (about 15 minutes on 12 cores).
+# Enable it with: ln -s ../../tests/pre-push .git/hooks/pre-push
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+if ! python3 tests/run.py; then
+    echo "pre-push: the tests failed; push stopped (git push --no-verify skips this check)" >&2
+    exit 1
+fi

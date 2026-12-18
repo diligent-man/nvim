@@ -9,21 +9,17 @@ Note:
     7/ Disabled keymaps were referenced from ":help windows"
 ]]
 
-require("utils.alias")
-require("utils.constant")
+local set_mappings = require("utils.keymap").set_mappings
 
-
----@type table
-local OPTS = DEFAULT_KEYMAP_OPTS
 
 ---@type table
 local mappings = {
     --- Opening/ Closing ---
     { { "n" }, "<leader>wvs", ":vs<CR>", { desc = "Vsplit" } }, -- number allowed (split with specified row)
-    { { "n" }, "<leader>wv<S-s>", ":vs", { desc = "Vsplit fnew" } }, -- Vsplit with entered new fname. Number allowed (//)
+    { { "n" }, "<leader>wv<S-s>", ":vs ", { desc = "Vsplit fnew", silent = false } }, -- Vsplit with entered new fname. Number allowed (//)
 
     { { "n" }, "<leader>wsp", ":sp<CR>", { desc = "Hsplit" } }, -- number allowed (split with specified col)
-    { { "n" }, "<leader>ws<S-p>", ":sp", { desc = "Hsplit fnew" } }, -- Hsplit with entered new fname. Number allowed (//)
+    { { "n" }, "<leader>ws<S-p>", ":sp ", { desc = "Hsplit fnew", silent = false } }, -- Hsplit with entered new fname. Number allowed (//)
 
     { { "n" }, "<leader>wo", "<C-w>o", { desc = "Close all except current" } }, -- Hsplit with entered new fname
 
@@ -165,14 +161,11 @@ local disabled_mappings_withvariant = {
 }
 
 
-for _, mapping in pairs(mappings) do
-    local modes, lhs, rhs, other = unpack(mapping)
-    keymap(modes, lhs, rhs, other, OPTS)
-end
+set_mappings(mappings)
 
 
 for _, mapping in pairs(disabled_mappings) do
-    keymap("n", mapping, "<NOP>")
+    vim.keymap.set("n", mapping, "<NOP>")
 end
 
 
@@ -180,6 +173,6 @@ for _, mapping in pairs(disabled_mappings_withvariant) do
     local first_part, second_part = mapping:sub(1, -2), mapping:sub(-1)
     local variant_mapping = string.format("%s<C-%s>", first_part, second_part)
 
-    keymap("n", mapping, "<NOP>")
-    keymap("n", variant_mapping, "<NOP>")
+    vim.keymap.set("n", mapping, "<NOP>")
+    vim.keymap.set("n", variant_mapping, "<NOP>")
 end
