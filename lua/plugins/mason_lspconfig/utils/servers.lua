@@ -15,6 +15,7 @@
            - root_markers
 
    Optional fields: the rest
+   enable = false: the server is installed, but something else starts it
 ]]
 
 ---@type table
@@ -96,6 +97,8 @@ local servers = {
         -- To go back to Mason later, delete these two lines and run :MasonUpdate.
         install_method = "manual",
         manual = { cmd = "jdtls", script = "scripts/install_jdtls.sh" },
+        -- Not enabled from here: nvim-jdtls starts it, one server per project (plugins/java)
+        enable = false,
         opts = {
             filetypes = { "java" },
             root_markers = {
@@ -109,13 +112,6 @@ local servers = {
                 "pom.xml", -- Maven
                 "settings.gradle", -- Gradle
                 "settings.gradle.kts", -- Gradle
-            },
-            -- nvim-lspconfig shows this status with 'echo "<message>"': a '"' in the message, which the server makes
-            -- up (also of names in the project), ends the string and the rest is evaluated
-            handlers = {
-                ["language/status"] = vim.schedule_wrap(function(_, result)
-                    vim.api.nvim_echo({ { result.message, "ModeMsg" } }, false, {})
-                end),
             },
         },
     },

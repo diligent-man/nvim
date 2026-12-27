@@ -1,0 +1,110 @@
+--[[
+Wires the Java classes together. This is the only file which names them and the plugins they use: a new build tool or a
+new add-on of jdtls is a new entry in a list here.
+]]
+
+local built
+
+---@return {server: JdtServer, config: ServerConfig, readiness: Readiness}
+local function build()
+    local data = vim.fn.stdpath("data")
+    local cache = vim.env.XDG_CACHE_HOME or vim.fs.joinpath(vim.uv.os_homedir(), ".cache")
+
+    local function notify(message, level)
+        vim.notify("[java] " .. message, level or vim.log.levels.INFO)
+    end
+
+    local BuildTool = require("plugins.java.BuildTool").BuildTool
+    local tools = {
+        BuildTool.new({ name = "Maven", build_files = { "pom.xml" }, wrapper = "mvnw", executable = "mvn" }),
+        BuildTool.new({
+            name = "Gradle",
+            build_files = { "settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts" },
+            wrapper = "gradlew",
+            executable = "gradle",
+        }),
+    }
+    local build_files = vim.iter(tools)
+        :map(function(tool)
+            return tool.build_files
+        end)
+        :flatten()
+        :totable()
+
+    local project_root = require("plugins.java.ProjectRoot").ProjectRoot.new({
+        build_files = build_files,
+        modules = require("plugins.java.MavenModules").MavenModules.new(),
+    })
+
+    local jdks = require("plugins.java.JdkCatalog").JdkCatalog.new({ jvm_dir = "/usr/lib/jvm" })
+    local lombok = require("plugins.java.Lombok").Lombok.new({
+        repo = vim.fs.joinpath(vim.uv.os_homedir(), ".m2", "repository"),
+        fallback_dir = vim.fs.joinpath(data, "java"),
+        headless = #vim.api.nvim_list_uis() == 0,
+    })
+
+    local MasonBundle = require("plugins.java.MasonBundle").MasonBundle
+    local share = vim.fs.joinpath(data, "mason", "share")
+    local providers = {
+        MasonBundle.new({
+            share = share,
+            package = "java-debug-adapter",
+            version = "0.59.0",
+            pattern = "^com%.microsoft%.java%.debug%.plugin%.jar$",
+        }),
+        MasonBundle.new({
+            share = share,
+            package = "java-test",
+            version = "0.47.0",
+            pattern = "%.jar$",
+            exclude = { "com.microsoft.java.test.runner-jar-with-dependencies.jar", "jacocoagent.jar" },
+        }),
+    }
+
+    local readiness = require("plugins.java.Readiness").Readiness.new()
+
+    local config = require("plugins.java.ServerConfig").ServerConfig.new({
+        workspace = require("plugins.java.Workspace").Workspace.new({ base = vim.fs.joinpath(cache, "jdtls") }),
+        jdks = jdks,
+        lombok = lombok,
+        providers = providers,
+        readiness = readiness,
+        capabilities = function()
+            -- vim.lsp.start() does not add the capabilities which the completion plugin registers for all servers
+            local found, blink = pcall(require, "blink.cmp")
+            return found and blink.get_lsp_capabilities() or {}
+        end,
+        on_attach = function() end,
+        format_profile = vim.fs.joinpath(vim.fn.stdpath("config"), "misc", "java", "eclipse-format.xml"),
+    })
+
+    local server = require("plugins.java.JdtServer").JdtServer.new({
+        project_root = project_root,
+        config = config,
+        preflight = require("plugins.java.Preflight").Preflight.new({
+            has_command = function(name)
+                return vim.fn.executable(name) == 1
+            end,
+            jdks = jdks,
+            lombok = lombok,
+            providers = providers,
+            notify = notify,
+        }),
+        jdtls = function()
+            return require("jdtls")
+        end,
+    })
+
+    return { server = server, config = config, readiness = readiness }
+end
+
+--- The wired objects, built on first use
+---@return {server: JdtServer, config: ServerConfig, readiness: Readiness}
+local function get()
+    built = built or build()
+    return built
+end
+
+return {
+    get = get,
+}

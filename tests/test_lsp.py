@@ -345,15 +345,17 @@ def test_results_show_the_whole_code_line():
     assert [display.split(":3:5:")[-1] for display in shown] == lines + [line.strip() for line in lines], shown
 
 
-# nvim-lspconfig shows jdtls' status with 'echo "<message>"': a quote in it ends the string, and Neovim evaluates the rest
+# nvim-jdtls and nvim-lspconfig show jdtls' status with 'echo "<message>"': a quote in it ends the string, and Neovim
+# evaluates the rest
 def test_jdtls_status_is_shown_as_text():
     folder = project("status", {})
     marker = os.path.join(folder, "PWNED")
 
     with Nvim(cwd=folder, settle=4) as nvim:
         nvim.lua(f"""
-            vim.lsp.config.jdtls.handlers["language/status"](nil, {{ message = 'x" . writefile([], "{marker}") . "' }})
-            vim.lsp.config.jdtls.handlers["language/status"](nil, {{ message = "Ready 100%" }})
+            local config = require("plugins.java.Container").get().config:build([==[{folder}]==])
+            config.handlers["language/status"](nil, {{ message = 'x" . writefile([], "{marker}") . "' }})
+            config.handlers["language/status"](nil, {{ message = "Ready 100%" }})
         """)
         time.sleep(1)
         messages = nvim.messages()

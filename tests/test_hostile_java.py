@@ -2,7 +2,8 @@
 import os
 
 from drive import Nvim, workdir, write
-from hostile import SHAPES, Trap, assert_nothing_ran
+from hostile import SHAPES, Trap, assert_nothing_ran, noting
+from java_helpers import fake_jdtls, jdtls_clients
 
 BUILD_FILES = '{ "pom.xml", "settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts" }'
 
@@ -33,3 +34,21 @@ def test_root_of_hostile_folders():
             assert found == expected, (source, found)
 
     assert_nothing_ran(traps)
+
+
+def test_open_java_file_in_hostile_folder():
+    """Opening a file starts the server on the folder's name: command line, workspace, root."""
+    traps = [Trap(shape) for shape in SHAPES]
+    for trap in traps:
+        write(os.path.join(trap.folder(), "pom.xml"), "<project/>\n")
+        write(os.path.join(trap.folder(), "A.java"), "class A {}\n")
+
+    errors, started = [], []
+    with fake_jdtls("exec sleep 30"):
+        for trap in traps:
+            with noting(errors, trap), Nvim("A.java", cwd=trap.path, settle=4) as nvim:
+                started.append((trap, jdtls_clients(nvim), nvim.messages()))
+
+    assert_nothing_ran(traps, errors)
+    for trap, clients, messages in started:
+        assert clients == [trap.path], (trap.shape, clients, messages)

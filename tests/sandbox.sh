@@ -33,6 +33,11 @@ for path in "$data/lazy" "$data/mason" "$data/site" "$HOME/.local/bin" "$HOME/.a
     args+=(--ro-bind-try "$path" "$path")
 done
 
+# What the Java tests start the server with: jdtls itself and the jars Maven has downloaded
+for path in "$HOME"/App/jdtls-* "$HOME/.m2/repository"; do
+    args+=(--ro-bind-try "$path" "$path")
+done
+
 # lua_ls writes its log into its own install folder
 luals_log="$data/mason/packages/lua-language-server/libexec/log"
 if [[ -d "$luals_log" ]]; then
