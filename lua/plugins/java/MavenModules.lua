@@ -5,7 +5,10 @@ takes it in. A parent pom is not such a build: only one which lists the module i
 
 ---@class MavenModules
 ---@field cache table<string, {stamp: string, listed: table<string, boolean>}> per pom.xml, as long as it is unchanged
-local MavenModules = {}
+local MavenModules = {
+    -- A pom.xml is a file of the project: no more of it than this is ever read (real ones are under 100 KB)
+    MAX_POM_BYTES = 1024 * 1024,
+}
 
 MavenModules.__index = MavenModules
 
@@ -20,13 +23,35 @@ function MavenModules:has_pom(folder)
     return vim.uv.fs_stat(vim.fs.joinpath(folder, "pom.xml")) ~= nil
 end
 
+--- The text without its XML comments. Found piece by piece: a pattern would look to the end again from every "<!--"
+---@param text string
+---@return string
+function MavenModules:uncommented(text)
+    local parts, from = {}, 1
+
+    while from <= #text do
+        local opening = text:find("<!--", from, true)
+
+        if not opening then
+            table.insert(parts, text:sub(from))
+            break
+        end
+
+        table.insert(parts, text:sub(from, opening - 1))
+        local _, closing = text:find("-->", opening + 4, true)
+        from = closing and closing + 1 or #text + 1
+    end
+
+    return table.concat(parts)
+end
+
 ---@param folder string
 ---@return table<string, boolean> the folders which the pom.xml of this folder lists, also those of its profiles
 function MavenModules:listed(folder)
     local pom = vim.fs.joinpath(folder, "pom.xml")
     local stat = vim.uv.fs_stat(pom)
 
-    if not stat then
+    if not stat or stat.type ~= "file" or stat.size > self.MAX_POM_BYTES then
         return {}
     end
 
@@ -45,10 +70,11 @@ function MavenModules:listed(folder)
         return listed
     end
 
-    local text = (file:read("*a") or ""):gsub("<!%-%-.-%-%->", "")
+    local text = self:uncommented(file:read(self.MAX_POM_BYTES) or "")
     file:close()
 
-    for name in text:gmatch("<module>%s*(.-)%s*</module>") do
+    for content in text:gmatch("<module>([^<]*)</module>") do
+        local name = vim.trim(content)
         local path = name:match("%.xml$") and vim.fs.dirname(name) or name -- a module may be named by its pom file
         listed[vim.fs.normalize(vim.fs.joinpath(folder, path), { expand_env = false })] = true
     end
@@ -65,7 +91,7 @@ end
 function MavenModules:candidates(folder)
     local below = {}
 
-    for name, kind in vim.fs.dir(folder) do
+    for name, kind in vim.fs.dir(folder, { plain = true }) do
         if kind == "directory" then
             table.insert(below, vim.fs.joinpath(folder, name))
         end

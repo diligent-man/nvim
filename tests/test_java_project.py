@@ -118,6 +118,52 @@ def test_a_changed_module_list_is_read_again():
     assert roots == [os.path.join(folder, "p"), os.path.join(folder, "p", "m")], roots
 
 
+def test_gradle_project_below_a_maven_one():
+    folder = tree(("p/g/build.gradle", "p/g/src/A.java"), git=("p",), poms={"p": []})
+
+    assert root_of(folder, "p/g/src/A.java") == "p/g"
+
+
+# A pom.xml is a file of the project: whatever it is or holds, finding the root returns at once
+def timed_root(folder: str, file: str) -> tuple:
+    """The root of a file, relative to the tree, and the milliseconds it took."""
+    root, ms = run(f"""
+        local ProjectRoot = require("plugins.java.ProjectRoot").ProjectRoot
+        local MavenModules = require("plugins.java.MavenModules").MavenModules
+        local project_root = ProjectRoot.new({{ build_files = {BUILD_FILES}, modules = MavenModules.new() }})
+        local started = vim.uv.hrtime()
+        local root = project_root:find([==[{os.path.join(folder, file)}]==])
+        return {{ root, (vim.uv.hrtime() - started) / 1e6 }}
+    """)
+    return os.path.relpath(root, folder), ms
+
+
+def test_a_pom_which_is_not_a_plain_file_is_not_read():
+    for target in ("fifo", "/dev/zero"):
+        folder = tree(("p/m/src/A.java",), git=("p",), poms={"p/m": []})
+        if target == "fifo":
+            os.mkfifo(os.path.join(folder, "fifo"))
+        os.symlink(os.path.join(folder, target), os.path.join(folder, "p", "pom.xml"))
+
+        root, ms = timed_root(folder, "p/m/src/A.java")
+
+        assert root == "p/m" and ms < 2000, (target, root, ms)
+
+
+def test_a_huge_or_crafted_pom_is_quick():
+    for name, text in (
+        ("unclosed module", "<module>" + " " * 4000),
+        ("unclosed comments", "<!--" * 100000),
+        ("too large to be a pom", "<modules><module>m</module></modules>" + " " * (2 * 1024 * 1024)),
+    ):
+        folder = tree(("p/m/src/A.java",), git=("p",), poms={"p/m": []})
+        write(os.path.join(folder, "p", "pom.xml"), text)
+
+        root, ms = timed_root(folder, "p/m/src/A.java")
+
+        assert root == "p/m" and ms < 2000, (name, root, ms)
+
+
 def test_module_lists_which_name_each_other_end():
     folder = tree(("a/b/src/A.java",), git=("a",), poms={"a": ["b"], "a/b": [".."]})
 

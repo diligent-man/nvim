@@ -80,8 +80,12 @@ function ProjectRoot:find(path)
         return self.modules:aggregator(nearest, folders)
     end
 
-    -- From the outside: a Gradle build is the outermost folder with one of its files
-    return self:first_with(vim.iter(folders):rev():totable(), self.build_files) or nearest
+    -- From the outside: a Gradle build is the outermost folder with one of its files. A pom.xml above it is not one
+    local gradle_files = vim.tbl_filter(function(name)
+        return name ~= "pom.xml"
+    end, self.build_files)
+
+    return self:first_with(vim.iter(folders):rev():totable(), gradle_files) or nearest
 end
 
 return {
