@@ -62,9 +62,10 @@ function MasonBundle:jars()
     return jars
 end
 
+--- Also a package whose folder has none of its jars: an uninstall or a broken install leaves such a folder
 ---@return string[]
 function MasonBundle:missing()
-    if vim.uv.fs_stat(self:folder()) then
+    if #self:jars() > 0 then
         return {}
     end
 

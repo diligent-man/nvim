@@ -308,6 +308,18 @@ def test_no_jdk():
     assert result == [0, 0, True]
 
 
+def test_java_8_as_its_release_file_says_it():
+    jvm = workdir("jvm")
+    jdk(jvm, "temurin", "1.8.0_392")
+
+    result = run(f"""
+        local JdkCatalog = require("plugins.java.JdkCatalog").JdkCatalog
+        return JdkCatalog.new({{ jvm_dir = [==[{jvm}]==] }}):runtimes()
+    """)
+
+    assert result == [{"name": "JavaSE-1.8", "path": os.path.join(jvm, "temurin"), "default": True}], result
+
+
 # Lombok ---------------------------------------------------------------------------------------------------------------
 def lombok(repo: str, fallback: str, body: str, headless: str = "false") -> str:
     return f"""
@@ -389,6 +401,57 @@ def test_bad_download_is_thrown_away():
         assert "jar" not in got and os.listdir(fallback) == [], (got, os.listdir(fallback))
 
 
+def test_download_into_a_folder_which_cannot_be_made():
+    fallback = os.path.join(write(os.path.join(workdir("fallback"), "file"), ""), "below")
+    curl = fake_curl('printf jar > "$out"')
+
+    got = download(curl, fallback, "jar")
+
+    assert got["result"]["ok"] is False and fallback in got["result"]["message"], got
+
+
+def test_download_without_sha256sum_names_it():
+    curl, fallback = fake_curl('printf jar > "$out"'), workdir("fallback")
+    body = f"""
+        vim.env.PATH = [==[{curl}]==]
+        local result
+        lombok:download(function(ok, message)
+            result = {{ ok, message }}
+        end)
+        vim.wait(5000, function()
+            return result ~= nil
+        end)
+        return result
+    """
+
+    ok, message = run(lombok(workdir("empty"), fallback, body))
+
+    assert ok is False and "sha256sum" in message and "expected" not in message, message
+    assert os.listdir(fallback) == []
+
+
+def test_a_second_download_waits_for_the_first():
+    curl, fallback = fake_curl('sleep 1; printf jar > "$out"'), workdir("fallback")
+    body = f"""
+        vim.env.PATH = [==[{curl}]==] .. ":" .. vim.env.PATH
+        lombok.SHA256 = vim.fn.sha256("jar")
+        local results = {{}}
+        for _ = 1, 2 do
+            lombok:download(function(ok)
+                table.insert(results, ok)
+            end)
+        end
+        vim.wait(10000, function()
+            return #results > 0
+        end)
+        vim.wait(500)
+        return results
+    """
+
+    assert run(lombok(workdir("empty"), fallback, body)) == [True]
+    assert len(read(os.path.join(curl, "log")).splitlines()) == 1
+
+
 def test_nothing_is_downloaded_headless():
     curl, fallback = fake_curl(""), workdir("fallback")
     body = f"""
@@ -401,6 +464,33 @@ def test_nothing_is_downloaded_headless():
     run(lombok(workdir("empty"), fallback, body, headless="true"))
 
     assert not os.path.exists(os.path.join(curl, "log"))
+
+
+def test_maven_jar_wins_over_the_downloaded_one():
+    repo, fallback = workdir("m2"), workdir("fallback")
+    newest = jar_of(repo, "1.18.30")
+    write(os.path.join(fallback, "lombok-1.18.46.jar"), "jar")
+
+    assert run(lombok(repo, fallback, "return lombok:jar()")) == newest
+
+
+def test_download_without_curl_reports_it():
+    fallback = workdir("fallback")
+    body = """
+        vim.env.PATH = "/nowhere"
+        local result
+        lombok:download(function(ok, message)
+            result = { ok, message }
+        end)
+        vim.wait(5000, function()
+            return result ~= nil
+        end)
+        return result
+    """
+
+    ok, message = run(lombok(workdir("empty"), fallback, body))
+
+    assert ok is False and "curl" in message and os.listdir(fallback) == [], message
 
 
 # Mason packages -------------------------------------------------------------------------------------------------------
@@ -443,6 +533,20 @@ def test_mason_bundle():
                               os.path.join(folder, "other.jar")], result["jars"]
     assert result["missing"] in ([], {}), result
     assert result["absent_jars"] == 0 and result["absent_missing"] == ["java-debug-adapter@0.59.0"], result
+
+
+def test_a_mason_package_without_its_jar_is_missing():
+    share = workdir("share")
+    os.makedirs(os.path.join(share, "java-test"))  # what an uninstall or a broken install leaves
+    write(os.path.join(share, "java-test", "readme.txt"), "")
+
+    missing = run(f"""
+        local MasonBundle = require("plugins.java.MasonBundle").MasonBundle
+        local bundle = MasonBundle.new({{ share = [==[{share}]==], package = "java-test", version = "0.47.0", pattern = "%.jar$" }})
+        return bundle:missing()
+    """)
+
+    assert missing == ["java-test@0.47.0"], missing
 
 
 # Design rules ---------------------------------------------------------------------------------------------------------

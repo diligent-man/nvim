@@ -7,6 +7,7 @@ the projects already; where it has not, a pinned version is downloaded from Mave
 ---@field repo string Maven's local repository
 ---@field fallback_dir string where a downloaded jar goes
 ---@field headless boolean whether the editor runs without a screen: then nothing is downloaded
+---@field downloading boolean?
 local Lombok = {
     VERSION = "1.18.46",
     SHA256 = "01f7b1a015e33e2b62d5f5f37053306357ab1415fd181fcba7794f5d198c1126",
@@ -70,20 +71,33 @@ function Lombok:spawn(command, done)
     end
 end
 
---- Download the pinned version. It is written under another name and kept only when its checksum is right
+--- Download the pinned version. It is written under another name and kept only when its checksum is right. While one
+--- download runs, another call does nothing
 ---@param done fun(ok: boolean, message: string)
 function Lombok:download(done)
-    if self.headless then
+    if self.headless or self.downloading then
         return
     end
 
-    vim.fn.mkdir(self.fallback_dir, "p")
+    local made, reason = pcall(vim.fn.mkdir, self.fallback_dir, "p")
+
+    if not made then
+        done(false, string.format("can't make %s: %s", self.fallback_dir, reason))
+        return
+    end
+
+    self.downloading = true
     local target = vim.fs.joinpath(self.fallback_dir, self:file_name())
     local part = string.format("%s.%d.part", target, vim.uv.os_getpid())
 
+    local function finish(ok, message)
+        self.downloading = false
+        done(ok, message)
+    end
+
     local function fail(message)
         os.remove(part)
-        done(false, message)
+        finish(false, message)
     end
 
     -- The limits of scripts/install_jdtls.sh: give up on a server which does not answer or stalls
@@ -108,19 +122,24 @@ function Lombok:download(done)
         end
 
         self:spawn({ "sha256sum", part }, function(sum)
-            if sum.code ~= 0 or not vim.startswith(sum.stdout, self.SHA256) then
+            if sum.code ~= 0 then
+                fail(string.format("sha256sum failed (exit %d): %s", sum.code, vim.trim(sum.stderr or "")))
+                return
+            end
+
+            if not vim.startswith(sum.stdout, self.SHA256) then
                 fail("the checksum of the download is not the expected one")
                 return
             end
 
-            local renamed, reason = os.rename(part, target)
+            local renamed, why = os.rename(part, target)
 
             if not renamed then
-                fail(tostring(reason))
+                fail(tostring(why))
                 return
             end
 
-            done(true, target)
+            finish(true, target)
         end)
     end)
 end
