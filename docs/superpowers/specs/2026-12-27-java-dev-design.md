@@ -43,8 +43,13 @@ many use Lombok, some Spring Boot, one is Gradle (petclinic), and one is a large
 client. The existing LSP keys keep working.
 
 - **Project root.** Today `.git` wins, and `Source/Java/.git` makes the whole folder one project for every project
-  without its own `.git`. New rule: the outermost folder holding a `pom.xml` (or `settings.gradle*` /
-  `build.gradle*`), searching upward and stopping at the first `.git`. Without a build file: the file's own folder.
+  without its own `.git`. New rule, searching upward and stopping at the first `.git`:
+  - Maven: from the nearest `pom.xml`, follow the `<module>` lists up to the build which takes it in, also a list kept
+    in a subfolder (`so-main/soworkspacesetup`). A parent POM which lists nothing is not that build.
+  - Gradle: the outermost folder holding `settings.gradle*` or `build.gradle*`.
+  - Without a build file: the folder holding `.classpath` or `.project`, else the file's own folder.
+  (Changed after the Sprint 1 review: the earlier rule, the outermost folder with a build file, failed on `so-main`,
+  `Core_Java/sample_lib` and `Cybersoft/java_core`.)
 - **Workspace.** One per project root, under `~/.cache/jdtls/`, with a name unique to the full path.
 - **Lombok.** `-javaagent` with the newest jar in `~/.m2` (1.18.46 today). With none, download a pinned version and
   check its checksum.
