@@ -313,7 +313,7 @@ right_sections = vim.list_extend(right_sections, {
         fmt = stl_literal, -- a modeline can set any text as 'fileencoding'
         cond = partial(hide_in_width, 23),
     },
-    create_separator("right", nil, function()
+    create_separator("left", nil, function()
         return get_curr_buf_fpath():len() > 0 and hide_in_width(23)
     end),
     {
