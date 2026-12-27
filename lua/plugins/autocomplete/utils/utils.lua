@@ -5,7 +5,6 @@ local function accept(index, cmp)
     cmp.accept({ index = index })
 end
 
-
 return {
-    accept = accept
+    accept = accept,
 }

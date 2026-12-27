@@ -39,24 +39,23 @@ return {
             "nvim-telescope/telescope-fzf-native.nvim",
             commit = "1f08ed60cafc8f6168b72b80be2b2ea149813e55",
             pin = true,
-            build = os_name == "unix" and "make" or "MinGW32-make"
+            build = os_name == "unix" and "make" or "MinGW32-make",
         },
         {
             "xiyaowong/telescope-emoji.nvim",
             commit = "86248d97be84a1ce83f0541500ef9edc99ea2aa1",
-            pin = true
-
+            pin = true,
         },
         {
             "nvim-telescope/telescope-project.nvim",
             commit = "8e11df94419e444601c09828dadf70890484e443",
-            pin = true
+            pin = true,
         },
         {
             "nvim-telescope/telescope-file-browser.nvim",
             commit = "3610dc7dc91f06aa98b11dca5cc30dfa98626b7e",
-            pin = true
-        }
+            pin = true,
+        },
     },
 
     config = function()
@@ -101,8 +100,8 @@ return {
         ---@type table
         local emoji = {
             action = function(emoji)
-            -- argument emoji is a table.
-            -- {name="", value="", cagegory="", description=""}
+                -- argument emoji is a table.
+                -- {name="", value="", cagegory="", description=""}
                 setreg("*", emoji.value)
                 vi_put({ emoji.value }, "c", false, true)
             end,
@@ -134,7 +133,7 @@ return {
             },
 
             on_project_selected = function(prompt_bufnr)
-            ---@type table
+                ---@type table
                 local picker = state.get_current_picker(prompt_bufnr)
 
                 if #picker:get_multi_selection() > 0 then
@@ -142,7 +141,7 @@ return {
                         open_proj_in_new_tab(entry.path, true)
                     end
                 else
-                ---@type string
+                    ---@type string
                     local proj_path = state.get_selected_entry(prompt_bufnr).value
                     open_proj_in_new_tab(proj_path, true)
                 end
@@ -174,8 +173,8 @@ return {
                     ["<C-b>"] = project_actions.browse_project_files, -- check telescope-file-browser.nvim for more info
                     ["<C-p>"] = project_actions.recent_project_files,
                     ["<C-s>"] = project_actions.search_in_project_files, -- live grep
-                }
-            }
+                },
+            },
         }
 
         ---@type table
@@ -245,8 +244,8 @@ return {
                     --- Visibility ---
                     ["<C-h>"] = fb_actions.toggle_hidden,
                     ["<C-b>"] = fb_actions.toggle_browser,
-                }
-            }
+                },
+            },
         }
 
         ----------------------------------------------------------------------------------------------------------------
@@ -262,15 +261,15 @@ return {
                         },
                         i = {
                             ["<C-d>"] = actions.delete_buffer + actions.move_to_top,
-                        }
-                    }
+                        },
+                    },
                 },
                 git_bcommits = {
-                    attach_mappings = literal_names.diff_in_new_tab
+                    attach_mappings = literal_names.diff_in_new_tab,
                 },
                 git_bcommits_range = {
-                    attach_mappings = literal_names.diff_in_new_tab
-                }
+                    attach_mappings = literal_names.diff_in_new_tab,
+                },
             },
 
             -- Full list at https://github.com/nvim-telescope/telescope.nvim/wiki/Extensions
@@ -278,13 +277,13 @@ return {
                 fzf = fzf,
                 emoji = emoji,
                 project = project,
-                file_browser = file_browser
-            }
+                file_browser = file_browser,
+            },
         })
 
         telescope.load_extension("fzf")
         telescope.load_extension("emoji")
         -- Not "project": loading it searches the whole source tree for repositories. ":Telescope project" loads it
         telescope.load_extension("file_browser")
-    end
+    end,
 }

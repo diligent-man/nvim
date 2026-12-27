@@ -1,13 +1,10 @@
 local cr_usr_cmd = vim.api.nvim_create_user_command
 
-
 ---@type table
 local utils = require("utils")
 
-
 ---@type function
 local open_help_next_tab = utils.open_help_next_tab
-
 
 ------------------------------------------------------------------------------------------------------------------------
 
@@ -24,12 +21,8 @@ cr_usr_cmd(
 
 ------------------------------------------------------------------------------------------------------------------------
 
-cr_usr_cmd(
-"H",
-open_help_next_tab,
-{
-    nargs = '?', -- Allows zero or one argument (the help topic)
-    complete = 'help', -- Enables tab completion for help topics
-    desc = 'Open help in a new tab' -- Description for the command
-}
-)
+cr_usr_cmd("H", open_help_next_tab, {
+    nargs = "?", -- Allows zero or one argument (the help topic)
+    complete = "help", -- Enables tab completion for help topics
+    desc = "Open help in a new tab", -- Description for the command
+})

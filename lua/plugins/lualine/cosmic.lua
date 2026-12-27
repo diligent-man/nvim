@@ -4,17 +4,13 @@ local arr_ops = require("ext_lua.arr_ops")
 ---@type table
 local fn_ops = require("ext_lua.fn_ops")
 
-
 ---@type function
-
 
 ---@type function
 local get_curr_buf_fpath = require("utils").get_curr_buf_fpath
 
-
 ---@type StatusBar
 local StatusBar = require("plugins.lualine.utils.StatusBar").StatusBar
-
 
 ---@type table
 local utils = require("plugins.lualine.utils.utils")
@@ -25,13 +21,11 @@ local colors = require("plugins.lualine.utils.colors").colors
 ---@type table
 local icon_sets = require("plugins.lualine.utils.icon_sets").icon_sets
 
-
 ---@type function
 local shuffle = arr_ops.shuffle
 
 ---@type function
 local partial = fn_ops.partial
-
 
 ---@type function
 local get_m2c = utils.get_m2c
@@ -60,9 +54,7 @@ local get_opposite_color = utils.get_opposite_color
 ---@type function
 local create_mode_based_component = utils.create_mode_based_component
 
-
 math.randomseed(os.time())
-
 
 ---@type StatusBar
 local status_bar = StatusBar.new()
@@ -81,13 +73,12 @@ for _, icons in pairs(icon_sets_list) do
         color = function()
             return {
                 --bg = colors.BG,
-                fg = get_animated_color()
+                fg = get_animated_color(),
             }
         end,
         cond = partial(hide_in_width, 121),
     })
 end
-
 
 ---@type table
 local right_icon_components = {}
@@ -100,13 +91,12 @@ for _, icons in pairs(vim.iter(icon_sets_list):rev():totable()) do
         color = function()
             return {
                 --bg = colors.BG,
-                fg = get_animated_color()
+                fg = get_animated_color(),
             }
         end,
         cond = partial(hide_in_width, 121),
     })
 end
-
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Left Sections ---
@@ -128,7 +118,7 @@ local left_sections = vim.tbl_deep_extend("error", {}, {
     create_separator("left", true),
     {
         function()
-            return stl_literal(vim.fn.fnamemodify(vim.fn.getcwd(), ':t'))
+            return stl_literal(vim.fn.fnamemodify(vim.fn.getcwd(), ":t"))
         end,
 
         icon = "",
@@ -139,12 +129,12 @@ local left_sections = vim.tbl_deep_extend("error", {}, {
             if virtual_env then
                 return {
                     fg = get_m2c(),
-                    gui = 'bold,italic,underline,undercurl',
+                    gui = "bold,italic,underline,undercurl",
                 }
             else
                 return {
                     fg = get_m2c(),
-                    gui = 'bold,italic',
+                    gui = "bold,italic",
                 }
             end
         end,
@@ -162,19 +152,18 @@ local left_sections = vim.tbl_deep_extend("error", {}, {
             return {
                 fg = colors.BG,
                 bg = opposite_color,
-                gui = "bold,italic"
+                gui = "bold,italic",
             }
         end,
 
-        symbols =
-        {
-            modified = '[~]',
-            readonly = '[-]',
-            unnamed = '[No Name]',
-            newfile = '[New]'
+        symbols = {
+            modified = "[~]",
+            readonly = "[-]",
+            unnamed = "[No Name]",
+            newfile = "[New]",
         },
 
-        cond = partial(hide_in_width, 41)
+        cond = partial(hide_in_width, 41),
     },
     create_separator("left", nil, partial(hide_in_width, 41)),
     {
@@ -213,7 +202,7 @@ local left_sections = vim.tbl_deep_extend("error", {}, {
             fg = colors.YELLOW,
             gui = "bold",
         },
-        cond = partial(hide_in_width, 103)
+        cond = partial(hide_in_width, 103),
     },
     {
         "ctime",
@@ -221,22 +210,21 @@ local left_sections = vim.tbl_deep_extend("error", {}, {
 
         color = function()
             return { fg = get_animated_color() }
-        end
+        end,
     },
-    unpack(left_icon_components)
+    unpack(left_icon_components),
 })
 
 left_sections = vim.list_extend(left_sections, {
     {
         "searchcount",
-        color = { fg = colors.GREEN, gui = 'bold' }
-    }
+        color = { fg = colors.GREEN, gui = "bold" },
+    },
 })
 
 for _, component in pairs(left_sections) do
     status_bar:ins_left(component)
 end
-
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Right Sections ---
@@ -246,26 +234,26 @@ local right_sections = vim.tbl_deep_extend("error", {}, {
     {
         function()
             local reg = vim.fn.reg_recording()
-            return reg ~= '' and '[' .. reg .. ']' or ''
+            return reg ~= "" and "[" .. reg .. "]" or ""
         end,
 
         color = {
             fg = colors.LIGHTBLUE,
-            gui = 'bold',
+            gui = "bold",
         },
 
         cond = function()
-            return vim.fn.reg_recording() ~= ''
+            return vim.fn.reg_recording() ~= ""
         end,
     },
     {
-        'selectioncount',
+        "selectioncount",
         color = {
             fg = colors.GREEN,
-            gui = 'bold',
+            gui = "bold",
         },
     },
-    unpack(right_icon_components)
+    unpack(right_icon_components),
 })
 
 right_sections = vim.list_extend(right_sections, {
@@ -275,17 +263,18 @@ right_sections = vim.list_extend(right_sections, {
 
         color = function()
             return { fg = get_animated_color() }
-        end
+        end,
     },
     {
         function()
             local git_status = vim.b.gitsigns_status_dict
 
             if git_status then
-                return string.format("+%d ~%d -%d",
-                git_status.added or 0,
-                git_status.changed or 0,
-                git_status.removed or 0
+                return string.format(
+                    "+%d ~%d -%d",
+                    git_status.added or 0,
+                    git_status.changed or 0,
+                    git_status.removed or 0
                 )
             end
             return "none"
@@ -299,17 +288,14 @@ right_sections = vim.list_extend(right_sections, {
         },
 
         cond = function()
-        ---@type table | nil
+            ---@type table | nil
             local has_git = vim.b.gitsigns_status_dict
             return has_git ~= nil and hide_in_width(73) or false
-        end
+        end,
     },
-    create_separator(
-    "right", nil,
-    function()
+    create_separator("right", nil, function()
         return get_curr_buf_fpath():len() > 0 and hide_in_width(23)
-    end
-    ),
+    end),
 
     {
         "encoding",
@@ -320,19 +306,16 @@ right_sections = vim.list_extend(right_sections, {
             return {
                 fg = colors.BG,
                 bg = opposite_color,
-                gui = 'bold,italic'
+                gui = "bold,italic",
             }
         end,
         show_bomb = true,
         fmt = stl_literal, -- a modeline can set any text as 'fileencoding'
-        cond = partial(hide_in_width, 23)
+        cond = partial(hide_in_width, 23),
     },
-    create_separator(
-    "right", nil,
-    function()
+    create_separator("right", nil, function()
         return get_curr_buf_fpath():len() > 0 and hide_in_width(23)
-    end
-    ),
+    end),
     {
         "branch",
         icon = " ",
@@ -360,7 +343,7 @@ right_sections = vim.list_extend(right_sections, {
 
             -- Split the branch name by '/'
             local segments = {}
-            for segment in branch:gmatch('[^/]+') do
+            for segment in branch:gmatch("[^/]+") do
                 table.insert(segments, segment)
             end
 
@@ -381,14 +364,14 @@ right_sections = vim.list_extend(right_sections, {
             end
 
             -- Combine the first segments with no separator and add '›' before the last segment
-            local truncated_branch = table.concat(segments, '', 1, #segments - 1) .. '›' .. segments[#segments]
+            local truncated_branch = table.concat(segments, "", 1, #segments - 1) .. "›" .. segments[#segments]
 
             -- Ensure the final result doesn't exceed a maximum length
             local max_total_length = 15
             if #truncated_branch > max_total_length then
                 -- The limit is in bytes: stop before a character which does not fit whole
                 local last = max_total_length + vim.str_utf_start(truncated_branch, max_total_length + 1)
-                truncated_branch = truncated_branch:sub(1, last) .. '…'
+                truncated_branch = truncated_branch:sub(1, last) .. "…"
             end
 
             return stl_literal(truncated_branch)
@@ -398,23 +381,21 @@ right_sections = vim.list_extend(right_sections, {
             local mode_color = get_m2c()
             return {
                 fg = mode_color,
-                gui = 'bold',
+                gui = "bold",
             }
         end,
 
-        cond = partial(hide_in_width, 53)
+        cond = partial(hide_in_width, 53),
     },
     create_separator("right", nil, partial(hide_in_width, 29)),
     create_mode_based_component("location", nil, colors.BG, nil, partial(hide_in_width, 23)),
-    create_mode_based_component("progress", nil, colors.BG, nil, partial(hide_in_width, 29))
+    create_mode_based_component("progress", nil, colors.BG, nil, partial(hide_in_width, 29)),
 })
-
 
 for _, component in pairs(right_sections) do
     status_bar:ins_right(component)
 end
 
-
 return {
-    config = status_bar:get_config()
+    config = status_bar:get_config(),
 }

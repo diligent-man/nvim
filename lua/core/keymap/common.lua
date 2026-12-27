@@ -29,7 +29,6 @@ local function move_lines(up, move, reindent, rest, distance)
     end
 end
 
-
 --- General keys: quit, leave terminal mode, move the cursor with <C-k> / <C-l> and move lines with <A-j> / <A-k>
 ---@return void
 local function set_common_mappings()
@@ -46,7 +45,6 @@ local function set_common_mappings()
         { { "n", "x" }, "<C-k>", "k", { desc = "Move cursor up" } },
         { { "n", "x" }, "<C-l>", "l", { desc = "Move cursor right" } },
 
-
         --- Line moving
         -- <C-u> takes out the range which ":" makes of a count: it is the distance, not the number of lines to move
         { { "n" }, "<A-k>", move_lines(true, ":<C-u>m %d<CR>", "=="), { expr = true, desc = "Move line up" } },
@@ -54,16 +52,30 @@ local function set_common_mappings()
 
         -- Always one line: v:count is left over from the command which started the insert ("2i"). The address is
         -- relative, as <ESC> then repeats the text and moves the cursor
-        { { "i" }, "<A-k>", move_lines(true, "<ESC>:m .-2<CR>", "==", "gi", 1), { expr = true, desc = "Move line up" } },
-        { { "i" }, "<A-j>", move_lines(false, "<ESC>:m .+1<CR>", "==", "gi", 1), { expr = true, desc = "Move line down" } },
+        {
+            { "i" },
+            "<A-k>",
+            move_lines(true, "<ESC>:m .-2<CR>", "==", "gi", 1),
+            { expr = true, desc = "Move line up" },
+        },
+        {
+            { "i" },
+            "<A-j>",
+            move_lines(false, "<ESC>:m .+1<CR>", "==", "gi", 1),
+            { expr = true, desc = "Move line down" },
+        },
 
         { { "v" }, "<A-k>", move_lines(true, ":<C-u>'<,'>m %d<CR>gv", "=gv"), { expr = true, desc = "Move line up" } },
-        { { "v" }, "<A-j>", move_lines(false, ":<C-u>'<,'>m %d<CR>gv", "=gv"), { expr = true, desc = "Move line down" } },
+        {
+            { "v" },
+            "<A-j>",
+            move_lines(false, ":<C-u>'<,'>m %d<CR>gv", "=gv"),
+            { expr = true, desc = "Move line down" },
+        },
     }
 
     set_mappings(mappings)
 end
-
 
 --- Unused Alt keys ---
 -- Neovim reads an unmapped <A-key> as <Esc> followed by the key, which can run commands by accident, so map

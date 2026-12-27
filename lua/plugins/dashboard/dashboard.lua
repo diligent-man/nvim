@@ -1,10 +1,8 @@
 local set_hl = vim.api.nvim_set_hl
 local WEEK_HEADER = require("utils.constant").WEEK_HEADER
 
-
 ---@type LogoManager
 local LogoManager = require("plugins.dashboard.collected_logos").LogoManager
-
 
 return {
     "nvimdev/dashboard-nvim",
@@ -21,7 +19,7 @@ return {
     },
 
     opts = function()
-    ---@type LogoManager
+        ---@type LogoManager
         local logo_manager = LogoManager.new("ascii", 3)
 
         local opts = {
@@ -30,7 +28,7 @@ return {
             hide = {
                 -- this is taken care of by lualine
                 -- enabling this messes up the actual last status setting after loading a file
-                statusline = false
+                statusline = false,
             },
 
             config = {
@@ -43,7 +41,7 @@ return {
                 week_header = {
                     enable = WEEK_HEADER, --boolean use a week header
                     concat = "", --concat string after time string line
-                    append = {} --table append after time string line
+                    append = {}, --table append after time string line
                 },
 
                 center = {
@@ -51,56 +49,56 @@ return {
                         action = "ene",
                         desc = " New File",
                         icon = " ",
-                        key = "n"
+                        key = "n",
                     },
                     {
                         action = "lua require('persistence').load({last = true})",
                         desc = " Restore Last Session",
                         icon = " ",
-                        key = "s"
+                        key = "s",
                     },
                     {
                         action = "lua require('persistence').select()",
                         desc = " Select sessions",
                         icon = "💾",
-                        key = "S"
+                        key = "S",
                     },
                     {
                         action = "Lazy",
                         desc = " Lazy",
                         icon = "󰒲 ",
-                        key = "l"
+                        key = "l",
                     },
                     {
                         -- ":?" stops when unset: a plain "cd" would go to $HOME and run what is there
                         action = '!cd "${PYCHARM:?not set}" && ./pycharm.sh &',
                         icon = " ",
                         desc = " Pycharm",
-                        key = "P"
+                        key = "P",
                     },
                     {
                         action = '!cd "${INTELLIJ:?not set}" && ./idea &',
                         icon = "󰬷 ",
                         desc = " IntelliJ",
-                        key = "I"
+                        key = "I",
                     },
                     {
-                        action = "silent !xdg-open https://www.youtube.com/",
+                        action = "lua vim.ui.open('https://www.youtube.com/')",
                         icon = " ",
                         desc = " Youtube",
-                        key = "y"
+                        key = "y",
                     },
                     {
-                        action = "silent !xdg-open https://github.com/diligent-man",
+                        action = "lua vim.ui.open('https://github.com/diligent-man')",
                         icon = " ",
                         desc = " GitHub",
-                        key = "g"
+                        key = "g",
                     },
                     {
                         action = "q",
                         desc = " Quit",
                         icon = " ",
-                        key = "q"
+                        key = "q",
                     },
                     --{action = 'lua LazyVim.pick()()',                           desc = " Find File",       icon = " ", key = "f"},
                     --{action = 'lua LazyVim.pick("oldfiles")()',     desc = " Recent Files",       icon = " ", key = "r"},
@@ -114,7 +112,8 @@ return {
                     local ms = (math.floor(stats.startuptime * 100 + 0.5) / 100)
 
                     ---@type string
-                    local prompt = string.format("⚡ Neovim loaded %s/%s plugins in %.2f ms", stats.loaded, stats.count, ms)
+                    local prompt =
+                        string.format("⚡ Neovim loaded %s/%s plugins in %.2f ms", stats.loaded, stats.count, ms)
                     return { prompt }
                 end,
             },
@@ -135,5 +134,5 @@ return {
         set_hl(0, "DashboardIcon", { fg = "skyblue" })
         --set_hl(0, "DashboardShortCut", {fg = "#61974C"})
         return opts
-    end
+    end,
 }

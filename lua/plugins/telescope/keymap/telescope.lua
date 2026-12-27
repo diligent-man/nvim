@@ -4,7 +4,6 @@ local actions = require("telescope.actions")
 ---@type table
 local layout = require("telescope.actions.layout")
 
-
 ---@type table
 local mappings = {
     i = {
@@ -115,10 +114,10 @@ local mappings = {
 
         -- Misc
         ["<C-c>"] = actions.close,
-        ["<C-M-h>"] = actions.which_key
-    }
+        ["<C-M-h>"] = actions.which_key,
+    },
 }
 
 return {
-    mappings = mappings
+    mappings = mappings,
 }

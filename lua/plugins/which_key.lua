@@ -1,4 +1,3 @@
-
 -- In conjunction with core/keymap/windows to completely disable built-in commands for <C-w>
 -- A function, not "<Nop>": which-key takes over a key mapped to nothing and then waits for a second key
 vim.keymap.set("n", "<C-w>", function() end)
@@ -23,7 +22,7 @@ return {
         filter = function(mapping)
             -- Neovim reports a <NOP> mapping with an empty rhs
             local is_nop = (mapping.rhs == "" or (type(mapping.rhs) == "string" and mapping.rhs:lower() == "<nop>"))
-                    and mapping.callback == nil
+                and mapping.callback == nil
             return not is_nop
         end,
 
@@ -32,16 +31,16 @@ return {
                 windows = false,
                 nav = true,
                 z = true,
-                g = true
-            }
+                g = true,
+            },
         },
 
         win = {
             border = "rounded", -- the color is WhichKeyBorder (see utils/PluginManager.lua)
             wo = {
                 -- value between 0-100 0 for fully opaque and 100 for fully transparent
-                winblend = 0
-            }
+                winblend = 0,
+            },
         },
 
         layout = { spacing = 1 },
@@ -61,8 +60,8 @@ return {
                 { pattern = "register", icon = "📋", color = "white" },
                 { pattern = "project", icon = "📚", color = "lightred" },
                 { plugin = "nvim-tree.lua", pattern = "explorer", icon = "󰙅", color = "yellow" },
-            }
-        }
+            },
+        },
     },
 
     keys = {
@@ -73,5 +72,5 @@ return {
             end,
             desc = "Whichkey",
         },
-    }
+    },
 }

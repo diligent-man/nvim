@@ -4,7 +4,6 @@ local utils = require("utils.utils")
 ---@type table
 local scrolling = require("utils.scrolling")
 
-
 return {
     set_leader = utils.set_leader,
     make_title_str = utils.make_title_str,

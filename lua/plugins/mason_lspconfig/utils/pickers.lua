@@ -9,12 +9,11 @@
 -- here it is shown from the start, since the point is to look at the code. <C-p> toggles it.
 ---@type table
 local SHOW_PREVIEW = {
-    preview = { hide_on_startup = false }
+    preview = { hide_on_startup = false },
 }
 
 ---@type boolean
 local warned = false
-
 
 -- Options for the references / implementations pickers: the preview, and file / line / column / code in
 -- different colors (see result_format.lua).
@@ -24,7 +23,6 @@ local function picker_opts()
         entry_maker = require("plugins.mason_lspconfig.utils.result_format").telescope_entry_maker(),
     })
 end
-
 
 -- Telescope's pickers, or nil (with one warning) when Telescope is not available.
 ---@return table | nil
@@ -36,11 +34,13 @@ local function get_builtin()
 
     if not warned then
         warned = true
-        vim.notify("[telescope] not available, using Neovim's built-in list instead:\n" .. tostring(builtin), vim.log.levels.WARN)
+        vim.notify(
+            "[telescope] not available, using Neovim's built-in list instead:\n" .. tostring(builtin),
+            vim.log.levels.WARN
+        )
     end
     return nil
 end
-
 
 ---@return void
 local function lsp_references()
@@ -52,7 +52,6 @@ local function lsp_references()
     end
 end
 
-
 ---@return void
 local function lsp_implementations()
     local builtin = get_builtin()
@@ -63,7 +62,6 @@ local function lsp_implementations()
     end
 end
 
-
 ---@return void
 local function lsp_document_symbols()
     local builtin = get_builtin()
@@ -73,7 +71,6 @@ local function lsp_document_symbols()
         vim.lsp.buf.document_symbol()
     end
 end
-
 
 return {
     lsp_references = lsp_references,

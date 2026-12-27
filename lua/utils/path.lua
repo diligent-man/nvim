@@ -1,6 +1,5 @@
 ---@type string
-local LOCAL_BIN = vim.fn.expand("~/.local/bin")
-
+local LOCAL_BIN = require("utils.constant").LOCAL_BIN
 
 -- Tools installed for this config live in ~/.local/bin (tree-sitter CLI, the jdtls wrapper).
 -- A login shell only adds that folder to PATH if it existed at login, which on a fresh machine
@@ -9,12 +8,23 @@ local LOCAL_BIN = vim.fn.expand("~/.local/bin")
 ---@return void
 local function ensure_local_bin_on_path()
     local path = vim.env.PATH or ""
-    if not (":" .. path .. ":"):find(":" .. LOCAL_BIN .. ":", 1, true) then
-        vim.env.PATH = LOCAL_BIN .. ":" .. path
+    local separator = vim.fn.has("win32") == 1 and ";" or ":"
+
+    if not (separator .. path .. separator):find(separator .. LOCAL_BIN .. separator, 1, true) then
+        vim.env.PATH = LOCAL_BIN .. separator .. path
     end
 end
 
+--- A full path as one file name, the way Neovim names a backup for a 'backupdir' ending in "//": the separators
+--- written as "%", on Windows also the ":" of the drive
+---@param path string
+---@return string
+local function encode_path(path)
+    local separators = vim.fn.has("win32") == 1 and "[/\\:]" or "/"
+    return (path:gsub(separators, "%%"))
+end
 
 return {
+    encode_path = encode_path,
     ensure_local_bin_on_path = ensure_local_bin_on_path,
 }

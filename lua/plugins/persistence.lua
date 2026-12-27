@@ -4,14 +4,12 @@ local StdPath = require("utils.StdPath").StdPath
 ---@type string
 local sep = require("ext_lua.os_ops").os_sep()
 
-
 ---@type StdPath
 local std_path = StdPath.new()
 
 --- With the trailing separator: persistence appends the file name to it
 ---@type string
 local SESSION_DIR = std_path.state .. sep .. "sessions" .. sep
-
 
 -- Sessions used to be saved next to the folder, as "sessions%....vim" ("sessionsC%....vim" on Windows, where the name
 -- of a folder starts with its drive): move them into it, without the "sessions". A session which is already in the folder is never replaced; the old one then stays where it is.
@@ -33,7 +31,6 @@ local function move_old_sessions()
     end
 end
 
-
 -- mksession writes a line break in a name as one: the line ends in the backslash which escapes it, and what follows
 -- in the name is run as a command when the session is restored. Every name is escaped there, so a backslash of a name is
 -- doubled: only a broken one leaves an odd number of them at the end of a line. (No name has a line break on Windows,
@@ -53,7 +50,6 @@ local function holds_broken_line(file)
     return false
 end
 
-
 -- A session sources "<its name>x.vim" at its end, which may be the session of another folder ("p" and "px")
 ---@param file string
 ---@return string|nil  the first file which restoring this one would read and which holds a broken line
@@ -66,10 +62,8 @@ local function broken_file(file)
     end
 end
 
-
 ---@type number longest file name the file system accepts, in bytes
 local MAX_FNAME_BYTES = 255
-
 
 ---@param persistence table the plugin's module
 ---@return string|nil  why no session can be saved now
@@ -93,7 +87,6 @@ local function unsavable(persistence)
     vim.v.this_session = this_session
     return broken and "a file or folder name in it holds a line break" or nil
 end
-
 
 -- Replace the plugin's save and load, which its autocmd, keys and the start screen call through the module
 ---@param persistence table
@@ -128,14 +121,17 @@ local function harden(persistence)
         local broken = file and broken_file(file)
 
         if broken then
-            vim.notify("Session not restored: a name with a line break made a command line in " .. broken
-                .. ", which would be run. See \"Sessions\" in the README", vim.log.levels.WARN)
+            vim.notify(
+                "Session not restored: a name with a line break made a command line in "
+                    .. broken
+                    .. ', which would be run. See "Sessions" in the README',
+                vim.log.levels.WARN
+            )
             return
         end
         load(opts)
     end
 end
-
 
 -- The warning of save() at quit can't be read: it is printed on the screen which Neovim leaves right after. So tell it
 -- once while Neovim is running, when a name appears which makes the session unsavable
@@ -163,7 +159,7 @@ local function warn_early(persistence)
             if vim.api.nvim_buf_get_name(e.buf):find("[\r\n]") then
                 check()
             end
-        end
+        end,
     })
 
     vim.api.nvim_create_autocmd("DirChanged", {
@@ -172,13 +168,12 @@ local function warn_early(persistence)
             if vim.fn.getcwd():find("[\r\n]") or #vim.fs.basename(persistence.current()) > MAX_FNAME_BYTES then
                 check()
             end
-        end
+        end,
     })
 
     -- For the folder and the files which Neovim was started with
     check()
 end
-
 
 return {
     {
@@ -194,7 +189,7 @@ return {
 
         opts = {
             dir = SESSION_DIR,
-            need = 0
+            need = 0,
         },
 
         config = function(_, opts)
@@ -207,10 +202,34 @@ return {
 
         keys = {
             -- Required in the callbacks: while lazy reads the specs the plugin may not be installed yet
-            { "<leader>ps", function() require("persistence").load() end, desc = "Restore Session" },
-            { "<leader>pS", function() require("persistence").select() end, desc = "Select Session" },
-            { "<leader>pl", function() require("persistence").load({ last = true }) end, desc = "Restore Last Session" },
-            { "<leader>pd", function() require("persistence").stop() end, desc = "Don't Save Current Session" },
+            {
+                "<leader>ps",
+                function()
+                    require("persistence").load()
+                end,
+                desc = "Restore Session",
+            },
+            {
+                "<leader>pS",
+                function()
+                    require("persistence").select()
+                end,
+                desc = "Select Session",
+            },
+            {
+                "<leader>pl",
+                function()
+                    require("persistence").load({ last = true })
+                end,
+                desc = "Restore Last Session",
+            },
+            {
+                "<leader>pd",
+                function()
+                    require("persistence").stop()
+                end,
+                desc = "Don't Save Current Session",
+            },
         },
     },
 }

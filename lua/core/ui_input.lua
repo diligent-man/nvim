@@ -76,7 +76,6 @@ local function would_run_something(text)
     return false
 end
 
-
 local input = vim.ui.input
 
 ---@param opts table|nil
@@ -91,7 +90,6 @@ vim.ui.input = function(opts, on_confirm)
     end
     return input(opts, on_confirm)
 end
-
 
 local getcompletion = vim.fn.getcompletion
 

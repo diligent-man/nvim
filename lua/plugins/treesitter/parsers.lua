@@ -35,10 +35,21 @@ local PARSERS = {
 -- A language left out here should pass the same test: type an unfinished block, compare with "nvim --clean".
 ---@type string[]
 local INDENT_DISABLED = {
-    "python", "css", "ruby", "java", "yaml", "bash",
-    "lua", "cmake", "markdown", "c", "cpp", "powershell", "html", "xml",
+    "python",
+    "css",
+    "ruby",
+    "java",
+    "yaml",
+    "bash",
+    "lua",
+    "cmake",
+    "markdown",
+    "c",
+    "cpp",
+    "powershell",
+    "html",
+    "xml",
 }
-
 
 return {
     PARSERS = PARSERS,

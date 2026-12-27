@@ -15,14 +15,16 @@ local function harden()
 
     local cmd = setmetatable({ diffsplit = literal("diffsplit"), edit = literal("edit") }, { __index = vim.cmd })
     -- The module's other globals are the real ones, also those it sets
-    local env = setmetatable({ vim = setmetatable({ cmd = cmd }, { __index = vim }) }, { __index = _G, __newindex = _G })
+    local env = setmetatable(
+        { vim = setmetatable({ cmd = cmd }, { __index = vim }) },
+        { __index = _G, __newindex = _G }
+    )
 
     package.preload["gitsigns.diffthis"] = function(name)
         local path = vim.api.nvim_get_runtime_file("lua/gitsigns/diffthis.lua", false)[1]
         return setfenv(assert(loadfile(assert(path))), env)(name)
     end
 end
-
 
 return {
     "lewis6991/gitsigns.nvim",
@@ -31,7 +33,7 @@ return {
 
     config = function()
         harden()
-        require("gitsigns").setup{
+        require("gitsigns").setup({
             signs = {
                 add = { text = "+" },
                 change = { text = "~" },
@@ -56,7 +58,7 @@ return {
             linehl = true, -- Toggle with `:Gitsigns toggle_linehl`
             word_diff = false, -- Toggle with `:Gitsigns toggle_word_diff`
             watch_gitdir = {
-                follow_files = true
+                follow_files = true,
             },
 
             attach_to_untracked = true,
@@ -81,8 +83,8 @@ return {
                 style = "minimal",
                 relative = "cursor",
                 row = 0,
-                col = 1
-            }
-        }
-    end
+                col = 1,
+            },
+        })
+    end,
 }

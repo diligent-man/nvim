@@ -4,13 +4,11 @@ local fn_ops = require("ext_lua.fn_ops")
 ---@type table
 local utils = require("plugins.autocomplete.utils.utils")
 
-
 ---@type function
 local partial = fn_ops.partial
 
 ---@type function
 local accept = utils.accept
-
 
 return {
     preset = "none",

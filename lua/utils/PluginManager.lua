@@ -20,7 +20,7 @@ local set_leader = utils.set_leader
 ---@field __lazy_repo string
 local PluginManager = {
     __lazy_path = StdPath.new().data .. "/lazy/lazy.nvim",
-    __lazy_repo = "https://github.com/folke/lazy.nvim.git"
+    __lazy_repo = "https://github.com/folke/lazy.nvim.git",
 }
 
 PluginManager.__index = PluginManager
@@ -42,16 +42,14 @@ function PluginManager:bootstrap()
     set_leader("<Space>", " ", "\\")
 
     if not (vim.uv or vim.loop).fs_stat(self.__lazy_path) then
-        local out = fn.system(
-                {
-                    "git",
-                    "clone",
-                    "--filter=blob:none",
-                    "--branch=stable",
-                    self.__lazy_repo,
-                    self.__lazy_path
-                }
-        )
+        local out = fn.system({
+            "git",
+            "clone",
+            "--filter=blob:none",
+            "--branch=stable",
+            self.__lazy_repo,
+            self.__lazy_path,
+        })
 
         -- An error, not an exit: init.lua catches it and loads the core config, so files can be edited without plugins
         if vim.v.shell_error ~= 0 then
@@ -64,11 +62,10 @@ end
 
 ---@return void
 function PluginManager:run_setup()
-    require("lazy").
-    setup({
+    require("lazy").setup({
         spec = {
             { import = "plugins" },
-        }
+        },
     })
 end
 
@@ -228,7 +225,6 @@ function PluginManager:post_init()
     end
     --------------------------------------------------------------------------------------------------------------------
 end
-
 
 -- Call PluginManager immediately when import due to bootstraping other plugins
 ---@type PluginManager

@@ -1,5 +1,6 @@
 -- Claude Code chat sidebar, talks to the CLI agent through ACP
--- Needs: npm i -g @agentclientprotocol/claude-agent-acp (and `asdf reshim nodejs`)
+-- Needs Node.js 22 or newer; the agent program installs itself when missing, see AcpInstaller.lua,
+-- and so does the clipboard program for pasting images, see ClipboardInstaller.lua
 return {
     "carlos-algms/agentic.nvim",
 
@@ -20,6 +21,9 @@ return {
 
         require("agentic").setup({
             provider = "claude-agent-acp",
+
+            -- blink.cmp shows the commands, see slash_menu.lua
+            slash_commands = { auto_trigger = false },
 
             headers = {
                 chat = function(parts, session_state)
@@ -47,12 +51,15 @@ return {
                 ["claude-agent-acp"] = {
                     default_mode = "default", -- "Manual"
                     initial_model = "sonnet", -- the adapter's ID for Sonnet, currently 5.5
-                    default_thought_level = "high", -- effort
+                    default_thought_level = "medium", -- effort
 
                     -- The plugin has no auto-compact option, so pass it to the agent
-                    env = { CLAUDE_CODE_AUTO_COMPACT_WINDOW = "400000" },
+                    env = { CLAUDE_CODE_AUTO_COMPACT_WINDOW = "500000" },
                 },
             },
         })
-    end
+
+        require("plugins.agentic.AcpInstaller").AcpInstaller.new():install()
+        require("plugins.agentic.ClipboardInstaller").ClipboardInstaller.new():install()
+    end,
 }

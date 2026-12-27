@@ -1,25 +1,21 @@
 local cr_aucmd = vim.api.nvim_create_autocmd
 local cr_augroup = vim.api.nvim_create_augroup
 local fn = vim.fn
-local stdpath = fn.stdpath
+---@type StdPath
+local std_path = require("utils.StdPath").StdPath.new()
 local uv = vim.uv
 local o = vim.opt
 local wo = vim.wo
 local MAX_NUM_BAK_FILES = require("utils.constant").MAX_NUM_BAK_FILES
 
-
 ---@type table
 local utils = require("utils")
 
----@type table
-local os_ops = require("ext_lua.os_ops")
-
 ---@type function
-local os_sep = os_ops.os_sep
+local encode_path = require("utils.path").encode_path
 
 ---@type function
 local open_help_next_tab = utils.open_help_next_tab
-
 
 --[[
 Vim apis for autocmd
@@ -27,7 +23,6 @@ Vim apis for autocmd
     nvim_get_autocmds, nvim_exec_autocmds
     nvim_del_augroup_by_name, nvim_del_autocmd, nvim_clear_autocmds
 ]]
-
 
 -- Sample autocmd. Add 1 space before bracket to reactivate code block
 --[[
@@ -42,25 +37,21 @@ cr_aucmd(
 )
 --]]
 
-
 ------------------------------------------------------------------------------------------------------------------------
 -- Text highlighting ---
 ------------------------------------------------------------------------------------------------------------------------
-cr_aucmd(
-{ "TextYankPost" },
-{
+cr_aucmd({ "TextYankPost" }, {
     desc = "Highlight yanked text",
     group = cr_augroup("YankHighlight", { clear = true }),
     callback = function()
         -- hl_op is the new name of on_yank, which Neovim 0.12 only has
-        ;(vim.hl.hl_op or vim.hl.on_yank)({
+        local highlight = vim.hl.hl_op or vim.hl.on_yank
+        highlight({
             higroup = "IncSearch",
             timeout = 200,
         })
-    end
-}
-)
-
+    end,
+})
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Terminal ---
@@ -89,7 +80,7 @@ cr_aucmd("BufReadCmd", {
             term = true,
             cwd = folder ~= "" and vim.fs.normalize(folder, { expand_env = false }) or nil, -- "~" only
         })
-    end
+    end,
 })
 
 cr_aucmd("TermOpen", {
@@ -106,7 +97,6 @@ cr_aucmd("TermOpen", {
     end,
 })
 
-
 ------------------------------------------------------------------------------------------------------------------------
 --- Backup file ---
 ---------------------------------------------------------------------------------------------------------------------------
@@ -119,11 +109,10 @@ cr_aucmd("TermOpen", {
 -- here, under a shortened name, and Neovim writes this file without a backup of its own.
 
 ---@type string
-local BACKUP_ROOT = stdpath("data") .. "/backup"
+local BACKUP_ROOT = std_path.data .. "/backup"
 
 ---@type number longest file name the file system accepts, in bytes
 local MAX_FNAME_BYTES = 255
-
 
 ---The start of the name, as long as fits, without cutting a character in two
 ---@param name string
@@ -135,7 +124,6 @@ local function shorten(name, max)
     end
     return name:sub(1, max + vim.str_utf_start(name, max + 1))
 end
-
 
 ---@param path string full path of the saved file
 ---@param ext string backup extension
@@ -151,7 +139,7 @@ local function backup_location(path, ext)
         path = vim.fs.joinpath(parent, vim.fs.basename(path))
     end
 
-    local encoded = path:gsub(os_sep(), "%%")
+    local encoded = encode_path(path)
 
     if #encoded + #ext <= MAX_FNAME_BYTES then
         return BACKUP_ROOT, BACKUP_ROOT .. "//", encoded .. ".", encoded .. "."
@@ -161,7 +149,6 @@ local function backup_location(path, ext)
     local dir = BACKUP_ROOT .. "/" .. fn.sha256(path)
     return dir, dir, shorten(vim.fs.basename(path), MAX_FNAME_BYTES - #ext) .. ".", encoded .. "."
 end
-
 
 ---@param a string path of a file
 ---@param b string path of a file
@@ -196,7 +183,6 @@ local function same_content(a, b)
     return same
 end
 
-
 ---Remove a backup of one file which the next newer one repeats, then the oldest until MAX_NUM_BAK_FILES are left. The
 ---names are sorted by their time as text. A time later than that of this write was made by a clock which was ahead (the
 ---local time of an older version of this file, before the clock was set back): such a backup counts as older than all
@@ -215,8 +201,10 @@ local function prune_backups(folders, now)
             local stamp = name:sub(1, #prefix) == prefix and name:sub(#prefix + 1) or ""
 
             -- The second form is that of older backups, without microseconds
-            if stamp:match("^%d%d%d%d%d%d%d%d%-%d%d%d%d%d%d%-%d%d%d%d%d%d%.bak$")
-                or stamp:match("^%d%d%d%d%d%d%d%d%-%d%d%d%d%d%d%.bak$") then
+            if
+                stamp:match("^%d%d%d%d%d%d%d%d%-%d%d%d%d%d%d%-%d%d%d%d%d%d%.bak$")
+                or stamp:match("^%d%d%d%d%d%d%d%d%-%d%d%d%d%d%d%.bak$")
+            then
                 table.insert(backups, { stamp = stamp, path = dir .. "/" .. name })
             end
         end
@@ -247,7 +235,6 @@ local function prune_backups(folders, now)
     end
 end
 
-
 ---@param names string[] the names under which 'backupskip' may know the file
 ---@return boolean whether it excludes the file: there must be no copy of it
 local function is_skipped(names)
@@ -263,7 +250,6 @@ local function is_skipped(names)
     return false
 end
 
-
 ---@type boolean[]|nil 'backup' and 'writebackup' as they were, while they are off for a file with a long name
 local own_backup
 
@@ -273,7 +259,6 @@ local function restore_backup_options()
         own_backup = nil
     end
 end
-
 
 ---Back up a file whose name leaves Neovim no room for the extension. Should this fail, the options stay: Neovim then
 ---refuses to write (E510) rather than write without any backup.
@@ -294,7 +279,6 @@ local function back_up_by_copy(args, target)
     end
 end
 
-
 local backup_group = cr_augroup("Backup", { clear = true })
 
 cr_aucmd({ "BufWritePre", "FileWritePre", "FileAppendPre" }, {
@@ -314,7 +298,7 @@ cr_aucmd({ "BufWritePre", "FileWritePre", "FileAppendPre" }, {
         if #vim.fs.basename(args.match) + #ext > MAX_FNAME_BYTES then
             back_up_by_copy(args, dir .. "/" .. prefix .. ext:sub(2))
         end
-    end
+    end,
 })
 
 cr_aucmd({ "BufWritePost", "FileWritePost", "FileAppendPost" }, {
@@ -334,7 +318,7 @@ cr_aucmd({ "BufWritePost", "FileWritePost", "FileAppendPost" }, {
 
         prune_backups(folders, vim.go.backupext:sub(2))
         o.backupdir = BACKUP_ROOT .. "//"
-    end
+    end,
 })
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -344,9 +328,7 @@ cr_aucmd({ "BufWritePost", "FileWritePost", "FileAppendPost" }, {
 ---@type table<string, boolean> the abbreviations of :help which open in a new tab
 local HELP_COMMANDS = { h = true, he = true, hel = true, help = true }
 
-cr_aucmd(
-{ "CmdlineLeave" },
-{
+cr_aucmd({ "CmdlineLeave" }, {
     desc = "Open the topic of a typed :h / :help in a new tab",
 
     callback = function()
@@ -372,10 +354,8 @@ cr_aucmd(
         -- The typed command runs next and finds this help window. An unknown topic fails here silently and
         -- then raises the usual error there
         pcall(open_help_next_tab, topic)
-    end
-}
-)
-
+    end,
+})
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Cursor line ---
@@ -388,7 +368,7 @@ cr_aucmd({ "WinEnter", "BufEnter" }, {
     callback = function()
         wo.cursorline = true
         wo.cursorcolumn = true
-    end
+    end,
 })
 
 cr_aucmd({ "WinLeave", "BufLeave" }, {

@@ -6,7 +6,6 @@ local has = vim.fn.has
 local deep_extend = vim.tbl_deep_extend
 local lsp = vim.lsp
 
-
 ---@type table
 local utils = require("plugins.mason_lspconfig.utils.utils")
 
@@ -15,7 +14,6 @@ local jump = require("plugins.mason_lspconfig.utils.jump")
 
 ---@type table
 local pickers = require("plugins.mason_lspconfig.utils.pickers")
-
 
 ---@type function
 local check_triggeredChr = utils.check_triggeredChr
@@ -28,7 +26,6 @@ local lsp_implementations = pickers.lsp_implementations
 
 ---@type function
 local lsp_document_symbols = pickers.lsp_document_symbols
-
 
 -- { modes, lhs }: mapped to <NOP>
 ---@type table
@@ -62,15 +59,13 @@ local disabled_mappings = {
     { { "n" }, "gblsprs" },
 }
 
-
 for _, mapping in pairs(disabled_mappings) do
     local modes, lhs = unpack(mapping)
     vim.keymap.set(modes, lhs, "<NOP>")
 end
 
-
 local on_attach = function(client, bufnr)
----@type table
+    ---@type table
     local mappings = {
         --- Buffer-related ---
         -- Be carefule when use
@@ -79,7 +74,6 @@ local on_attach = function(client, bufnr)
 
         { { "n" }, "gbca", lsp.buf.code_action, { desc = "Code Action", buffer = bufnr } },
         { { "i" }, "<C-l>ca", lsp.buf.code_action, { desc = "Code Action", buffer = bufnr } },
-
 
         -- References and implementations are listed in Telescope (searchable, with a preview)
         { { "n" }, "gbr", lsp_references, { desc = "Reference", buffer = bufnr } },
@@ -91,17 +85,20 @@ local on_attach = function(client, bufnr)
         { { "n" }, "gbs", lsp_document_symbols, { desc = "Doc Symbols", buffer = bufnr } },
         { { "i" }, "<C-l>s", lsp_document_symbols, { desc = "Doc Symbols", buffer = bufnr } },
 
-
         -- Like <C-Space> in insert mode (blink.cmp: show / hide the documentation): show or hide the hover info
         { { "n" }, "<C-Space>", utils.toggle_hover, { desc = "Hover info (toggle)", buffer = bufnr } },
         { { "n" }, "<Esc>", utils.close_hover, { desc = "Close hover info", buffer = bufnr } },
-
 
         -- Like JetBrains: Ctrl+click jumps to the definition of the symbol under the mouse
         -- (the <LeftMouse> first moves the cursor to the click); <A-i> does the same for the symbol under the cursor.
         -- Go back (to where the last definition jump started) with <A-o>;
         -- see utils/jump.lua for why this is not <C-o>.
-        { { "n" }, "<C-LeftMouse>", "<LeftMouse><Cmd>lua require('plugins.mason_lspconfig.utils.jump').go_to_definition()<CR>", { desc = "Go to definition (click)", buffer = bufnr } },
+        {
+            { "n" },
+            "<C-LeftMouse>",
+            "<LeftMouse><Cmd>lua require('plugins.mason_lspconfig.utils.jump').go_to_definition()<CR>",
+            { desc = "Go to definition (click)", buffer = bufnr },
+        },
         { { "n" }, "<A-i>", jump.go_to_definition, { desc = "Go to definition", buffer = bufnr } },
 
         { { "n" }, "<A-o>", jump.back, { desc = "Jump back", buffer = bufnr } },
@@ -113,9 +110,7 @@ local on_attach = function(client, bufnr)
     local signature_group = cr_augroup("LspSignature", { clear = false })
     cl_aucmds({ group = signature_group, buffer = bufnr }) -- of an earlier client of this buffer only
 
-    cr_aucmd(
-    { "TextChangedI", "CursorHold", "CursorHoldI", "VimResized" },
-    {
+    cr_aucmd({ "TextChangedI", "CursorHold", "CursorHoldI", "VimResized" }, {
         desc = "Auto pop up fn/ method signature with triggerChars in specified events",
         group = signature_group,
         buffer = bufnr,
@@ -137,15 +132,13 @@ local on_attach = function(client, bufnr)
                         offset_y = 0,
                         border = "double",
                         title = "Document",
-                        title_pos = "center"
+                        title_pos = "center",
                     })
                 end
             end
-        end
-    }
-    )
+        end,
+    })
 end
-
 
 -- Configure and enable a server. Keymaps and the signature popup are set up by on_attach() from the
 -- LspAttach autocmd (autocmd.lua): a per-server "on_attach" here would replace the one of nvim-lspconfig.
@@ -154,9 +147,8 @@ end
 ---@param opts table
 ---@return void
 local function override_capabilities(server, capabilities, opts)
-
     if has("nvim-0.11") == 0 then
-    -- not tested !
+        -- not tested !
         require("lspconfig")[server].setup(opts)
         require("lspconfig")[server].setup({
             capabilities = deep_extend("force", lsp.protocol.make_client_capabilities(), capabilities or {}),
@@ -171,7 +163,6 @@ local function override_capabilities(server, capabilities, opts)
 
     lsp.enable(server)
 end
-
 
 return {
     on_attach = on_attach,

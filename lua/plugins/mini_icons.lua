@@ -20,7 +20,7 @@ return {
                 property = { glyph = "", hl = "MiniIconsPurple" },
                 variable = { glyph = "", hl = "MiniIconsOrange" },
                 text = { glyph = "", hl = "DraculaWhite" },
-            }
+            },
         })
 
         ---@type table
@@ -31,5 +31,5 @@ return {
         -- Check https://github.com/echasnovski/mini.nvim/blob/main/readmes/mini-icons.md
         -- Features: Tweaking built-in maps for "LSP kind" to include icons.
         mini_icons.tweak_lsp_kind()
-    end
+    end,
 }

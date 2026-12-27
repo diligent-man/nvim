@@ -10,7 +10,6 @@ local map = vim.tbl_map
 local filter = vim.tbl_filter
 local isempty = vim.tbl_isempty
 
-
 --- Popups (which-key, Mason, Telescope, ...) are not part of the window layout
 ---@param winnr number
 ---@return boolean
@@ -18,16 +17,15 @@ local function is_floating(winnr)
     return vim.api.nvim_win_get_config(winnr).relative ~= ""
 end
 
-
 local function autoclose_tab_buffer(winnr)
---[[
+    --[[
 This will:
     Close the tab if nvim-tree is the last buffer in the tab (after closing a buffer)
     Close vim if nvim-tree is the last buffer (after closing a buffer)
     Close nvim-tree across all tabs when one nvim-tree buffer is manually closed if and only if tabs.sync.close is set.
 Ref: https://github.com/nvim-tree/nvim-tree.lua/wiki/Auto-Close#background (@rwblokzijl)
 ]]
-    local api = require "nvim-tree.api"
+    local api = require("nvim-tree.api")
 
     if is_floating(winnr) then
         return
@@ -38,12 +36,14 @@ Ref: https://github.com/nvim-tree/nvim-tree.lua/wiki/Auto-Close#background (@rwb
     local bufnr = win_get_buf(winnr)
     local buf_info = getbufinfo(bufnr)[1]
 
-    local tab_wins = filter(function(w) return w ~= winnr and not is_floating(w) end, tabpage_list_wins(tabnr))
+    local tab_wins = filter(function(w)
+        return w ~= winnr and not is_floating(w)
+    end, tabpage_list_wins(tabnr))
     local tab_bufs = map(win_get_buf, tab_wins)
 
     -- close buffer was nvim tree
     if buf_info.name:match(".*NvimTree_%d*$") then
-    -- Close all nvim tree on :q
+        -- Close all nvim tree on :q
         if not isempty(tab_bufs) then -- and was not the last window (not closed automatically by code below)
             api.tree.close()
         end
@@ -57,7 +57,9 @@ Ref: https://github.com/nvim-tree/nvim-tree.lua/wiki/Auto-Close#background (@rwb
                         return
                     end
 
-                    local layout_wins = filter(function(w) return not is_floating(w) end, list_wins())
+                    local layout_wins = filter(function(w)
+                        return not is_floating(w)
+                    end, list_wins())
                     if #layout_wins == 1 then -- if its the last buffer in vim
                         vicmd("quit") -- then close all of vim
                     else -- else there are more tabs open
@@ -69,7 +71,6 @@ Ref: https://github.com/nvim-tree/nvim-tree.lua/wiki/Auto-Close#background (@rwb
     end
 end
 
-
 return {
-    autoclose_tab_buffer = autoclose_tab_buffer
+    autoclose_tab_buffer = autoclose_tab_buffer,
 }

@@ -17,28 +17,35 @@ local SHELL_ONLY = { [";"] = true, ["&"] = true, ["|"] = true, ["<"] = true, [">
 -- Commands whose argument is a command again
 ---@type table<string, boolean>
 local DO_COMMANDS = {
-    windo = true, argdo = true, bufdo = true, tabdo = true, cdo = true, ldo = true, cfdo = true, lfdo = true,
-    folddoopen = true, folddoclosed = true,
+    windo = true,
+    argdo = true,
+    bufdo = true,
+    tabdo = true,
+    cdo = true,
+    ldo = true,
+    cfdo = true,
+    lfdo = true,
+    folddoopen = true,
+    folddoclosed = true,
 }
-
 
 ---@param text string escaped for Ex
 ---@return string escaped for the shell as well; what has a "\" already stays
 local function for_shell(text)
-    return (text:gsub("\\?.", function(part)
-        if SHELL_ONLY[part] then
-            return "\\" .. part
-        end
-    end))
+    return (
+        text:gsub("\\?.", function(part)
+            if SHELL_ONLY[part] then
+                return "\\" .. part
+            end
+        end)
+    )
 end
-
 
 ---@param line string
 ---@return number|nil  where a ":!" or ":terminal" may start in it
 local function shell_command_in(line)
     return line:find("!", 1, true) or line:find("%f[%a]te%a*%f[%A]")
 end
-
 
 ---@param line string a command line without its ":"
 ---@return boolean  whether the shell gets the argument at its end
@@ -72,7 +79,6 @@ local function runs_in_shell(line)
     end
     return false
 end
-
 
 ---The "transform_items" of blink.cmp's "cmdline" source
 ---@param context table blink.cmp.Context
@@ -114,7 +120,6 @@ function M.transform_items(context, items)
     return items
 end
 
-
 ---blink.cmp escapes each typed word again before it asks Neovim for names. That is wanted for the word which is being
 ---completed (the shell would see its quotes and braces), but turns "!cat" and "|" before it into file names
 function M.install()
@@ -136,6 +141,5 @@ function M.install()
         return word
     end
 end
-
 
 return M

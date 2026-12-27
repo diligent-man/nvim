@@ -1,17 +1,13 @@
 local vicmd = vim.cmd
 
-
 ---@type table
 local find_files = require("telescope.builtin").find_files
-
 
 ---@type table
 local os_ops = require("ext_lua.os_ops")
 
-
 ---@type StdPath
 local StdPath = require("utils.StdPath").StdPath
-
 
 ---@type StdPath
 local std_path = StdPath.new()
@@ -22,12 +18,10 @@ local os_sep = os_ops.os_sep()
 ---@type string
 local os_name = os_ops.os_name()
 
-
 ---@return void
 local function find_nvim_cfg()
-    find_files{ cwd = std_path.config }
+    find_files({ cwd = std_path.config })
 end
-
 
 ---@param lang string
 ---@return string | nil  nil when SOURCE_ROOT (or, on unix, HOME) is not set
@@ -42,14 +36,13 @@ local function get_src_root(lang)
     end
 
     if os_name == "unix" then
-    ---@type string | nil
+        ---@type string | nil
         local HOME = os.getenv("HOME")
 
         return HOME and string.format("%s%s%s%s%s", HOME, os_sep, SOURCE_ROOT, os_sep, lang)
     end
     return string.format("%s%s%s", SOURCE_ROOT, os_sep, lang)
 end
-
 
 ---@param proj_path string
 ---@param  focus_tree boolean | nil  true unless given as false
@@ -68,9 +61,8 @@ local function open_proj_in_new_tab(proj_path, focus_tree)
     end
 end
 
-
 return {
     find_nvim_cfg = find_nvim_cfg,
     get_src_root = get_src_root,
-    open_proj_in_new_tab = open_proj_in_new_tab
+    open_proj_in_new_tab = open_proj_in_new_tab,
 }

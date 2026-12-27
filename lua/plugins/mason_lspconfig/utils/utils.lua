@@ -5,46 +5,35 @@ local cl_aucmds = api.nvim_clear_autocmds
 local has = vim.fn.has
 local lsp = vim.lsp
 
-
 ---@param bufnr number
 ---@return void
 local function highlight_symbol(bufnr)
---Highlight references of the word under your cursor when your cursor rests there for a little while.
+    --Highlight references of the word under your cursor when your cursor rests there for a little while.
     local group = cr_augroup("highlight_symbol", { clear = false })
 
     cl_aucmds({ buffer = bufnr, group = group })
 
-    cr_aucmd(
-    { "CursorHold", "CursorHoldI" },
-    {
+    cr_aucmd({ "CursorHold", "CursorHoldI" }, {
         group = group,
         buffer = bufnr,
-        callback = lsp.buf.document_highlight
-    }
-    )
+        callback = lsp.buf.document_highlight,
+    })
 
-    cr_aucmd(
-    { "CursorMoved", "CursorMovedI" },
-    {
+    cr_aucmd({ "CursorMoved", "CursorMovedI" }, {
         group = group,
         buffer = bufnr,
         callback = lsp.buf.clear_references,
-    }
-    )
+    })
 
-    cr_aucmd(
-    { "LspDetach" },
-    {
+    cr_aucmd({ "LspDetach" }, {
         group = group,
         buffer = bufnr,
         callback = function(_)
             lsp.buf.clear_references()
-            cl_aucmds{ group = group, buffer = bufnr }
-        end
-    }
-    )
+            cl_aucmds({ group = group, buffer = bufnr })
+        end,
+    })
 end
-
 
 ---@param triggerChr? string[] the server's triggerCharacters, optional in the protocol
 ---@return boolean
@@ -68,20 +57,18 @@ local function check_triggeredChr(triggerChr)
     return false
 end
 
-
 ---@param client table
 ---@param method table
 ---@param bufnr? integer some lsp support methods only in specific files
 ---@return boolean
 local function is_method_supported(client, method, bufnr)
--- This function resolves a difference between neovim nightly (version 0.11) and stable (version 0.10)
+    -- This function resolves a difference between neovim nightly (version 0.11) and stable (version 0.10)
     if has("nvim-0.11") == 1 then
         return client:supports_method(method, bufnr)
     else
         return client.supports_method(method, { bufnr = bufnr })
     end
 end
-
 
 -- Close the hover info window of the current buffer.
 ---@return boolean true when a window was closed
@@ -95,7 +82,6 @@ local function close_hover()
     return false
 end
 
-
 -- Show the hover info of the symbol under the cursor, or hide it when it is already shown.
 ---@return void
 local function toggle_hover()
@@ -104,7 +90,6 @@ local function toggle_hover()
         lsp.buf.hover({ border = "rounded" })
     end
 end
-
 
 return {
     highlight_symbol = highlight_symbol,

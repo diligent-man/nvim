@@ -1,6 +1,5 @@
 local split = vim.split
 
-
 ---@class LogoManager
 ---@field __ascii_logos table
 local LogoManager = {
@@ -20,7 +19,6 @@ local LogoManager = {
 ██║╚██╗██║ ╚██╗ ██╔╝ ██║ ██║╚██╔╝██║
 ██║ ╚████║  ╚████╔╝  ██║ ██║ ╚═╝ ██║
 ╚═╝  ╚═══╝   ╚═══╝   ╚═╝ ╚═╝     ╚═╝]],
-
 
         [[
             ██╗      █████╗ ███████╗██╗   ██╗██╗   ██╗██╗███╗   ███╗          Z
@@ -676,15 +674,13 @@ AI-er with multitudinous passions]],
 ||.=='    _-'                                                     `' |  /==.||
 =='    _-'                        N E O V I M                         \/   `==
 \   _-'                                                                `-_   /]],
-
-    }
+    },
 }
-
 
 ---@param str string
 ---@return string
 local function ascii_preprocessing(logo)
----@type table
+    ---@type table
     local git_dashboard = require("git-dashboard-nvim").heatmap()
 
     ---@type string
@@ -714,15 +710,13 @@ local function ascii_preprocessing(logo)
     return logo
 end
 
-
 LogoManager.__index = LogoManager
-
 
 ---@param logo_type string
 ---@param logo_type number
 ---@return LogoManager
 function LogoManager.new(logo_type, pos)
----@type string
+    ---@type string
     logo_type = logo_type or "ascii"
 
     ---@type number
@@ -736,12 +730,11 @@ function LogoManager.new(logo_type, pos)
 
     local obj = setmetatable({
         __logo_type = logo_type,
-        __pos = pos
+        __pos = pos,
     }, LogoManager)
 
     return obj
 end
-
 
 ---@return string
 function LogoManager:get_logo()
@@ -750,7 +743,6 @@ function LogoManager:get_logo()
     end
 end
 
-
 return {
-    LogoManager = LogoManager
+    LogoManager = LogoManager,
 }

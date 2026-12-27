@@ -1,7 +1,5 @@
 local set_mappings = require("utils.keymap").set_mappings
 
-
-
 -- <leader>m is taken by Mason, so Markdown uses <leader>M
 ---@type table
 local mappings = {
@@ -11,6 +9,5 @@ local mappings = {
     { { "n" }, "<leader>Mh", ":Markview HybridToggle<CR>", { desc = "Toggle hybrid mode" } },
     { { "n" }, "<leader>Ml", ":Markview linewiseToggle<CR>", { desc = "Toggle linewise hybrid" } },
 }
-
 
 set_mappings(mappings)

@@ -18,20 +18,24 @@
 ]]
 
 ---@type table
-local servers =
-{
+local servers = {
     ["lua_ls"] = {
         version = "3.15.0",
         doc = "https://luals.github.io/wiki/configuration/",
         default_cfg = "https://github.com/neovim/nvim-lspconfig/blob/master/lua/lspconfig/configs/lua_ls.lua",
-        opts =
-        {
+        opts = {
             filetypes = { "lua" },
             root_markers = {
-                ".luarc.jsonc", ".luacheckrc", ".stylua.toml", "stylua.toml",
-                "selene.toml", "selene.yml", ".luarc.json", ".git"
-            }
-        }
+                ".luarc.jsonc",
+                ".luacheckrc",
+                ".stylua.toml",
+                "stylua.toml",
+                "selene.toml",
+                "selene.yml",
+                ".luarc.json",
+                ".git",
+            },
+        },
     },
 
     ["stylua"] = {
@@ -39,27 +43,36 @@ local servers =
         doc = "https://roblox.github.io/lua-style-guide/",
         default_cfg = nil,
         install_method = "mason",
-        opts =
-        {
+        opts = {
             filetypes = { "lua" },
             root_markers = {
-                ".luarc.jsonc", ".luacheckrc", ".stylua.toml", "stylua.toml",
-                "selene.toml", "selene.yml", ".luarc.json", ".git"
-            }
-        }
+                ".luarc.jsonc",
+                ".luacheckrc",
+                ".stylua.toml",
+                "stylua.toml",
+                "selene.toml",
+                "selene.yml",
+                ".luarc.json",
+                ".git",
+            },
+        },
     },
 
     ["pyright"] = {
         version = "1.1.403",
         doc = "https://microsoft.github.io/pyright/#/",
         default_cfg = "https://github.com/neovim/nvim-lspconfig/blob/master/lua/lspconfig/configs/pyright.lua",
-        opts =
-        {
+        opts = {
             root_markers = {
-                "pyproject.toml", "setup.py", "setup.cfg",
-                "requirements.txt", "Pipfile", "pyrightconfig.json", ".git"
+                "pyproject.toml",
+                "setup.py",
+                "setup.cfg",
+                "requirements.txt",
+                "Pipfile",
+                "pyrightconfig.json",
+                ".git",
             },
-        }
+        },
     },
 
     ["clangd"] = {
@@ -68,8 +81,8 @@ local servers =
         default_cfg = "https://github.com/neovim/nvim-lspconfig/blob/master/lua/lspconfig/configs/clangd.lua",
         opts = {
             filetypes = { "c", "cpp", "objc", "objcpp", "cuda", "proto" },
-            root_markers = { ".git" }
-        }
+            root_markers = { ".git" },
+        },
     },
 
     ["jdtls"] = {
@@ -87,7 +100,9 @@ local servers =
             filetypes = { "java" },
             root_markers = {
                 -- Multi-module projects
-                ".git", "build.gradle", "build.gradle.kts",
+                ".git",
+                "build.gradle",
+                "build.gradle.kts",
 
                 -- Single-module projects
                 "build.xml", -- Ant
@@ -100,9 +115,9 @@ local servers =
             handlers = {
                 ["language/status"] = vim.schedule_wrap(function(_, result)
                     vim.api.nvim_echo({ { result.message, "ModeMsg" } }, false, {})
-                end)
-            }
-        }
+                end),
+            },
+        },
     },
 
     ["bashls"] = {
@@ -111,8 +126,8 @@ local servers =
         default_cfg = "https://github.com/neovim/nvim-lspconfig/blob/master/lua/lspconfig/configs/bashls.lua",
         opts = {
             filetypes = { "bash", "sh" },
-            root_markers = { ".git" }
-        }
+            root_markers = { ".git" },
+        },
     },
 
     -- The installed nvim-lspconfig has no built-in config for this server, so "cmd" must be given here;
@@ -124,8 +139,8 @@ local servers =
         opts = {
             cmd = { "docker-language-server", "start", "--stdio" },
             filetypes = { "dockerfile" },
-            root_markers = { "Dockerfile", ".git" }
-        }
+            root_markers = { "Dockerfile", ".git" },
+        },
     },
 
     -- Database connection ?
@@ -136,8 +151,8 @@ local servers =
         supported_db = { "MySQL", "PostgreSQL", "SQLite3", "MSSQL", "H2", "Vertica" },
         opts = {
             filetypes = { "sql", "mysql" },
-            root_markers = { ".git" }
-        }
+            root_markers = { ".git" },
+        },
     },
 
     ["cmake"] = {
@@ -147,14 +162,13 @@ local servers =
         opts = {
             filetypes = {
                 "cmake",
-                "CMakeList.txt" -- added
+                "CMakeList.txt", -- added
             },
-            root_markers = { ".git" }
-        }
-    }
+            root_markers = { ".git" },
+        },
+    },
 }
 
-
 return {
-    servers = servers
+    servers = servers,
 }

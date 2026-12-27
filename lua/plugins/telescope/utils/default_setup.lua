@@ -4,7 +4,7 @@ local default_setup = {
     borderchars = {
         prompt = { "─", "│", "─", "│", "╭", "╮", "╯", "╰" },
         results = { "─", "│", "─", "│", "╭", "╮", "╯", "╰" },
-        preview = { "─", "│", "─", "│", "╭", "╮", "╯", "╰" }
+        preview = { "─", "│", "─", "│", "╭", "╮", "╯", "╰" },
     },
 
     scroll_strategy = "limit",
@@ -25,10 +25,9 @@ local default_setup = {
     preview = {
         filesize_limit = 25, -- MB
         timeout = 10000, -- ms
-        treesitter =
-        {
+        treesitter = {
             enable = true,
-            disable = {} -- ftypes to ignore syntax hl
+            disable = {}, -- ftypes to ignore syntax hl
         },
         msg_bg_fillchar = "",
         hide_on_startup = true,
@@ -36,7 +35,6 @@ local default_setup = {
     --set_env = {COLORTERM = "truecolor", number = true}
 }
 
-
 return {
-    default_setup = default_setup
+    default_setup = default_setup,
 }

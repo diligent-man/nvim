@@ -1,10 +1,8 @@
 local set_mappings = require("utils.keymap").set_mappings
 
-
 ---@type table
 local api = require("nvim-tree.api")
 local preview = require("plugins.tree.preview")
-
 
 --[[
                         Usage note
@@ -39,7 +37,6 @@ File ops:
 API call: api.<module>.<fn>
 ]]
 
-
 --- Predefined commands ---
 ---@type table
 local cmd_mappings = {
@@ -50,7 +47,6 @@ local cmd_mappings = {
     { { "n" }, "<leader>ecb", ":NvimTreeCollapseKeepBuffers<CR>", { desc = "Collapse all but opened buffer(s)" } },
     { { "n" }, "<leader>e<F5>", ":NvimTreeRefresh<CR>", { desc = "Refresh" } },
 }
-
 
 ---@type table
 local api_mappings = {
@@ -69,7 +65,6 @@ local api_mappings = {
     --{"n", "", api.tree.toggle_no_buffer_filter, "Toggle Filter: No Buffer"},
     --{"n", "", api.tree.toggle_git_clean_filter, "Toggle Filter: Git Clean"},
     --{"n", "", api.tree.toggle_custom_filter, "Toggle Filter: Hidden"},
-
 
     --- File Ops ---
     --- File opening
@@ -105,7 +100,6 @@ local api_mappings = {
     { "n", "d", api.fs.trash, "Trash" },
     { "n", "D", api.fs.remove, "Delete" },
 
-
     --- Tree traversing ---
     { "n", "}", api.node.navigate.sibling.next, "Next Sibling" },
     { "n", "{", api.node.navigate.sibling.prev, "Previous Sibling" },
@@ -113,19 +107,16 @@ local api_mappings = {
     { "n", "<S-Home>", api.node.navigate.sibling.first, "First Sibling" },
     { "n", "<S-End>", api.node.navigate.sibling.last, "Last Sibling" },
 
-
     --- Tree filter ---
     { "n", "f", api.live_filter.start, "Live Filter: Start" },
     --{"n", "", api.tree.search_node, "Search"},  -- use Nvim built-in search instead
     --{"n", "F", api.live_filter.clear, "Live Filter: Clear"},
-
 
     --- File selection (does not have bulky copy !)
     { "n", "s", api.marks.toggle, "Select" },
     { "n", "<leader>efbm", api.marks.bulk.move, "Move Bookmarked" },
     { "n", "<leader>efbd", api.marks.bulk.trash, "Trash Bookmarked" },
     { "n", "<leader>efbD", api.marks.bulk.delete, "Delete Bookmarked" },
-
 
     --- Misc ---
     { "n", ".", api.node.run.system, "Run SysCmd" }, -- "e.g xdg-open in Linux, which runs default apps for selected extension"
@@ -147,13 +138,11 @@ local api_mappings = {
     --{"n", "", api.node.navigate.git.next, "Next Git"},
 }
 
-
 set_mappings(cmd_mappings)
 
-
 local function on_attach(bufnr)
----@param desc string
----@return table
+    ---@param desc string
+    ---@return table
     local function opts(desc, buffer)
         return { desc = desc, buffer = buffer, noremap = true, silent = true, nowait = true }
     end
@@ -167,7 +156,6 @@ local function on_attach(bufnr)
     end
 end
 
-
 return {
-    on_attach = on_attach
+    on_attach = on_attach,
 }

@@ -1,7 +1,6 @@
 ---@type table
 local ls = require("luasnip")
 
-
 ---@param idx number
 ---@return void
 local function change_choice(idx)
@@ -10,7 +9,6 @@ local function change_choice(idx)
     end
 end
 
-
 return {
-    change_choice = change_choice
+    change_choice = change_choice,
 }

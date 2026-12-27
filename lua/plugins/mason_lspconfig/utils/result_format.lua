@@ -10,7 +10,6 @@
   The code text keeps the normal text color.
 ]]
 
-
 -- Telescope: the default entry maker of references / implementations prints "file:line:col:code" in one
 -- color; this one prints the same text and colors each part.
 ---@param opts? table
@@ -45,17 +44,17 @@ local function telescope_entry_maker(opts)
             local col_start = line_start + #line + 1
             local display = file .. ":" .. line .. ":" .. col .. ":" .. text
 
-            return display, {
-                { { 0, #file }, "LspResultFile" },
-                { { line_start, line_start + #line }, "LspResultLine" },
-                { { col_start, col_start + #col }, "LspResultCol" },
-            }
+            return display,
+                {
+                    { { 0, #file }, "LspResultFile" },
+                    { { line_start, line_start + #line }, "LspResultLine" },
+                    { { col_start, col_start + #col }, "LspResultCol" },
+                }
         end
 
         return entry
     end
 end
-
 
 -- Quickfix / location list lines look like "file.java|18 col 18-50| code".
 -- Neovim's syntax colors "18 col 18-50" as one piece (qfLineNr); split out the line number and the column.
@@ -81,7 +80,6 @@ local function setup_quickfix_syntax()
         end,
     })
 end
-
 
 return {
     telescope_entry_maker = telescope_entry_maker,

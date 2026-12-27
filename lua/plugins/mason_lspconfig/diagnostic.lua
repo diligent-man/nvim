@@ -21,7 +21,7 @@ local diagnostic_cfg = {
         ---@param diagnostic table
         suffix = function(diagnostic)
             return "" -- Check later
-        end
+        end,
     },
 
     signs = {
@@ -36,9 +36,8 @@ local diagnostic_cfg = {
             [vim.diagnostic.severity.HINT] = "DraculaCyan",
             [vim.diagnostic.severity.ERROR] = "DraculaRed",
             [vim.diagnostic.severity.INFO] = "DraculaLightGreen",
-        }
-    }
+        },
+    },
 }
-
 
 vim.diagnostic.config(diagnostic_cfg)

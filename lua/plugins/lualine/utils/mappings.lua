@@ -1,7 +1,6 @@
 ---@type table
 local colors = require("plugins.lualine.utils.colors").colors
 
-
 ---@type table
 local m2c = {
     n = colors.LIGHTBLUE,
@@ -26,7 +25,6 @@ local m2c = {
     t = colors.RED,
 }
 
-
 ---@type table
 local m2m = {
     n = "N", -- Normal mode
@@ -50,8 +48,7 @@ local m2m = {
     t = "T", -- Terminal mode
 }
 
-
 return {
     m2c = m2c,
-    m2m = m2m
+    m2m = m2m,
 }

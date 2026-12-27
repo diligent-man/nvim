@@ -15,9 +15,8 @@ local colors = {
     RED = "#ff3344",
     WHITE = "#FFFFFF",
     CHARCOAL = "#192C2E",
-    CHARCOAL_GREY = "#364946"
+    CHARCOAL_GREY = "#364946",
 }
-
 
 ---@type table
 local opposite_colors = {
@@ -31,11 +30,10 @@ local opposite_colors = {
     [colors.CYAN] = colors.YELLOW,
     [colors.GREEN] = colors.MAGENTA,
     [colors.MAGENTA] = colors.LIGHTBLUE,
-    [colors.YELLOW] = colors.RED
+    [colors.YELLOW] = colors.RED,
 }
-
 
 return {
     colors = colors,
-    opposite_colors = opposite_colors
+    opposite_colors = opposite_colors,
 }

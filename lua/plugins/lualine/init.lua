@@ -16,7 +16,6 @@ local function harden()
     setfenv(require("lualine.components.branch.git_branch").find_git_dir, env)
 end
 
-
 return {
     "nvim-lualine/lualine.nvim",
     branch = "master",
@@ -27,13 +26,11 @@ return {
     dependencies = {
         { "archibate/lualine-time", pin = true },
         "lewis6991/gitsigns.nvim",
-        "nvim-tree/nvim-web-devicons"
+        "nvim-tree/nvim-web-devicons",
     },
 
     config = function()
         harden()
-        require("lualine").setup(
-        require("plugins.lualine.cosmic").config
-        )
-    end
+        require("lualine").setup(require("plugins.lualine.cosmic").config)
+    end,
 }

@@ -5,7 +5,6 @@ local function get_log_levels()
     return levels
 end
 
-
 ---@class Notifier
 ---@field __opts table
 ---@field __level string
@@ -13,18 +12,16 @@ end
 local Notifier = {
     __opts = {},
     __level = "WARN",
-    __log_levels = get_log_levels()
+    __log_levels = get_log_levels(),
 }
 
 Notifier.__index = Notifier
-
 
 ---@return Notifier
 function Notifier.new()
     local obj = setmetatable({}, Notifier)
     return obj
 end
-
 
 ---@param msg string
 ---@param level string: [TRACE| DEBUG| INFO| WARN| ERROR| OFF]. Default: WARN
@@ -37,15 +34,15 @@ function Notifier:notify(msg, level, opts)
         level = self.__level
     else
         level = level:upper()
-        assert(vim.tbl_contains(self.__log_levels, level),
-        string.format("Invalid level. Should be in %s", vim.json.encode(self.__log_levels))
+        assert(
+            vim.tbl_contains(self.__log_levels, level),
+            string.format("Invalid level. Should be in %s", vim.json.encode(self.__log_levels))
         )
     end
 
     vim.notify(string.format("%s: %s", level, msg), vim.log.levels[level], opts or self.__opts)
 end
 
-
 return {
-    Notifier = Notifier
+    Notifier = Notifier,
 }

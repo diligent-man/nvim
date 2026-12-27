@@ -14,9 +14,13 @@ end
 
 local function close()
     local p = last
-    if not p or not vim.api.nvim_win_is_valid(p.win) or vim.api.nvim_win_get_buf(p.win) ~= p.buf then return false end
+    if not p or not vim.api.nvim_win_is_valid(p.win) or vim.api.nvim_win_get_buf(p.win) ~= p.buf then
+        return false
+    end
     -- edited, or opened for real with <CR>: not a preview any more
-    if vim.bo[p.buf].modified or (p.temporary and vim.bo[p.buf].bufhidden ~= "delete") then return false end
+    if vim.bo[p.buf].modified or (p.temporary and vim.bo[p.buf].bufhidden ~= "delete") then
+        return false
+    end
     last = nil
     local previous = p.previous
     -- the window itself stays open: closing the last one beside the tree quits Neovim
@@ -31,7 +35,9 @@ local function toggle()
     local node = api.tree.get_node_under_cursor()
     local path = node and node.absolute_path
     -- pressed again on the previewed file: close it
-    if last and last.path == path and close() then return end
+    if last and last.path == path and close() then
+        return
+    end
 
     local before = buffers_by_window()
     api.node.open.preview()
@@ -40,9 +46,13 @@ local function toggle()
         -- the name too: Neovim reuses an empty buffer for the file, so the number can stay the same
         if (buf ~= old.buf or now.name ~= old.name) and vim.bo[buf].filetype ~= "NvimTree" then
             local previous = old.buf
-            if previous == buf then previous = nil end -- the reused empty buffer: nothing to go back to
+            if previous == buf then
+                previous = nil
+            end -- the reused empty buffer: nothing to go back to
             -- several previews in a row: keep the buffer from before the first one
-            if last and last.win == win and last.buf == previous then previous = last.previous end
+            if last and last.win == win and last.buf == previous then
+                previous = last.previous
+            end
             local temporary = vim.bo[buf].bufhidden == "delete"
             last = { win = win, buf = buf, previous = previous, temporary = temporary, path = path }
         end

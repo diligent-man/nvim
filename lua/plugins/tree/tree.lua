@@ -8,8 +8,7 @@ return {
     dependencies = { "nvim-tree/nvim-web-devicons" },
 
     config = function()
-        require("nvim-tree").
-        setup {
+        require("nvim-tree").setup({
             on_attach = require("plugins.tree.keymap").on_attach,
 
             hijack_cursor = true, -- keep caret at first chr
@@ -18,7 +17,7 @@ return {
             sync_root_with_cwd = true,
             update_focused_file = {
                 enable = true,
-                update_root = true
+                update_root = true,
             },
 
             view = {
@@ -26,7 +25,6 @@ return {
                 relativenumber = false,
                 centralize_selection = true,
                 side = "left",
-
             },
 
             renderer = {
@@ -36,8 +34,7 @@ return {
 
                 icons = {
                     show = { hidden = true, modified = true },
-
-                }
+                },
             },
 
             filters = {
@@ -50,9 +47,8 @@ return {
 
             git = {
                 -- show file ignored by .gitignore
-                ignore = true
+                ignore = true,
             },
-
 
             sort = { sorter = "case_sensitive" },
 
@@ -60,21 +56,21 @@ return {
                 expand_all = { exclude = { ".git", "target", "build" } },
                 open_file = {
                     -- Allow to pick window when select other files
-                    window_picker = { enable = true, chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" }
+                    window_picker = { enable = true, chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" },
                 },
 
                 -- due to "nvim-telescope/telescope-project.nvim"
                 change_dir = { restrict_above_cwd = false },
 
                 -- File info popup (<M-Enter>): the default "shadow" border has no line to color
-                file_popup = { open_win_config = { border = "rounded" } }
+                file_popup = { open_win_config = { border = "rounded" } },
             },
 
             tab = {
                 sync = { open = true, close = true },
-            }
-        }
+            },
+        })
 
         require("plugins.tree.parent_dir")
-    end
+    end,
 }

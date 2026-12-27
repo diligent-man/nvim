@@ -4,7 +4,6 @@ local StdPath = require("utils.StdPath").StdPath
 ---@type StdPath
 local std_path = StdPath.new()
 
-
 return {
     "mason-org/mason.nvim",
 
@@ -85,9 +84,9 @@ return {
                     apply_language_filter = "<C-f>",
 
                     toggle_help = "g?",
-                }
-            }
+                },
+            },
         }
         return opts
-    end
+    end,
 }

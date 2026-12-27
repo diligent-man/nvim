@@ -1,7 +1,7 @@
 ---@param arr table
 ---@return table the same list, shuffled in place
 local function shuffle(arr)
----@type number
+    ---@type number
     local n = #arr
 
     while n > 1 do
@@ -12,7 +12,6 @@ local function shuffle(arr)
 
     return arr
 end
-
 
 return {
     shuffle = shuffle,

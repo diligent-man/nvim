@@ -4,7 +4,6 @@ local keymap = require("plugins.autocomplete.keymap")
 ---@type table
 local shell_names = require("plugins.autocomplete.shell_names")
 
-
 return {
     "saghen/blink.cmp",
 
@@ -14,11 +13,17 @@ return {
     lazy = false,
     dependencies = {
         "echasnovski/mini.icons",
-        'L3MON4D3/LuaSnip'
+        "L3MON4D3/LuaSnip",
     },
 
     config = function()
         shell_names.install()
+
+        ---@type SlashMenu
+        local slash_menu = require("plugins.agentic.slash_menu").SlashMenu.new()
+        local function in_slash_command()
+            return slash_menu:active()
+        end
 
         require("blink.cmp").setup({
             keymap = keymap,
@@ -30,7 +35,7 @@ return {
                 list = {
                     max_items = 9999,
                     cycle = { from_top = true, from_bottom = true },
-                    selection = { preselect = false, auto_insert = true }
+                    selection = { preselect = in_slash_command, auto_insert = true },
                 },
                 --accept = {},
                 menu = {
@@ -45,24 +50,34 @@ return {
 
                         -- With history = true the finished snippet stays current (its exit node, pos 0):
                         -- nothing is pending there, unless it is the exit of a snippet nested in another one
-                        local pending = node ~= nil and ls.in_snippet()
+                        local pending = node ~= nil
+                            and ls.in_snippet()
                             and (node.pos ~= 0 or node.parent.parent_node ~= nil)
                         return not pending
                     end,
                     scrollbar = false,
                     border = "rounded",
+                    direction_priority = function()
+                        return slash_menu:direction_priority()
+                    end,
                     draw = {
                         treesitter = { "lsp" },
                         align_to = "kind_icon",
-                        columns = { { "item_idx" }, { "kind_icon" }, { "label", gap = 1, "label_description" }, { "source_name" } },
+                        columns = slash_menu:columns({
+                            { "item_idx" },
+                            { "kind_icon" },
+                            { "label", gap = 1, "label_description" },
+                            { "source_name" },
+                        }),
                         components = {
+                            agentic_slash = slash_menu:component(),
                             label = {
                                 width = { fill = false, max = 60 },
                             },
                             label_description = {
                                 width = { max = 50 },
                                 text = function(ctx)
-                                --[[
+                                    --[[
                                 Some data fields
                                     label_description,
                                     label_detail
@@ -81,7 +96,7 @@ return {
                                 end,
                                 highlight = function(_)
                                     return { { group = "DraculaComment" } }
-                                end
+                                end,
                             },
                             kind_icon = {
                                 text = function(ctx)
@@ -102,10 +117,10 @@ return {
                                     else
                                         return " "
                                     end
-                                end
-                            }
-                        }
-                    }
+                                end,
+                            },
+                        },
+                    },
                 },
                 documentation = {
                     auto_show = false,
@@ -115,7 +130,7 @@ return {
                         scrollbar = true,
                         border = "rounded",
                         winhighlight = "Normal:BlinkCmpDoc,FloatBorder:BlinkCmpDocBorder,EndOfBuffer:BlinkCmpDoc",
-                    }
+                    },
                 },
                 ghost_text = { enabled = true },
             },
@@ -123,7 +138,7 @@ return {
             -- Experimental (Used built-in LSP instead)
             signature = {
                 enabled = false,
-                window = { border = "rounded" }
+                window = { border = "rounded" },
             },
 
             -- (Default) Rust fuzzy matcher for typo resistance and significantly better performance
@@ -133,7 +148,7 @@ return {
             fuzzy = {
                 implementation = "prefer_rust_with_warning",
                 prebuilt_binaries = {
-                    force_version = "v1.6.0"
+                    force_version = "v1.6.0",
                 },
                 sorts = {
                     -- Style 1: by kind and name first. <Tab> then takes the alphabetically first loose match
@@ -141,8 +156,12 @@ return {
                     --"exact", "kind", "label", "score", "sort_text",
 
                     -- Style 2: the best match first
-                    "exact", "score", "sort_text", "kind", "label"
-                }
+                    "exact",
+                    "score",
+                    "sort_text",
+                    "kind",
+                    "label",
+                },
             },
 
             -- Default list of enabled providers defined so that you can extend it
@@ -165,17 +184,25 @@ return {
                 -- Note: markview.nvim registers its own "markview" provider (callouts, checkboxes) and
                 -- appends it to the markdown sources, so don't declare it here (duplicate id => assert error).
                 per_filetype = {
+                    -- The chat input: only its commands while one is typed
+                    AgenticInput = function()
+                        if in_slash_command() then
+                            return { "agentic_slash" }
+                        end
+                        return { "snippets", "lsp", "path", "buffer" }
+                    end,
                     -- lua = { inherit_defaults = true, 'lsp', 'path' },
                 },
 
                 providers = {
+                    agentic_slash = { name = "agentic", module = "plugins.agentic.slash_menu" },
                     -- Names completed into ":!" and ":terminal" are escaped for the shell
                     cmdline = { transform_items = shell_names.transform_items },
                 },
             },
 
             cmdline = {},
-            term = {}
+            term = {},
         })
-    end
+    end,
 }

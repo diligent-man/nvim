@@ -11,7 +11,6 @@ Note:
 
 local set_mappings = require("utils.keymap").set_mappings
 
-
 ---@type table
 local mappings = {
     --- Opening/ Closing ---
@@ -22,7 +21,6 @@ local mappings = {
     { { "n" }, "<leader>ws<S-p>", ":sp ", { desc = "Hsplit fnew", silent = false } }, -- Hsplit with entered new fname. Number allowed (//)
 
     { { "n" }, "<leader>wo", "<C-w>o", { desc = "Close all except current" } }, -- Hsplit with entered new fname
-
 
     --- Focusing ---
     -- number allowed (move n-th wins). Tips: 999 <leader>w<Left> for the leftmost win
@@ -44,7 +42,6 @@ local mappings = {
     { { "n" }, "<leader>wt", "<C-w>t", { desc = "Focus top-left" } },
     { { "n" }, "<leader>wb", "<C-w>b", { desc = "Focus bottom-right" } },
 
-
     --- Moving ---
     { { "n" }, "<leader>w<M-r>", "<C-w>r", { desc = "Rot right" } }, -- col effect
     { { "n" }, "<leader>w<M-S-r>", "<C-w><S-r>", { desc = "Rot left" } }, -- col effect
@@ -60,7 +57,6 @@ local mappings = {
 
     { { "n" }, "<leader>w<S-t>", "<C-w><S-t>", { desc = "Mov new tab" } },
 
-
     --- Resizing ---
     { { "n" }, "<leader>wre", "<C-w>=", { desc = "Equal" } },
     { { "n" }, "<leader>wr_", "<C-w>_", { desc = "Full height" } },
@@ -74,7 +70,6 @@ local mappings = {
     { { "n" }, "<C-M-h>", "<C-w><", { desc = "Dec width" } },
     { { "n" }, "<C-M-l>", "<C-w>>", { desc = "Inc width" } },
 }
-
 
 ---@type table
 local disabled_mappings = {
@@ -129,7 +124,7 @@ local disabled_mappings = {
     "<C-w><Down>",
     "<C-w><Up>",
     "<C-w><Left>",
-    "<C-w><Right>"
+    "<C-w><Right>",
 }
 
 ---@type table
@@ -160,14 +155,11 @@ local disabled_mappings_withvariant = {
     "<C-w>_",
 }
 
-
 set_mappings(mappings)
-
 
 for _, mapping in pairs(disabled_mappings) do
     vim.keymap.set("n", mapping, "<NOP>")
 end
-
 
 for _, mapping in pairs(disabled_mappings_withvariant) do
     local first_part, second_part = mapping:sub(1, -2), mapping:sub(-1)

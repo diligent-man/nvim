@@ -3,11 +3,10 @@ local finders = require("telescope.finders")
 local make_entry = require("telescope.make_entry")
 local entry_display = require("telescope.pickers.entry_display")
 
-local conf = require('telescope.config').values
-
+local conf = require("telescope.config").values
 
 local function visit_yaml_node(node, name, yaml_path, result, file_path, bufnr)
-    local key = ''
+    local key = ""
     if node:type() == "block_mapping_pair" then
         local field_key = node:field("key")[1]
         -- an entry may have none (": value", or a line which is half typed)
@@ -22,7 +21,7 @@ local function visit_yaml_node(node, name, yaml_path, result, file_path, bufnr)
             col = col + 1,
             bufnr = bufnr,
             filename = file_path,
-            text = table.concat(yaml_path, '.'),
+            text = table.concat(yaml_path, "."),
         })
     end
 
@@ -36,19 +35,24 @@ local function visit_yaml_node(node, name, yaml_path, result, file_path, bufnr)
 end
 
 local function gen_from_yaml_nodes(opts)
-    local displayer = entry_display.create{
+    local displayer = entry_display.create({
         separator = " │ ",
         items = {
             { width = 5 },
             { remaining = true },
         },
-    }
+    })
 
     local make_display = function(entry)
-        return displayer{
+        return displayer({
             { entry.lnum, "TelescopeResultsSpecialComment" },
-            { entry.text, function() return {} end },
-        }
+            {
+                entry.text,
+                function()
+                    return {}
+                end,
+            },
+        })
     end
 
     return function(entry)
@@ -62,7 +66,6 @@ local function gen_from_yaml_nodes(opts)
         }, opts)
     end
 end
-
 
 local yaml_symbols = function(opts)
     opts = opts or {}
@@ -84,18 +87,19 @@ local yaml_symbols = function(opts)
     end
 
     -- return result
-    pickers.new(opts, {
-        prompt_title = "YAML symbols",
-        finder = finders.new_table{
-            results = result,
-            entry_maker = opts.entry_maker or gen_from_yaml_nodes(opts),
-        },
-        sorter = conf.generic_sorter(opts),
-        previewer = conf.grep_previewer(opts),
-    }):find()
+    pickers
+        .new(opts, {
+            prompt_title = "YAML symbols",
+            finder = finders.new_table({
+                results = result,
+                entry_maker = opts.entry_maker or gen_from_yaml_nodes(opts),
+            }),
+            sorter = conf.generic_sorter(opts),
+            previewer = conf.grep_previewer(opts),
+        })
+        :find()
 end
 
-
 return {
-    yaml_symbols = yaml_symbols
+    yaml_symbols = yaml_symbols,
 }

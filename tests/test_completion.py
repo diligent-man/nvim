@@ -144,7 +144,8 @@ def test_agentic_slash_command_menu_is_not_doubled():
         nvim.send("i", wait=0.3)
         for key in "/com":
             nvim.send(key, wait=1)
-        assert nvim.lua(MENUS) == {"builtin": 1, "blink": False}, nvim.lua(MENUS)
+        # blink draws the commands (plugins/agentic/slash_menu.lua); the plugin's own popup is off
+        assert nvim.lua(MENUS) == {"builtin": 0, "blink": True}, nvim.lua(MENUS)
 
 
 # CMP-2 ----------------------------------------------------------------------------------------------------------------

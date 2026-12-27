@@ -10,7 +10,6 @@ local action_state = require("telescope.actions.state")
 local actions = require("telescope.actions")
 local Path = require("plenary.path")
 
-
 --- plenary.job (git pickers, file browser) passes the folder of a job through expand() ---------------------------------
 ---@type table
 local Job = require("plenary.job")
@@ -29,7 +28,6 @@ Job._create_uv_options = function(self)
     options.cwd = cwd
     return options
 end
-
 
 --- telescope-project changes folder with ":tcd " .. path (<CR>, <C-b>, <C-p>, <C-s>) -----------------------------------
 ---@type table
@@ -55,7 +53,6 @@ project_utils.change_project_dir = function(project_path, cd_scope)
     return true
 end
 
-
 --- The file browser passes the folder it is opened in ("path", "cwd") through expand() ---------------------------------
 ---@type table
 local fb_utils = require("telescope._extensions.file_browser.utils")
@@ -75,7 +72,6 @@ fb_utils.to_absolute_path = function(str)
     end
     return path:absolute()
 end
-
 
 --- The file browser's change_cwd runs ":cd " .. path -------------------------------------------------------------------
 ---@param prompt_bufnr number
@@ -99,7 +95,6 @@ local function change_cwd(prompt_bufnr)
     )
 end
 
-
 --- The buffer commits pickers open their diff in a new tab with "tabedit " .. name ---------------------------------------
 --- For pickers.git_bcommits(_range).attach_mappings: it runs after the picker's own, so this replacement wins
 ---@return boolean
@@ -115,7 +110,6 @@ local function diff_in_new_tab()
     return true
 end
 
-
 --- With "jump_type" the LSP pickers open a single result with "tabedit " .. name (also "new", "vnew", "tab drop") -----
 --- It is their only vim.cmd(). Load their module with one which escapes the name
 package.preload["telescope.builtin.__lsp"] = function(name)
@@ -128,15 +122,16 @@ package.preload["telescope.builtin.__lsp"] = function(name)
         vim.cmd(command .. " " .. vim.fn.fnameescape(file))
     end
 
-    local env = setmetatable({ vim = setmetatable({ cmd = open_escaped }, { __index = vim }) },
-        { __index = _G, __newindex = _G })
+    local env = setmetatable(
+        { vim = setmetatable({ cmd = open_escaped }, { __index = vim }) },
+        { __index = _G, __newindex = _G }
+    )
     local path = vim.api.nvim_get_runtime_file("lua/telescope/builtin/__lsp.lua", false)[1]
     return setfenv(assert(loadfile(assert(path))), env)(name)
 end
 
-
 return {
     -- transform_mod keeps the action's name for which_key (<C-M-h>)
     change_cwd = require("telescope.actions.mt").transform_mod({ change_cwd = change_cwd }).change_cwd,
-    diff_in_new_tab = diff_in_new_tab
+    diff_in_new_tab = diff_in_new_tab,
 }

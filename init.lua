@@ -7,8 +7,7 @@ local os_ops = require("ext_lua.os_ops")
 ---@type function
 local os_name = os_ops.os_name
 
-
-if os_name() =="unix" then
+if os_name() == "unix" then
     ---@type string
     local LUA_PATH = os.getenv("LUA_PATH")
 
@@ -16,7 +15,6 @@ if os_name() =="unix" then
         package.path = package.path .. ";" .. LUA_PATH
     end
 end
-
 
 -- The core config (options, keymaps, backups and what is kept out of them) does not depend on the plugins: it also
 -- loads when they can't, e.g. an interrupted install or no git for the first one

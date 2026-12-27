@@ -27,7 +27,7 @@ Needed by a feature:
 | `file` | Telescope skips binary files in the preview using `file --mime-type` |
 | A clipboard provider (`wl-clipboard`, `xclip`, ...) | `clipboard` is set to `unnamed,unnamedplus`; see `:checkhealth provider` |
 | `xdg-open` | the dashboard links and `.` in the file tree |
-| Node.js and `npm i -g @agentclientprotocol/claude-agent-acp` | the Claude chat (`<leader>a`, agentic.nvim). If Node comes from asdf, run `asdf reshim nodejs` |
+| Node.js 22 or newer (pnpm optional) | the Claude chat (`<leader>a`, agentic.nvim). Its agent program, `claude-agent-acp`, is installed in the background at startup when the command is missing. So is the program for pasting images (`wl-clipboard`, or `xclip` under X11): the system package manager runs through `pkexec`, which asks for your password |
 | `curl`, `tar`, `sha256sum`, `python3`, `flock` and a JDK 25 or newer | `scripts/install_jdtls.sh`, which the config runs in the background at startup when the `jdtls` command is missing, so the JDK must exist before the first start. Set `JDTLS_JAVA_HOME` if the JDK is not under `/usr/lib/jvm`, `/opt/java` or `~/.sdkman` |
 | `bwrap` (bubblewrap) and `python3` | the tests in `tests/` |
 
@@ -49,6 +49,12 @@ All are optional; the feature that needs one says so when it is missing.
 | `INTELLIJ` | Folder of IntelliJ IDEA; the `I` button runs `./idea` there. Unset: the same message |
 | `LUA_PATH` | Appended to `package.path` (Linux only), for modules installed with LuaRocks. Unused otherwise |
 
+## Windows
+
+The same files run on Windows (`%LOCALAPPDATA%\nvim`). It needs the same Neovim version and tools, with these
+differences: `~/.local/bin` is `%USERPROFILE%\.local\bin`; `jdtls` is not installed automatically (put the command
+on `PATH` yourself); the `P` and `I` buttons of the dashboard and `tests/` are Linux only.
+
 ## First run
 
 1. Clone this repository to `~/.config/nvim` (`$XDG_CONFIG_HOME/nvim`) and install the tools above.
@@ -60,7 +66,10 @@ All are optional; the feature that needs one says so when it is missing.
    nvim-treesitter builds its parsers (this needs the CLI and a C compiler).
 5. `scripts/install_jdtls.sh` installs the Java language server in the background at the first start. If it
    failed (for example no JDK 25), install the JDK and run `bash scripts/install_jdtls.sh` yourself.
-6. Check the setup with `:checkhealth` (provider, mason, lazy).
+6. `claude-agent-acp` is installed in the background too, into `~/.local/bin`, with pnpm or else npm. If it failed,
+   it is tried again at the next start; the error message shows the command to run yourself. The same holds for
+   `wl-clipboard` / `xclip`, for which a dialog asks for your password.
+7. Check the setup with `:checkhealth` (provider, mason, lazy).
 
 ## Keys
 

@@ -19,7 +19,6 @@ local function partial(func, ...)
     end
 end
 
-
 return {
-    partial = partial
+    partial = partial,
 }

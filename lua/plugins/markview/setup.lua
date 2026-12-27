@@ -35,5 +35,5 @@ return {
                 max_buf_lines = 1000,
             },
         })
-    end
+    end,
 }

@@ -24,7 +24,7 @@ return {
                     -- get_hl(0, {name = "DraculaPurple"}),
                     -- get_hl(0, {name = "DraculaCyan"}),
 
-                    vim.fn.synIDattr(vim.fn.synIDtrans(vim.fn.hlID("Whitespace")), "fg", "gui")
+                    vim.fn.synIDattr(vim.fn.synIDtrans(vim.fn.hlID("Whitespace")), "fg", "gui"),
                 },
 
                 chars = {
@@ -59,8 +59,8 @@ return {
                     left_top = "╭",
                     left_bottom = "╰",
                     right_arrow = ">",
-                }
-            }
+                },
+            },
         })
-    end
+    end,
 }

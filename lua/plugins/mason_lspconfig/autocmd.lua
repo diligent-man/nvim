@@ -14,7 +14,6 @@ local highlight_symbol = utils.highlight_symbol
 ---@type function
 local on_attach = require("plugins.mason_lspconfig.utils.on_attach").on_attach
 
-
 -- nvim-lspconfig's command gives the name of the other file, which is one of the project, to vim.cmd.edit(): that runs
 -- the backticks in it. This is the same command with the name taken literally
 ---@param client vim.lsp.Client
@@ -32,14 +31,11 @@ local function literal_switch_source_header(client, bufnr)
     end, { desc = "Switch between source/header" })
 end
 
-
-cr_aucmd(
-{ "LspAttach" },
-{
+cr_aucmd({ "LspAttach" }, {
     desc = "Configureed functionalities on LSP Attach. For keymap, check utils/on_attach.lua",
     group = cr_augroup("LspAttach", { clear = true }),
     callback = function(e)
-    ---@type table
+        ---@type table
         local client = lsp.get_client_by_id(e.data.client_id)
 
         ---@type number
@@ -63,7 +59,5 @@ cr_aucmd(
         if client and is_method_supported(client, vim.lsp.protocol.Methods.textDocument_documentHighlight, bufnr) then
             highlight_symbol(bufnr)
         end
-
-    end
-}
-)
+    end,
+})

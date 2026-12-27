@@ -24,7 +24,7 @@ local WindowDecoration = require("agentic.ui.window_decoration")
 ---@class UsageQuotaChecker
 ---@field private summary string|nil  e.g. "5h 49%% · wk 87%%", nil until known
 local UsageQuotaChecker = {
-    LABELS = { five_hour = "5h", seven_day = "wk" }
+    LABELS = { five_hour = "5h", seven_day = "wk" },
 }
 
 UsageQuotaChecker.__index = UsageQuotaChecker
@@ -111,5 +111,5 @@ function UsageQuotaChecker:header(parts, session_state)
 end
 
 return {
-    UsageQuotaChecker = UsageQuotaChecker
+    UsageQuotaChecker = UsageQuotaChecker,
 }

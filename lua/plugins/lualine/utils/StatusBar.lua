@@ -15,13 +15,11 @@ local colors = require("plugins.lualine.utils.colors").colors
 ---@type table
 local utils = require("plugins.lualine.utils.utils")
 
-
 ---@type function
 local get_m2c = utils.get_m2c
 
 ---@type function
 local partial = fn_ops.partial
-
 
 ---@class StatusBar
 ---@field __base table
@@ -32,13 +30,11 @@ local StatusBar = {
             section_separators = "",
 
             theme = {
-                normal =
-                {
-                    c = { fg = colors.FG }
+                normal = {
+                    c = { fg = colors.FG },
                 },
 
-                inactive =
-                {
+                inactive = {
                     c = { fg = colors.FG, bg = "#364946" },
                 },
             },
@@ -52,7 +48,7 @@ local StatusBar = {
                     "NvimTree",
                     "undotree",
                     "sagaoutline",
-                    "diff"
+                    "diff",
                 },
                 winbar = {},
             },
@@ -79,7 +75,7 @@ local StatusBar = {
                     --"CursorMovedI",
                     --"ModeChanged",
                 },
-            }
+            },
         },
 
         sections = {
@@ -103,7 +99,7 @@ local StatusBar = {
                             bg = get_m2c(),
                             gui = "bold,italic",
                         }
-                    end
+                    end,
                 },
             },
 
@@ -117,16 +113,15 @@ local StatusBar = {
                             gui = "bold,italic",
                         }
                     end,
-                }
+                },
             },
             lualine_y = {},
             lualine_z = {},
         },
-    }
+    },
 }
 
 StatusBar.__index = StatusBar
-
 
 ---@return StatusBar
 function StatusBar.new()
@@ -134,13 +129,11 @@ function StatusBar.new()
     return obj
 end
 
-
 ---@param component table
 ---@return void
 function StatusBar:ins_left(component)
     table.insert(self.__base.sections.lualine_c, component)
 end
-
 
 ---@param component table
 ---@return void
@@ -148,13 +141,11 @@ function StatusBar:ins_right(component)
     table.insert(self.__base.sections.lualine_x, component)
 end
 
-
 ---@return table
 function StatusBar:get_config()
     return self.__base
 end
 
-
 return {
-    StatusBar = StatusBar
+    StatusBar = StatusBar,
 }

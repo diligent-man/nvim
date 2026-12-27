@@ -7,10 +7,8 @@
 ---@type string[]
 local INDENT_DISABLED = require("plugins.treesitter.parsers").INDENT_DISABLED
 
-
 ---@type string
 local TS_INDENTEXPR = "v:lua.require'nvim-treesitter'.indentexpr()"
-
 
 -- Undo attach() when a buffer's filetype changes to one without a parser (e.g. :set ft=json on a
 -- Python buffer); otherwise the old language's highlighter and regex syntax would keep running.
@@ -24,7 +22,6 @@ local function detach(buf)
         vim.bo[buf].indentexpr = ""
     end
 end
-
 
 ---@param buf integer
 ---@return void
@@ -49,7 +46,6 @@ local function attach(buf)
         vim.bo[buf].indentexpr = TS_INDENTEXPR
     end
 end
-
 
 return {
     attach = attach,

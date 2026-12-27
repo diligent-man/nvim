@@ -38,18 +38,27 @@ local COLORS = {
     white = "#FFFFFF",
 
     -- Others
-    sky_blue = "#02AEFF",   -- folder names, completion item index
-    azure = "#0B94FC",      -- opened file in the file tree
+    sky_blue = "#02AEFF", -- folder names, completion item index
+    azure = "#0B94FC", -- opened file in the file tree
     dark_green = "#2C763B", -- diagnostic info
-    slate = "#708CA9",      -- comment color of the PyCharm scheme (quickfix line numbers)
+    slate = "#708CA9", -- comment color of the PyCharm scheme (quickfix line numbers)
     dark_slate = "#414D58", -- line numbers, background of LSP references
-    khaki = "#AFAF85",      -- telescope prompt counter
-    charcoal = "#2B2D30",   -- file tree background
-    lavender = "#9580F9",   -- symlinked folder names in the file tree
+    khaki = "#AFAF85", -- telescope prompt counter
+    charcoal = "#2B2D30", -- file tree background
+    lavender = "#9580F9", -- symlinked folder names in the file tree
 }
 
+---@type string
+---@usage Folder of the tools installed for this config (utils/path.lua, AcpInstaller): ~/.local/bin, on Windows
+---%USERPROFILE%\.local\bin, with backslashes as in the entries of its PATH.
+local LOCAL_BIN = vim.fn.expand("~/.local/bin")
+
+if vim.fn.has("win32") == 1 then
+    LOCAL_BIN = (LOCAL_BIN:gsub("/", "\\"))
+end
 
 return {
+    LOCAL_BIN = LOCAL_BIN,
     MAX_NUM_BAK_FILES = MAX_NUM_BAK_FILES,
     SCROLLOFF_PERCENT = SCROLLOFF_PERCENT,
     SIDESCROLLOFF_PERCENT = SIDESCROLLOFF_PERCENT,

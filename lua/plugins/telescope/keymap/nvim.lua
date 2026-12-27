@@ -1,12 +1,10 @@
 local set_mappings = require("utils.keymap").set_mappings
 
-
 ---@type table
 local builtin = require("telescope.builtin")
 
 ---@type table
 local utils = require("plugins.telescope.utils.utils")
-
 
 ---@type table
 local live_multigrep = require("plugins.telescope.utils.multigrep").live_multigrep
@@ -14,10 +12,8 @@ local live_multigrep = require("plugins.telescope.utils.multigrep").live_multigr
 ---@type table
 local yaml_symbols = require("plugins.telescope.utils.find_yaml_node").yaml_symbols
 
-
 ---@type function
 local find_nvim_cfg = utils.find_nvim_cfg
-
 
 ---@type table
 local mappings = {
@@ -56,7 +52,6 @@ local mappings = {
     { { "n" }, "<leader>fr", builtin.registers, { desc = "Registers" } },
     { { "n" }, "<leader>flg", live_multigrep, { desc = "Live Multigrep" } },
     { { "n" }, "<leader>fy", yaml_symbols, { desc = "Find yml node" } },
-
 }
 
 set_mappings(mappings)

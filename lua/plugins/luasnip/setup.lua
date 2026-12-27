@@ -4,7 +4,6 @@ Reference: https://www.youtube.com/playlist?list=PL0EgBggsoPCnZ3a6c0pZuQRMgS_Z8-
 ---@type string
 local os_name = require("ext_lua.os_ops").os_name()
 
-
 return {
     "L3MON4D3/LuaSnip",
 
@@ -19,7 +18,7 @@ return {
     },
 
     config = function()
-    --require("plugins.luasnip.example_snippets")
+        --require("plugins.luasnip.example_snippets")
         require("plugins.luasnip.keymap")
 
         ---@type table
@@ -27,7 +26,7 @@ return {
 
         ls.setup({
             history = true,
-            enable_autosnippets = true
+            enable_autosnippets = true,
         })
-    end
+    end,
 }

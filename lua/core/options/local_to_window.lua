@@ -3,7 +3,6 @@ local wo = vim.wo
 ---@type table
 local utils = require("utils")
 
-
 -- Finding regex: \s\s\slocal to window\s\s.
 -- Use with Regular Expression Search in Chrome
 ------------------------------------------------------------------------------------------------------------------------
@@ -11,7 +10,6 @@ local utils = require("utils")
 wo.wrap = false -- wrap long line
 wo.linebreak = false -- how to break long line based on breakat opt
 ------------------------------------------------------------------------------------------------------------------------
-
 
 ---------------------------------------------------------------------------------------------------------------------------
 --- Folding ---
@@ -28,7 +26,6 @@ wo.foldignore = "#"
 wo.foldtext = "" -- Text to display for a closed fold.
 ---------------------------------------------------------------------------------------------------------------------------
 
-
 ------------------------------------------------------------------------------------------------------------------------
 --- Line number ---
 wo.number = true -- display line num in left side bar
@@ -36,13 +33,11 @@ wo.relativenumber = false -- calculate relative lines to the current line. Usefu
 wo.numberwidth = 6 -- same as pycharm
 ------------------------------------------------------------------------------------------------------------------------
 
-
 ------------------------------------------------------------------------------------------------------------------------
 --- Misc ---
 wo.spell = false
 wo.fillchars = "eob: "
 ------------------------------------------------------------------------------------------------------------------------
-
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Cursor ---
@@ -51,7 +46,6 @@ wo.cursorcolumn = false -- highlight selected col.
 wo.cursorbind = false -- move cursor to same pos in all windows. (should be manually turn on via map when needed)
 wo.cursorlineopt = "both" -- Comma-separated list of opts for how 'cursorline' is displayed. Can be line | screenline | number | both.
 ------------------------------------------------------------------------------------------------------------------------
-
 
 ------------------------------------------------------------------------------------------------------------------------
 --- Scrolling ---
@@ -65,15 +59,12 @@ wo.scrollbind = false -- same as cursorbind, but just scrolling. Interpreted by 
 wo.smoothscroll = false -- not use long line wrap so check later
 ------------------------------------------------------------------------------------------------------------------------
 
-
 ------------------------------------------------------------------------------------------------------------------------
 --- Windows ---
 wo.winfixbuf = false -- how to use ?
 wo.winfixheight = false
 wo.winfixwidth = false
 ------------------------------------------------------------------------------------------------------------------------
-
-
 
 --wo.arabic -- left as default (-A)
 
@@ -93,8 +84,6 @@ wo.list = false
 wo.previewwindow = false
 --wo.rightleft -- left as default (-A, -H)
 --wo.rightleftcmd = "cmd"
-
-
 
 wo.signcolumn = "auto"
 

@@ -19,8 +19,14 @@ local function harden()
 
         -- An argument list, not a shell command. --end-of-options: a branch is never read as an option
         local cmd = {
-            "git", "--no-pager", "log", "--author=" .. username, "--since=" .. os.date("%Y") .. "-01-01",
-            "--date=format:%Y-%m-%dT%H:%M:%SZ", "--pretty=format:%ad", "--end-of-options",
+            "git",
+            "--no-pager",
+            "log",
+            "--author=" .. username,
+            "--since=" .. os.date("%Y") .. "-01-01",
+            "--date=format:%Y-%m-%dT%H:%M:%SZ",
+            "--pretty=format:%ad",
+            "--end-of-options",
         }
 
         if branch ~= "" then
@@ -60,7 +66,6 @@ local function harden()
     end
 end
 
-
 return {
     "juansalvatore/git-dashboard-nvim",
     branch = "main",
@@ -77,9 +82,11 @@ return {
 
         -- setup() ends by building a heatmap, only to return it. The logo asks for its own (collected_logos.lua),
         -- and building one runs git over the history of the year: leave setup()'s empty
-        git_dashboard.heatmap = function() return {} end
+        git_dashboard.heatmap = function()
+            return {}
+        end
 
-        git_dashboard.setup{
+        git_dashboard.setup({
             fallback_header = "No repo to display",
             top_padding = 0,
             bottom_padding = 0,
@@ -88,7 +95,7 @@ return {
             branch = "main", -- use_current_branch has higher precedence
             gap = " ",
             centered = true,
-            day_label_gap = ': ',
+            day_label_gap = ": ",
 
             hide_cursor = false,
             is_horizontal = true,
@@ -100,7 +107,7 @@ return {
 
             empty = "x",
             empty_square = "□",
-            filled_squares = { '', '', '', '', '', '' },
+            filled_squares = { "", "", "", "", "", "" },
 
             days = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" },
             months = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" },
@@ -113,10 +120,10 @@ return {
                 days_and_months_labels = "#FF80BF",
                 empty_square_highlight = "#7EAC6F",
 
-                filled_square_highlights = { '#2A3925', '#54734A', '#7EAC6F', '#98C689', '#AFD2A3', '#BAD9B0' },
-            }
-        }
+                filled_square_highlights = { "#2A3925", "#54734A", "#7EAC6F", "#98C689", "#AFD2A3", "#BAD9B0" },
+            },
+        })
 
         git_dashboard.heatmap = heatmap
-    end
+    end,
 }

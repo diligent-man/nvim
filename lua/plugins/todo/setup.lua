@@ -19,7 +19,7 @@ return {
                 WARN = { icon = " ", color = "WARN", alt = { "WARNING", "XXX" } },
                 TEST = { icon = "⏲ ", color = "TEST", alt = { "TESTING", "PASSED", "FAILED" } },
                 FIX = { icon = " ", color = "error", alt = { "FIXME", "BUG", "FIXIT", "ISSUE" } },
-                PERF = { icon = " ", color = "PERF", alt = { "OPTIM", "PERFORMANCE", "OPTIMIZE" } }
+                PERF = { icon = " ", color = "PERF", alt = { "OPTIM", "PERFORMANCE", "OPTIMIZE" } },
             },
 
             gui_style = {
@@ -57,7 +57,7 @@ return {
                 NOTE = { "#FFAAFF" },
                 WARN = { "#FBBF24" },
                 PERF = { "#FF63AB" },
-                TEST = { "#FF00FF" }
+                TEST = { "#FF00FF" },
             },
 
             search = {
@@ -72,7 +72,7 @@ return {
 
                 -- ripgrep regex
                 pattern = [[\b(KEYWORDS):]],
-            }
+            },
         })
-    end
+    end,
 }

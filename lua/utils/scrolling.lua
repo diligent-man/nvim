@@ -4,20 +4,17 @@ local cr_augroup = api.nvim_create_augroup
 local SCROLLOFF_PERCENT = require("utils.constant").SCROLLOFF_PERCENT
 local SIDESCROLLOFF_PERCENT = require("utils.constant").SIDESCROLLOFF_PERCENT
 
-
 ---@param win? integer window id, default: current window
 ---@return number
 local function get_scrolloff(window_id)
     return math.floor(api.nvim_win_get_height(window_id or 0) * SCROLLOFF_PERCENT)
 end
 
-
 ---@param win? integer window id, default: current window
 ---@return number
 local function get_sidescrolloff(window_id)
     return math.floor(api.nvim_win_get_width(window_id or 0) * SIDESCROLLOFF_PERCENT)
 end
-
 
 -- 'scrolloff' / 'sidescrolloff' are percentages of the window size, so they must follow it:
 -- set them on every (non-floating) window, and as the global default for windows created later.
@@ -34,7 +31,6 @@ local function apply_scrolloff()
     end
 end
 
-
 -- Re-apply when the layout changes (terminal resize, split/close, window moved to another tab) and
 -- when entering a window (it may have been created by something that bypassed the events above).
 ---@return void
@@ -44,7 +40,6 @@ local function setup_scrolloff_autocmds()
         callback = apply_scrolloff,
     })
 end
-
 
 return {
     apply_scrolloff = apply_scrolloff,

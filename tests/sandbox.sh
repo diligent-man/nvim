@@ -52,7 +52,7 @@ args+=(
     --setenv SHELL /bin/bash
     --setenv LANG C.UTF-8
     --setenv TERM xterm-256color
-    --setenv PATH "$HOME/.local/bin:$HOME/.asdf/shims:$HOME/App/asdf:/usr/local/bin:/usr/bin:/bin"
+    --setenv PATH "$HOME/.local/bin:$HOME/.asdf/shims:$HOME/App/asdf:$HOME/App/nvim/bin:/usr/local/bin:/usr/bin:/bin"
     --setenv SOURCE_ROOT src
     --setenv XDG_RUNTIME_DIR "$HOME/work/run"
     --setenv NVIM_TEST_SANDBOX 1

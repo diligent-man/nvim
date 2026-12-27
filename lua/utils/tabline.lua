@@ -15,15 +15,20 @@ local function render()
         end
 
         -- "%<number>T" makes the label clickable; "%" in a file name must be doubled
-        table.insert(parts, string.format("%%#%s#%%%dT %s ",
+        table.insert(
+            parts,
+            string.format(
+                "%%#%s#%%%dT %s ",
                 tabpage == current and "TabLineSel" or "TabLine",
                 number,
-                (name:gsub("%%", "%%%%"))))
+                (name:gsub("%%", "%%%%"))
+            )
+        )
     end
 
     return table.concat(parts) .. "%#TabLineFill#%T"
 end
 
 return {
-    render = render
+    render = render,
 }

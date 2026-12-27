@@ -17,7 +17,7 @@ local PromptHeader = {
     HINTS = {
         { label = "model", action = "switch_model" },
         { label = "effort", action = "change_thought_level" },
-    }
+    },
 }
 
 PromptHeader.__index = PromptHeader
@@ -50,7 +50,7 @@ end
 ---@return table
 function PromptHeader:shorten(parts)
     return vim.tbl_extend("force", parts, {
-        suffix = parts.suffix and parts.suffix:gsub("submit:", "send:"):gsub("change mode:", "mode:")
+        suffix = parts.suffix and parts.suffix:gsub("submit:", "send:"):gsub("change mode:", "mode:"),
     })
 end
 
@@ -70,5 +70,5 @@ function PromptHeader:header(parts, session_state)
 end
 
 return {
-    PromptHeader = PromptHeader
+    PromptHeader = PromptHeader,
 }
