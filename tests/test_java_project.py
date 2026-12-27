@@ -260,6 +260,191 @@ def test_build_tool_command():
         }, (tool, result)
 
 
+# JDKs -----------------------------------------------------------------------------------------------------------------
+def jdk(jvm: str, name: str, version: str = None, javac: bool = True):
+    write(os.path.join(jvm, name, "bin", "java"), "")
+    if javac:
+        os.chmod(write(os.path.join(jvm, name, "bin", "javac"), ""), 0o755)
+    if version:
+        write(os.path.join(jvm, name, "release"), f'IMPLEMENTOR="x"\nJAVA_VERSION="{version}"\n')
+
+
+def test_jdks_and_runtimes():
+    jvm = workdir("jvm")
+    jdk(jvm, "java-8-openjdk-amd64")  # no JAVA_VERSION: from the folder's name
+    jdk(jvm, "java-17-openjdk-amd64", "17.0.21.1")
+    jdk(jvm, "java-25-openjdk-amd64", "25.0.5")
+    jdk(jvm, "jdk-25-oracle-x64", "25")
+    jdk(jvm, "openjdk-21", "21", javac=False)
+    os.symlink("java-17-openjdk-amd64", os.path.join(jvm, "default-java"))
+
+    result = run(f"""
+        local JdkCatalog = require("plugins.java.JdkCatalog").JdkCatalog
+        local catalog = JdkCatalog.new({{ jvm_dir = [==[{jvm}]==] }})
+        return {{ list = catalog:list(), runtimes = catalog:runtimes(), latest = catalog:latest() }}
+    """)
+
+    home = lambda name: os.path.join(jvm, name)
+    assert result["list"] == [
+        {"major": 8, "home": home("java-8-openjdk-amd64")},
+        {"major": 17, "home": home("java-17-openjdk-amd64")},
+        {"major": 25, "home": home("java-25-openjdk-amd64")},
+    ], result["list"]
+    assert result["runtimes"] == [
+        {"name": "JavaSE-1.8", "path": home("java-8-openjdk-amd64")},
+        {"name": "JavaSE-17", "path": home("java-17-openjdk-amd64")},
+        {"name": "JavaSE-25", "path": home("java-25-openjdk-amd64"), "default": True},
+    ], result["runtimes"]
+    assert result["latest"]["major"] == 25
+
+
+def test_no_jdk():
+    result = run("""
+        local JdkCatalog = require("plugins.java.JdkCatalog").JdkCatalog
+        local catalog = JdkCatalog.new({ jvm_dir = "/nowhere" })
+        return { #catalog:list(), #catalog:runtimes(), catalog:latest() == nil }
+    """)
+
+    assert result == [0, 0, True]
+
+
+# Lombok ---------------------------------------------------------------------------------------------------------------
+def lombok(repo: str, fallback: str, body: str, headless: str = "false") -> str:
+    return f"""
+        local Lombok = require("plugins.java.Lombok").Lombok
+        local lombok = Lombok.new({{ repo = [==[{repo}]==], fallback_dir = [==[{fallback}]==], headless = {headless} }})
+    """ + body
+
+
+def jar_of(repo: str, version: str) -> str:
+    return write(os.path.join(repo, "org", "projectlombok", "lombok", version, f"lombok-{version}.jar"), "jar")
+
+
+def test_newest_lombok_wins():
+    repo = workdir("m2")
+    jar_of(repo, "1.18.9")
+    newest = jar_of(repo, "1.18.46")
+    os.makedirs(os.path.join(repo, "org", "projectlombok", "lombok", "1.99.0"))  # a version which has no jar
+
+    assert run(lombok(repo, workdir("none"), "return lombok:jar()")) == newest
+
+
+def test_no_lombok_anywhere():
+    assert run(lombok(workdir("m2"), workdir("none"), "return lombok:jar() == nil")) is True
+
+
+def fake_curl(script: str) -> str:
+    """A folder with a curl which logs its arguments and runs the script, "$out" being the file of -o."""
+    folder = workdir("curl")
+    curl = write(os.path.join(folder, "curl"), f"""#!/bin/sh
+echo "$*" >> {folder}/log
+while [ $# -gt 0 ]; do
+    [ "$1" = -o ] && out="$2"
+    shift
+done
+{script}
+""")
+    os.chmod(curl, 0o755)
+    return folder
+
+
+def download(curl: str, fallback: str, expected: str) -> dict:
+    """Download with the fake curl; `expected` stands for the content whose checksum is the pinned one."""
+    body = f"""
+        vim.env.PATH = [==[{curl}]==] .. ":" .. vim.env.PATH
+        lombok.SHA256 = vim.fn.sha256("{expected}")
+        local result
+        lombok:download(function(ok, message)
+            result = {{ ok = ok, message = message }}
+        end)
+        vim.wait(10000, function()
+            return result ~= nil
+        end)
+        return {{ result = result, jar = lombok:jar() }}
+    """
+    return run(lombok(workdir("empty"), fallback, body))
+
+
+def test_good_download_is_kept():
+    curl, fallback = fake_curl('printf jar > "$out"'), workdir("fallback")
+
+    got = download(curl, fallback, "jar")
+
+    jar = os.path.join(fallback, "lombok-1.18.46.jar")
+    assert got["result"]["ok"] and got["jar"] == jar, got
+    assert os.listdir(fallback) == ["lombok-1.18.46.jar"]
+    call = read(os.path.join(curl, "log"))
+    for limit in ("--connect-timeout 20", "--speed-limit 1000", "--speed-time 60"):
+        assert limit in call, call
+    assert "https://repo1.maven.org/maven2/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" in call, call
+
+
+def test_bad_download_is_thrown_away():
+    for script, reason in (('printf junk > "$out"', "checksum"), ('printf half > "$out"; exit 56', "56")):
+        curl, fallback = fake_curl(script), workdir("fallback")
+
+        got = download(curl, fallback, "jar")
+
+        assert got["result"]["ok"] is False and reason in got["result"]["message"], got
+        assert "jar" not in got and os.listdir(fallback) == [], (got, os.listdir(fallback))
+
+
+def test_nothing_is_downloaded_headless():
+    curl, fallback = fake_curl(""), workdir("fallback")
+    body = f"""
+        vim.env.PATH = [==[{curl}]==] .. ":" .. vim.env.PATH
+        lombok:download(function() end)
+        vim.wait(500)
+        return true
+    """
+
+    run(lombok(workdir("empty"), fallback, body, headless="true"))
+
+    assert not os.path.exists(os.path.join(curl, "log"))
+
+
+# Mason packages -------------------------------------------------------------------------------------------------------
+def test_mason_bundle():
+    share = workdir("share")
+    for name in (
+        "com.microsoft.java.test.plugin-0.43.1.jar",
+        "other.jar",
+        "com.microsoft.java.test.runner-jar-with-dependencies.jar",
+        "jacocoagent.jar",
+        "notes.txt",
+    ):
+        write(os.path.join(share, "java-test", name), "")
+    # Mason adds the plugin a second time under a name without its version
+    os.symlink("com.microsoft.java.test.plugin-0.43.1.jar",
+               os.path.join(share, "java-test", "com.microsoft.java.test.plugin.jar"))
+
+    result = run(f"""
+        local MasonBundle = require("plugins.java.MasonBundle").MasonBundle
+        local function bundle(package, version)
+            return MasonBundle.new({{
+                share = [==[{share}]==],
+                package = package,
+                version = version,
+                pattern = "%.jar$",
+                exclude = {{ "com.microsoft.java.test.runner-jar-with-dependencies.jar", "jacocoagent.jar" }},
+            }})
+        end
+        local there, absent = bundle("java-test", "0.47.0"), bundle("java-debug-adapter", "0.59.0")
+        return {{
+            jars = there:jars(),
+            missing = there:missing(),
+            absent_jars = #absent:jars(),
+            absent_missing = absent:missing(),
+        }}
+    """)
+
+    folder = os.path.join(share, "java-test")
+    assert result["jars"] == [os.path.join(folder, "com.microsoft.java.test.plugin-0.43.1.jar"),
+                              os.path.join(folder, "other.jar")], result["jars"]
+    assert result["missing"] in ([], {}), result
+    assert result["absent_jars"] == 0 and result["absent_missing"] == ["java-debug-adapter@0.59.0"], result
+
+
 # Design rules ---------------------------------------------------------------------------------------------------------
 # Only these may name concrete classes and plugins
 WIRING = {"Container.lua", "init.lua"}
