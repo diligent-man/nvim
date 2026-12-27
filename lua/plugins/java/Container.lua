@@ -5,7 +5,7 @@ new add-on of jdtls is a new entry in a list here.
 
 local built
 
----@return {server: JdtServer, config: ServerConfig, readiness: Readiness}
+---@return {server: JdtServer, config: ServerConfig, readiness: Readiness, messages: ServerMessages}
 local function build()
     local data = vim.fn.stdpath("data")
     local cache = vim.env.XDG_CACHE_HOME or vim.fs.joinpath(vim.uv.os_homedir(), ".cache")
@@ -62,6 +62,7 @@ local function build()
     }
 
     local readiness = require("plugins.java.Readiness").Readiness.new()
+    local messages = require("plugins.java.ServerMessages").ServerMessages.new({ notify = notify })
 
     local config = require("plugins.java.ServerConfig").ServerConfig.new({
         workspace = require("plugins.java.Workspace").Workspace.new({ base = vim.fs.joinpath(cache, "jdtls") }),
@@ -69,6 +70,7 @@ local function build()
         lombok = lombok,
         providers = providers,
         readiness = readiness,
+        messages = messages,
         capabilities = function()
             -- vim.lsp.start() does not add the capabilities which the completion plugin registers for all servers
             local found, blink = pcall(require, "blink.cmp")
@@ -95,11 +97,11 @@ local function build()
         end,
     })
 
-    return { server = server, config = config, readiness = readiness }
+    return { server = server, config = config, readiness = readiness, messages = messages }
 end
 
 --- The wired objects, built on first use
----@return {server: JdtServer, config: ServerConfig, readiness: Readiness}
+---@return {server: JdtServer, config: ServerConfig, readiness: Readiness, messages: ServerMessages}
 local function get()
     built = built or build()
     return built

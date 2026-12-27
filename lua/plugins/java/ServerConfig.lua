@@ -8,14 +8,13 @@ The LSP client config of jdtls for one project: how the server is started and wh
 ---@field lombok Lombok
 ---@field providers table[] each with jars(), see MasonBundle.lua
 ---@field readiness Readiness
+---@field messages ServerMessages
 ---@field capabilities fun(): table what the completion plugin adds to the client's capabilities
 ---@field on_attach fun(client: vim.lsp.Client, bufnr: integer)
 ---@field format_profile string an Eclipse formatter profile named "nvim"
 local ServerConfig = {
     -- the heap: enough for a build with hundreds of modules, well below what Java would take by itself
     MAX_HEAP = "4G",
-    -- the exit status of Java after the editor stopped it
-    STOPPED = 143,
 }
 
 ServerConfig.__index = ServerConfig
@@ -29,6 +28,7 @@ function ServerConfig.new(deps)
         lombok = deps.lombok,
         providers = deps.providers,
         readiness = deps.readiness,
+        messages = deps.messages,
         capabilities = deps.capabilities,
         on_attach = deps.on_attach,
         format_profile = deps.format_profile,
@@ -77,32 +77,6 @@ function ServerConfig:settings()
     }
 end
 
---- The server's progress, as text on one line. nvim-jdtls and nvim-lspconfig show it with 'echo "<message>"', which
---- evaluates what a quote in the message is followed by
----@param result {message: string}
----@return void
-function ServerConfig:show_status(result)
-    local message = result.message:gsub("%s+", " ")
-    vim.api.nvim_echo({ { message:sub(1, vim.v.echospace), "ModeMsg" } }, false, {})
-end
-
---- Neovim reports an exit too; this adds what it most likely was and where to look
----@param code integer
----@param log string
----@return void
-function ServerConfig:report_exit(code, log)
-    if code == 0 or code == self.STOPPED then
-        return
-    end
-
-    vim.schedule(function()
-        vim.notify(
-            string.format("jdtls stopped (exit %d). Is this project open in another Neovim? Log: %s", code, log),
-            vim.log.levels.ERROR
-        )
-    end)
-end
-
 ---@param root string the project's folder
 ---@return vim.lsp.ClientConfig
 function ServerConfig:build(root)
@@ -118,7 +92,7 @@ function ServerConfig:build(root)
         capabilities = self.capabilities(),
         handlers = {
             ["language/status"] = function(_, result)
-                self:show_status(result)
+                self.messages:status(result)
             end,
         },
         on_init = function(client)
@@ -126,7 +100,7 @@ function ServerConfig:build(root)
         end,
         on_attach = self.on_attach,
         on_exit = function(code)
-            self:report_exit(code, vim.fs.joinpath(data, "data", ".metadata", ".log"))
+            self.messages:stopped(code, vim.fs.joinpath(data, "data", ".metadata", ".log"))
         end,
     }
 end

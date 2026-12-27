@@ -11,6 +11,27 @@ return {
     ft = "java",
     dependencies = { "mason-org/mason.nvim", "saghen/blink.cmp" },
 
+    -- Neovim's ":LspRestart" and ":LspStart" enable a server by its name. Without this, that is the jdtls of
+    -- nvim-lspconfig: beside or instead of ours, with files written into the project, and showing its status with
+    -- 'echo "<message>"'
+    init = function()
+        local function java()
+            return require("plugins.java.Container").get()
+        end
+
+        vim.lsp.config("jdtls", {
+            -- "on_dir" is never called, so Neovim starts no client itself: ours is started here
+            root_dir = function(bufnr)
+                java().server:start(bufnr)
+            end,
+            handlers = {
+                ["language/status"] = function(_, result)
+                    java().messages:status(result)
+                end,
+            },
+        })
+    end,
+
     config = function()
         require("plugins.java.Container").get().server:setup()
     end,

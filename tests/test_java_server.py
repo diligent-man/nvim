@@ -37,7 +37,7 @@ def errors_of(nvim: Nvim) -> list:
 
 # The real server ------------------------------------------------------------------------------------------------------
 def test_one_client_with_the_usual_keys():
-    folder = java_project("java-keys", {"Main.java": MAIN})
+    folder = os.path.join(java_project("java-keys", {"app/Main.java": MAIN}), "app")
 
     with Nvim("Main.java", cwd=folder) as nvim:
         wait_ready(nvim)
@@ -117,6 +117,61 @@ def test_folder_with_spaces_and_unicode():
     assert [line for line, _ in errors] == [2], errors
 
 
+# Neovim's own commands enable a server by its name ---------------------------------------------------------------------
+OUR_CLIENT = """
+    local clients = vim.lsp.get_clients({ name = "jdtls" })
+    if #clients ~= 1 then
+        return false
+    end
+    local client = clients[1]
+    return { id = client.id, root = client.root_dir, cmd = client.config.cmd, attached = vim.lsp.buf_is_attached(0, client.id) }
+"""
+
+
+def assert_our_server(nvim: Nvim, project: str, top: str) -> dict:
+    """One jdtls client, ours: its command, its root, the safe status handler and no files in the project."""
+    time.sleep(5)  # time for a second starter
+    assert len(jdtls_clients(nvim)) == 1, jdtls_clients(nvim)
+    client = nvim.lua(OUR_CLIENT)
+    assert client["attached"] and client["root"] == project, client
+    assert "--jvm-arg=-Xmx4G" in client["cmd"], client["cmd"]
+    marker = os.path.join(top, "PWNED")
+    nvim.lua(f"""
+        local client = vim.lsp.get_clients({{ name = "jdtls" }})[1]
+        client.handlers["language/status"](nil, {{ type = "Message", message = 'x" . writefile([], "{marker}") . "' }}, {{ client_id = client.id }})
+    """)
+    time.sleep(1)
+    found = [name for folder in (top, project) for name in os.listdir(folder) if name in (".project", ".classpath", ".settings", "PWNED")]
+    assert not found, found
+    return client
+
+
+def test_lsp_restart_keeps_our_server():
+    top = java_project("java-restart", {"app/Main.java": MAIN, "app/Other.java": "public class Other {}\n"})
+    project = os.path.join(top, "app")
+
+    with Nvim("Main.java", cwd=project) as nvim:
+        wait_ready(nvim)
+        before = assert_our_server(nvim, project, top)
+        nvim.send(":LspRestart\r", wait=3)
+        nvim.wait_for(f"return (vim.lsp.get_clients({{ bufnr = 0, name = 'jdtls' }})[1] or {{ id = {before['id']} }}).id ~= {before['id']}", 60)
+        wait_ready(nvim)
+        assert_our_server(nvim, project, top)
+        nvim.send(":edit Other.java\r", wait=3)
+        assert_our_server(nvim, project, top)
+
+
+def test_lsp_start_before_any_java_file():
+    top = java_project("java-start", {"app/Main.java": MAIN})
+    project = os.path.join(top, "app")
+
+    with Nvim(cwd=project) as nvim:
+        nvim.send(":LspStart jdtls\r", wait=2)
+        nvim.send(":edit Main.java\r", wait=3)
+        wait_ready(nvim)
+        assert_our_server(nvim, project, top)
+
+
 # The classes, with stand-ins ------------------------------------------------------------------------------------------
 def test_config_takes_any_bundle_provider():
     with Nvim(cwd=workdir("java-config"), settle=2) as nvim:
@@ -186,6 +241,75 @@ def test_preflight_names_each_missing_part():
     said = "\n".join(result["said"])
     for part in ("scripts/install_jdtls.sh", ":MasonInstall java-test@0.47.0", "Lombok", "/nowhere"):
         assert part in said, (part, said)
+
+
+def test_server_messages():
+    with Nvim(cwd=workdir("java-messages"), settle=2) as nvim:
+        said = nvim.lua("""
+            local said = {}
+            local ServerMessages = require("plugins.java.ServerMessages").ServerMessages
+            local messages = ServerMessages.new({ notify = function(message) table.insert(said, message) end })
+            messages:stopped(0, "/log")
+            messages:stopped(143, "/log") -- the editor stopped it
+            messages:stopped(13, "/w/data/.metadata/.log")
+            vim.wait(500)
+            messages:status({ message = "Importing\\nproject " .. string.rep("x", 500) })
+            return { said = said, shown = vim.api.nvim_exec2("messages", { output = true }).output }
+        """)
+
+    assert len(said["said"]) == 1, said["said"]
+    assert "exit 13" in said["said"][0] and "/w/data/.metadata/.log" in said["said"][0], said["said"]
+    assert "Importing" not in said["shown"], said["shown"]  # shown, not kept in the history
+
+
+def test_server_is_started_in_the_buffer_and_only_for_files():
+    folder = java_project("java-starts", {"A.java": "class A {}\n"})
+
+    with Nvim(cwd=folder, settle=2) as nvim:
+        result = nvim.lua(f"""
+            local calls = {{}}
+            local server = require("plugins.java.JdtServer").JdtServer.new({{
+                project_root = {{ find = function() return "/root" end }},
+                config = {{ build = function(_, root) return {{ root = root }} end }},
+                preflight = {{ check = function() return true end }},
+                jdtls = function()
+                    return {{
+                        start_or_attach = function(config, _, opts)
+                            table.insert(calls, {{ config.root, opts.bufnr, vim.api.nvim_get_current_buf() }})
+                        end,
+                    }}
+                end,
+            }})
+            vim.o.eventignore = "all" -- only the stand-ins: loading a Java file must not start the real server
+            local file = vim.fn.bufadd([==[{folder}/A.java]==])
+            vim.fn.bufload(file)
+            local scratch = vim.api.nvim_create_buf(false, true)
+            local nofile = vim.fn.bufadd([==[{folder}/B.java]==])
+            vim.bo[nofile].buftype = "nofile"
+            local class = vim.fn.bufadd("jdt://contents/x/A.class")
+            for _, bufnr in ipairs({{ file, scratch, nofile, class }}) do
+                server:start(bufnr)
+            end
+            return {{ file = file, calls = calls }}
+        """)
+
+    assert result["calls"] == [["/root", result["file"], result["file"]]], result
+
+
+def test_readiness_hands_the_status_on():
+    with Nvim(cwd=workdir("java-ready"), settle=2) as nvim:
+        result = nvim.lua("""
+            local seen = {}
+            local client = { id = 7, handlers = { ["language/status"] = function(_, result) table.insert(seen, result.type) end } }
+            local readiness = require("plugins.java.Readiness").Readiness.new()
+            readiness:watch(client)
+            client.handlers["language/status"](nil, { type = "Starting" })
+            local early = readiness.ready[7] == true
+            client.handlers["language/status"](nil, { type = "ServiceReady" })
+            return { seen = seen, early = early, ready = readiness.ready[7] }
+        """)
+
+    assert result == {"seen": ["Starting", "ServiceReady"], "early": False, "ready": True}, result
 
 
 # A server which fails -------------------------------------------------------------------------------------------------
