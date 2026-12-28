@@ -7,7 +7,10 @@ does not do right here: it takes the repository for the project, and the shell's
 ---@field project_root ProjectRoot
 ---@field jdks JdkCatalog
 ---@field server JdtServer
----@field boot {gate: fun(bufnr: integer, on_dir: fun()), has_dependency: fun(root: string): boolean}
+---@field bundle SpringBundle
+---@field bridge SpringBridge
+---@field boot {gate: fun(bufnr: integer, on_dir: fun()), has_dependency: fun(root: string): boolean,
+---  setup: fun(opts: table), ready: fun(client: vim.lsp.Client)}
 local SpringBoot = {}
 
 SpringBoot.__index = SpringBoot
@@ -19,8 +22,22 @@ function SpringBoot.new(deps)
         project_root = deps.project_root,
         jdks = deps.jdks,
         server = deps.server,
+        bundle = deps.bundle,
+        bridge = deps.bridge,
         boot = deps.boot,
     }, SpringBoot)
+end
+
+--- Without the package, say so once, as for the other add-ons: the plugin would warn by itself at every start
+---@return void
+function SpringBoot:setup()
+    if #self.bundle:missing() > 0 then
+        self.server.preflight:check()
+        return
+    end
+
+    self.boot.setup(self:opts())
+    self.bridge:setup()
 end
 
 ---@return table the options of spring-boot.nvim
@@ -29,9 +46,17 @@ function SpringBoot:opts()
 
     return {
         java_cmd = latest and vim.fs.joinpath(latest.home, "bin", "java") or nil,
+        -- no web server inside the language server: it would offer the project's details, without asking who is there,
+        -- to every program of the machine
+        jvm_args = { "-Dspring.main.web-application-type=none" },
         server = {
             root_dir = function(bufnr, on_dir)
                 self:root_dir(bufnr, on_dir)
+            end,
+            handlers = self.bridge:handlers(),
+            on_init = function(client)
+                self.boot.ready(client)
+                self.bridge:connect(client)
             end,
         },
     }

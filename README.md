@@ -129,6 +129,13 @@ After the first Java file, everywhere:
 | `<leader>du` | show or hide the debug panel |
 | `<leader>da` | attach to a program which listens on port 5005 |
 
+### Spring Boot
+
+In a project whose build files name Spring Boot, `application*.yml` and `application*.properties` complete property
+names, also before any Java file is open, and `:SpringBoot` lists beans, request mappings and other symbols. Each
+project runs its own two servers, together about 2 GB until Neovim quits. The Spring server's built-in web endpoint is
+switched off.
+
 ### Maven and Gradle
 
 `<leader>jg` uses the project's `mvnw` or `gradlew`, else `mvn` or `gradle` on `PATH`; a project with both kinds of

@@ -103,14 +103,12 @@ local function build()
         }),
     }
 
-    table.insert(
-        providers,
-        require("plugins.java.SpringBundle").SpringBundle.new({
-            extensions = function()
-                return require("spring_boot").java_extensions()
-            end,
-        })
-    )
+    local bundle = require("plugins.java.SpringBundle").SpringBundle.new({
+        extensions = function()
+            return require("spring_boot").java_extensions()
+        end,
+    })
+    table.insert(providers, bundle)
 
     local ffi = require("ffi")
     pcall(ffi.cdef, "int flock(int fd, int operation);")
@@ -240,12 +238,28 @@ local function build()
         project_root = project_root,
         jdks = jdks,
         server = server,
+        bundle = bundle,
+        bridge = require("plugins.java.SpringBridge").SpringBridge.new({
+            clients = function(name)
+                return vim.lsp.get_clients({ name = name })
+            end,
+            client = vim.lsp.get_client_by_id,
+            push_settings = function(client)
+                require("spring_boot.settings").push(client)
+            end,
+        }),
         boot = {
             gate = function(bufnr, on_dir)
                 require("spring_boot.launch").root_dir(bufnr, on_dir)
             end,
             has_dependency = function(root)
                 return require("spring_boot.util").has_spring_boot_dependency(root)
+            end,
+            setup = function(opts)
+                require("spring_boot").setup(opts)
+            end,
+            ready = function(client)
+                require("spring_boot.util").boot_ls_init(client)
             end,
         },
     })

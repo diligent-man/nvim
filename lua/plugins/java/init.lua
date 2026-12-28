@@ -11,7 +11,7 @@ local spring_boot = {
     dependencies = { "mason-org/mason.nvim" },
 
     config = function()
-        require("spring_boot").setup(require("plugins.java.Container").get().spring:opts())
+        require("plugins.java.Container").get().spring:setup()
     end,
 }
 

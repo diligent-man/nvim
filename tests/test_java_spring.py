@@ -1,6 +1,8 @@
 """Spring Boot (lua/plugins/java/SpringBoot.lua and SpringBundle.lua) with the real Spring language server. jdtls is
 the stand-in which never finishes its import: these tests are about which server starts where, and with what."""
+import json
 import os
+import time
 
 from drive import Nvim, workdir, write
 from java_helpers import jdtls_clients, starting_jdtls
@@ -93,6 +95,168 @@ def test_application_yml_first():
         assert nvim.lua("""
             return vim.tbl_count(vim.lsp.get_clients({ name = "jdtls" })[1].attached_buffers)
         """) == 0
+
+
+# Two servers per project: whatever one asks of the other has to reach the other of the same project
+BRIDGE = """
+    _G.sent, _G.pushed = {}, {}
+    local function client(id, root)
+        return {
+            id = id,
+            config = { root_dir = root },
+            is_stopped = function() return false end,
+            request = function(_, method, params)
+                table.insert(_G.sent, { id, params.command, params.arguments })
+                return true
+            end,
+            request_sync = function(_, method, params)
+                table.insert(_G.sent, { id, params.command, params.arguments })
+                return { result = "from " .. id }
+            end,
+        }
+    end
+    _G.client = client
+    _G.servers = {
+        jdtls = { client(1, "/a"), client(2, "/b"), client(3, "/plain"), client(4, "/late") },
+        ["spring-boot"] = { client(11, "/a"), client(12, "/b") },
+    }
+    _G.bridge = require("plugins.java.SpringBridge").SpringBridge.new({
+        clients = function(name) return _G.servers[name] end,
+        client = function(id)
+            for _, list in pairs(_G.servers) do
+                for _, found in ipairs(list) do
+                    if found.id == id then return found end
+                end
+            end
+        end,
+        push_settings = function(spring) table.insert(_G.pushed, spring.id) end,
+    })
+    _G.bridge.SETTLE_MS = 50
+    _G.bridge:setup()
+    function _G.ask(method, spring, params)
+        return _G.bridge:handlers()[method](nil, params or {}, { client_id = spring })
+    end
+    function _G.command(name, jdtls, arguments)
+        return vim.lsp.commands[name](arguments, { client_id = jdtls })
+    end
+"""
+
+
+def test_each_spring_server_talks_to_the_jdtls_of_its_project():
+    with Nvim(cwd=workdir("spring-bridge"), settle=2) as nvim:
+        nvim.lua(BRIDGE)
+        result = nvim.lua("""
+            local listen = "vscode-spring-boot.ls.start"
+            local results = {}
+            local function took()
+                local sent = _G.sent
+                _G.sent = {}
+                return sent
+            end
+
+            -- jdtls of "b" asks for listening, then one of a project without a Spring server
+            results.answer_is_nil = _G.command(listen, 2) == vim.NIL
+            results.listen = took()
+            _G.command(listen, 3)
+            results.plain = took()
+
+            -- the Spring server which starts after its jdtls asked
+            _G.command(listen, 4)
+            local late = _G.client(14, "/late")
+            table.insert(_G.servers["spring-boot"], late)
+            _G.bridge:connect(late)
+            _G.bridge:connect(_G.client(19, "/nobody"))
+            results.late = took()
+
+            results.added = _G.ask("sts/addClasspathListener", 12, { callbackCommandId = "cb-b" })
+            results.add = took()
+            -- the classpath comes back through the editor, from jdtls
+            results.forwarded = _G.command("cb-b", 2, { "classpath" }) == vim.NIL
+            results.back = took()
+            vim.wait(300)
+            results.pushed = _G.pushed
+
+            results.type = _G.ask("sts/javaType", 11, { name = "x" })
+            results.typed = took()
+            _G.ask("sts/removeClasspathListener", 12, { callbackCommandId = "cb-b" })
+            results.removed = took()
+            results.registered = vim.lsp.commands["cb-b"] ~= nil
+
+            -- a Spring server whose project has no jdtls
+            table.insert(_G.servers["spring-boot"], _G.client(15, "/alone"))
+            results.alone = _G.ask("sts/javaType", 15) == vim.NIL
+            results.nothing = took()
+            return results
+        """)
+
+    listen = "sts.vscode-spring-boot.enableClasspathListening"
+    assert result["answer_is_nil"] and result["listen"] == [[12, listen, [True]]], result["listen"]
+    assert result["plain"] in ([], {}), result["plain"]
+    assert result["late"] == [[14, listen, [True]]], result["late"]
+    assert result["add"] == [[2, "sts.java.addClasspathListener", ["cb-b"]]] and result["added"] == "from 2", result
+    assert result["forwarded"] and result["back"] == [[12, "cb-b", ["classpath"]]], result["back"]
+    assert result["pushed"] == [12], result["pushed"]
+    assert result["type"] == "from 1" and result["typed"] == [[1, "sts.java.type", {"name": "x"}]], result
+    assert result["removed"] == [[2, "sts.java.removeClasspathListener", ["cb-b"]]] and not result["registered"], result
+    assert result["alone"] and result["nothing"] in ([], {}), result
+
+
+def test_the_command_of_jdtls_is_answered():
+    folder = shared_repository("spring-command", {
+        "app/pom.xml": SPRING_POM,
+        "app/src/main/resources/application.yml": "server:\n  port: 8080\n",
+    })
+    answer = os.path.join(workdir("spring-answer"), "answer")
+    os.environ.update(STAND_IN_COMMAND="vscode-spring-boot.ls.start", STAND_IN_ANSWER=answer)
+
+    try:
+        with starting_jdtls(), Nvim("app/src/main/resources/application.yml", cwd=folder) as nvim:
+            nvim.wait_for(f"return vim.fn.getfsize([==[{answer}]==]) > 0", 60)
+            assert "SERVER_REQUEST_HANDLER_ERROR" not in nvim.messages(), nvim.messages()
+    finally:
+        del os.environ["STAND_IN_COMMAND"], os.environ["STAND_IN_ANSWER"]
+
+    with open(answer, encoding="utf-8") as file:
+        message = json.load(file)
+    assert "error" not in message and "result" in message, message
+
+
+def listening_ports() -> list:
+    """Every TCP port something listens on: in the sandbox's own network, only what this editor started."""
+    ports = []
+    for table in ("/proc/net/tcp", "/proc/net/tcp6"):
+        with open(table, encoding="utf-8") as file:
+            ports += [line.split()[1] for line in file.readlines()[1:] if line.split()[3] == "0A"]
+    return ports
+
+
+def test_the_spring_server_opens_no_port():
+    folder = shared_repository("spring-port", {
+        "app/pom.xml": SPRING_POM,
+        "app/src/main/resources/application.yml": "server:\n  port: 8080\n",
+    })
+
+    with starting_jdtls(), Nvim("app/src/main/resources/application.yml", cwd=folder) as nvim:
+        nvim.wait_for("return #vim.lsp.get_clients({ bufnr = 0, name = 'spring-boot' }) == 1", 60)
+        time.sleep(15)  # the embedded server comes up after the language server
+        assert listening_ports() == [], listening_ports()
+        assert "MCP" not in nvim.messages(), nvim.messages()
+
+
+def test_without_the_package_only_one_message():
+    missing = """lua package.preload['plugins.java.SpringBundle'] = function()
+        return { SpringBundle = { new = function()
+            local package = { 'vscode-spring-boot-tools@2.2.0' }
+            return { jars = function() return {} end, commands = function() return {} end,
+                     missing = function() return package end }
+        end } }
+    end""".replace("\n", " ")
+    folder = shared_repository("spring-missing", {"app/pom.xml": SPRING_POM, "app/A.java": "class A {}\n"})
+
+    with starting_jdtls(), Nvim("--cmd", missing, "app/A.java", cwd=folder, columns=80) as nvim:
+        assert "MasonInstall vscode-spring-boot-tools" in nvim.messages(), nvim.messages()
+        assert not nvim.lua("return vim.lsp.is_enabled('spring-boot')")
+        assert b"Press ENTER" not in nvim.output
 
 
 def test_spring_jars_are_bundled():
