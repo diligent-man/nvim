@@ -123,7 +123,20 @@ local function build()
         notify = notify,
     })
 
+    local goals = require("plugins.java.GoalRunner").GoalRunner.new({
+        tools = tools,
+        input = vim.fn.input,
+        terminal = function(argv, cwd)
+            vim.cmd("botright new")
+            vim.fn.jobstart(argv, { term = true, cwd = cwd })
+            vim.cmd("normal! G") -- a terminal follows its output while the cursor is at its end
+        end,
+        notify = notify,
+    })
+
     local keymaps = require("plugins.java.JavaKeymaps").JavaKeymaps.new({
+        goals = goals,
+        project_root = project_root,
         editor = require("plugins.java.Editor").Editor.new({
             jdtls = function()
                 return require("jdtls")

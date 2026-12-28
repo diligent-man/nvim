@@ -5,6 +5,7 @@ No server is started here; each class is built in the editor with what the test 
 import os
 import re
 
+from java_helpers import java_project, starting_jdtls
 from drive import REPO, Nvim, read, workdir, write
 
 # What Container.lua gives ProjectRoot: the build files of the Maven and the Gradle BuildTool
@@ -283,6 +284,71 @@ def test_workspace_gives_up_counting():
     """)
 
     assert chosen.endswith("-20"), chosen  # a lock which can't be had at all must not hang the editor
+
+
+# Build goals ---------------------------------------------------------------------------------------------------------
+def test_goal_runner():
+    result = run("""
+        local asked, started, said = 0, {}, {}
+        local answer = ""
+        local function tool(name, found)
+            return { name = name, matches = function() return found end, command = function(_, root) return { name, root } end }
+        end
+        local function goals(tools)
+            return require("plugins.java.GoalRunner").GoalRunner.new({
+                tools = tools,
+                input = function(prompt) asked = asked + 1; _G.prompt = prompt; return answer end,
+                terminal = function(argv, cwd) table.insert(started, { argv, cwd }) end,
+                notify = function(message) table.insert(said, message) end,
+            })
+        end
+
+        local both = goals({ tool("Maven", false), tool("Gradle", true), tool("Other", true) })
+        local command = both:command("/p")
+        both:run("/p") -- nothing typed
+        answer = "   "
+        both:run("/p")
+        answer = "  clean   test "
+        both:run("/p")
+
+        local none = goals({ tool("Maven", false), tool("Gradle", false) })
+        local nothing = none:command("/p") or "nil"
+        none:run("/p")
+
+        return { command = command, started = started, asked = asked, said = said, nothing = nothing, prompt = _G.prompt,
+                 split = both:split(" a\tb  ") }
+    """)
+
+    assert result["command"] == ["Gradle", "/p"] and result["nothing"] == "nil", result
+    assert result["started"] == [[["Gradle", "/p", "clean", "test"], "/p"]], result["started"]
+    assert result["asked"] == 3 and result["prompt"] == "Goals: " and result["split"] == ["a", "b"], result
+    assert len(result["said"]) == 1 and "Maven or Gradle" in result["said"][0], result["said"]
+
+
+def test_goals_run_the_wrapper():
+    log = os.path.join(workdir("goals-log"), "log")
+    project = java_project("java-goals", {
+        "pom.xml": "<project/>\n",
+        "mvnw": f'#!/bin/sh\necho "$@|$JAVA_HOME|$PWD" > {log}\n',
+        "src/A.java": "class A {}\n",
+    })
+    os.chmod(os.path.join(project, "mvnw"), 0o755)
+    before = os.environ.get("JAVA_HOME")
+    os.environ["JAVA_HOME"] = "/the/shell's/java"
+
+    try:
+        with starting_jdtls(), Nvim("src/A.java", cwd=project) as nvim:
+            nvim.wait_for("return vim.fn.maparg(vim.g.mapleader .. 'jg', 'n') ~= ''", 30)
+            assert nvim.lua("return vim.fn.maparg(vim.g.mapleader .. 'jg', 'n', false, true).desc") == "Run goals"
+            nvim.send(" jg")
+            nvim.send("clean test\r", wait=3)
+            nvim.wait_for(f"return vim.uv.fs_stat([==[{log}]==]) ~= nil", 20)
+            assert nvim.lua("return vim.bo.buftype") == "terminal"
+    finally:
+        os.environ.pop("JAVA_HOME") if before is None else os.environ.update(JAVA_HOME=before)
+
+    with open(log, encoding="utf-8") as file:
+        assert file.read() == f"clean test|/the/shell's/java|{project}\n"
 
 
 # Build tools ----------------------------------------------------------------------------------------------------------

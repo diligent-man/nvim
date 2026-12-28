@@ -7,14 +7,22 @@ everywhere: it is stepped through from the program's terminal and the panel too.
 ---@field editor Editor
 ---@field runner JavaRunner
 ---@field session DebugSession
+---@field goals GoalRunner
+---@field project_root ProjectRoot
 local JavaKeymaps = {}
 
 JavaKeymaps.__index = JavaKeymaps
 
----@param deps {editor: Editor, runner: JavaRunner, session: DebugSession}
+---@param deps table the fields above
 ---@return JavaKeymaps
 function JavaKeymaps.new(deps)
-    return setmetatable({ editor = deps.editor, runner = deps.runner, session = deps.session }, JavaKeymaps)
+    return setmetatable({
+        editor = deps.editor,
+        runner = deps.runner,
+        session = deps.session,
+        goals = deps.goals,
+        project_root = deps.project_root,
+    }, JavaKeymaps)
 end
 
 ---@param client vim.lsp.Client
@@ -56,6 +64,9 @@ function JavaKeymaps:attach(client, bufnr)
     map("n", "<leader>jr", function()
         self.runner:main()
     end, "Run main class")
+    map("n", "<leader>jg", function()
+        self.goals:run(self.project_root:find(vim.api.nvim_buf_get_name(bufnr)))
+    end, "Run goals")
 
     for _, test in ipairs({
         { "jt", "method", false, "Run test method" },

@@ -3,7 +3,7 @@ import os
 
 from drive import Nvim, workdir, write
 from hostile import SHAPES, Trap, assert_nothing_ran, noting
-from java_helpers import fake_jdtls, jdtls_clients
+from java_helpers import fake_jdtls, jdtls_clients, starting_jdtls
 
 BUILD_FILES = '{ "pom.xml", "settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts" }'
 
@@ -52,3 +52,25 @@ def test_open_java_file_in_hostile_folder():
     assert_nothing_ran(traps, errors)
     for trap, clients, messages in started:
         assert clients == [trap.path], (trap.shape, clients, messages)
+
+
+def test_goals_in_hostile_folder():
+    """The goals run in the project's folder, with its own wrapper."""
+    logs = workdir("java-goals-logs")
+    traps = [Trap(shape) for shape in SHAPES]
+    for number, trap in enumerate(traps):
+        write(os.path.join(trap.folder(), "pom.xml"), "<project/>\n")
+        write(os.path.join(trap.folder(), "A.java"), "class A {}\n")
+        wrapper = write(os.path.join(trap.folder(), "mvnw"), f'#!/bin/sh\necho "$@" > {logs}/{number}\n')
+        os.chmod(wrapper, 0o755)
+
+    errors = []
+    with starting_jdtls():
+        for number, trap in enumerate(traps):
+            with noting(errors, trap), Nvim("A.java", cwd=trap.path, settle=4) as nvim:
+                nvim.wait_for("return vim.fn.maparg(vim.g.mapleader .. 'jg', 'n') ~= ''", 30)
+                nvim.send(" jg")
+                nvim.send("validate\r", wait=2)
+                nvim.wait_for(f"return vim.uv.fs_stat([==[{logs}/{number}]==]) ~= nil", 20)
+
+    assert_nothing_ran(traps, errors)
