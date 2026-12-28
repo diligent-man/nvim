@@ -97,8 +97,8 @@ The folder jdtls works on, searching upward and never above the first `.git`:
 - Gradle: the outermost folder with `settings.gradle*` or `build.gradle*`.
 - Neither: the folder with `.classpath` or `.project`, else the file's own folder.
 
-Opening a Java file imports its project: Maven or Gradle dependencies are downloaded, and a Gradle project's build
-scripts run, so open only projects you would build. The first import takes a while; until it is done `jr`, `jt` and
+Opening a Java file, or an `application*.yml` / `.properties` of a Spring Boot project, imports the project: Maven or
+Gradle dependencies are downloaded, and a Gradle project's build scripts run, so open only projects you would build. The first import takes a while; until it is done `jr`, `jt` and
 `jd` say "jdtls is still starting".
 
 jdtls writes no `.project`, `.classpath` or `.settings` into your projects, but it does compile them: a Maven project
@@ -112,8 +112,9 @@ file of the project is unsaved, since jdtls compiles the files on disk. Other fi
 not checked: save them first.
 
 Nothing is formatted on save. `gbf` (and Neovim's `gq`) format with 4 spaces and 120 columns
-(`misc/java/eclipse-format.xml`). A project's `.editorconfig` decides tabs or spaces and the indent width; its
-`max_line_length` is not used.
+(`misc/java/eclipse-format.xml`). A project's `.editorconfig` decides tabs or spaces and the indent width; `gbf` and
+`gq` do not use its `max_line_length`; Neovim itself wraps a comment there as you type it. Just after the start `gq`
+can do nothing: `gbf` waits for the server.
 
 ### Keys
 
@@ -160,7 +161,8 @@ loaded, neither for goals nor for runs.
 
 In a Maven project jdtls compiles into the same `target/classes`, also a file with errors. Maven takes these classes as
 up to date, so **a goal can succeed on code which does not compile**. Run `clean` first when the result counts:
-`clean package`, `clean test`.
+`clean package`, `clean test`. After `clean` alone, or a clean build which failed, `jr` reports `ClassNotFoundException`
+until the project is compiled again (`<leader>jg` `compile`).
 
 ### Limits
 
