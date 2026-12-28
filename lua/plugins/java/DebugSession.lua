@@ -1,0 +1,102 @@
+--[[
+Controls a debug session: breakpoints, stepping, and attaching to a program which waits for a debugger.
+]]
+
+---@class DebugSession
+---@field dap fun(): table
+---@field panel fun(): table nvim-dap-view
+---@field runner JavaRunner
+---@field input fun(prompt: string): string
+---@field notify fun(message: string, level?: integer)
+local DebugSession = {
+    -- where "-agentlib:jdwp" listens by the usual settings, also of Spring Boot and of Maven's and Gradle's debug flags
+    PORT = 5005,
+}
+
+DebugSession.__index = DebugSession
+
+---@param deps table the fields above
+---@return DebugSession
+function DebugSession.new(deps)
+    return setmetatable({
+        dap = deps.dap,
+        panel = deps.panel,
+        runner = deps.runner,
+        input = deps.input,
+        notify = deps.notify,
+    }, DebugSession)
+end
+
+--- Go on, or start a session. From a Java buffer that is the main class: nvim-dap would ask nvim-jdtls, which gives
+--- up after 2 s, less than the first lookup of a server takes
+---@return void
+function DebugSession:continue()
+    local dap = self.dap()
+
+    if not dap.session() and vim.bo.filetype == "java" then
+        self.runner:main(true)
+        return
+    end
+
+    dap.continue()
+end
+
+---@return void
+function DebugSession:attach()
+    self.dap().run({
+        type = "java",
+        request = "attach",
+        name = "Attach to :" .. self.PORT,
+        hostName = "127.0.0.1",
+        port = self.PORT,
+        -- all five, or nvim-jdtls looks them up, which fails from a class without "main"
+        mainClass = "",
+        projectName = "",
+        modulePaths = {},
+        classPaths = {},
+        javaExec = "",
+    })
+end
+
+---@return void
+function DebugSession:step_over()
+    self.dap().step_over()
+end
+
+---@return void
+function DebugSession:step_into()
+    self.dap().step_into()
+end
+
+---@return void
+function DebugSession:step_out()
+    self.dap().step_out()
+end
+
+---@return void
+function DebugSession:terminate()
+    self.dap().terminate()
+end
+
+---@return void
+function DebugSession:toggle_breakpoint()
+    self.dap().toggle_breakpoint()
+end
+
+---@return void
+function DebugSession:conditional_breakpoint()
+    local condition = self.input("Breakpoint condition: ")
+
+    if condition ~= "" then
+        self.dap().set_breakpoint(condition)
+    end
+end
+
+---@return void
+function DebugSession:toggle_panel()
+    self.panel().toggle()
+end
+
+return {
+    DebugSession = DebugSession,
+}

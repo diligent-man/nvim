@@ -191,6 +191,7 @@ function PluginManager:post_init()
             { "<leader>t", group = "Toggle settings" },
             { "<leader>f", group = "Telescope" },
             { "<leader>j", group = "Java" },
+            { "<leader>d", group = "Debug" },
 
             -- Windows --
             { "<leader>w", group = "Windows" },

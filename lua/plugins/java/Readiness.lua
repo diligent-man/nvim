@@ -32,6 +32,19 @@ function Readiness:watch(client)
     end
 end
 
+--- For a key which needs the import to be over
+---@param notify fun(message: string)
+---@return boolean whether the server of the current buffer is ready; says so if it is not
+function Readiness:check(notify)
+    if self:is_ready(vim.api.nvim_get_current_buf()) then
+        return true
+    end
+
+    notify("jdtls is still starting")
+
+    return false
+end
+
 ---@param bufnr integer
 ---@return boolean whether the server of this buffer is ready
 function Readiness:is_ready(bufnr)

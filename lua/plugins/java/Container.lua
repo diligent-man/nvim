@@ -58,6 +58,26 @@ local function build()
             package = "java-debug-adapter",
             version = "0.59.0",
             pattern = "^com%.microsoft%.java%.debug%.plugin%.jar$",
+            commands = {
+                "vscode.java.startDebugSession",
+                "vscode.java.resolveClasspath",
+                "vscode.java.resolveMainClass",
+                "vscode.java.buildWorkspace",
+                "vscode.java.fetchUsageData",
+                "vscode.java.updateDebugSettings",
+                "vscode.java.validateLaunchConfig",
+                "vscode.java.resolveMainMethod",
+                "vscode.java.inferLaunchCommandLength",
+                "vscode.java.checkProjectSettings",
+                "vscode.java.resolveElementAtSelection",
+                "vscode.java.resolveBuildFiles",
+                "vscode.java.isOnClasspath",
+                "vscode.java.resolveJavaExecutable",
+                "vscode.java.fetchPlatformSettings",
+                "vscode.java.resolveClassFilters",
+                "vscode.java.resolveSourceUri",
+                "vscode.java.resolveInlineVariables",
+            },
         }),
         MasonBundle.new({
             share = share,
@@ -65,6 +85,19 @@ local function build()
             version = "0.47.0",
             pattern = "%.jar$",
             exclude = { "com.microsoft.java.test.runner-jar-with-dependencies.jar", "jacocoagent.jar" },
+            commands = {
+                "vscode.java.test.get.testpath",
+                "vscode.java.test.junit.argument",
+                "vscode.java.test.generateTests",
+                "vscode.java.test.findJavaProjects",
+                "vscode.java.test.findTestPackagesAndTypes",
+                "vscode.java.test.findDirectTestChildrenForClass",
+                "vscode.java.test.findTestTypesAndMethods",
+                "vscode.java.test.resolvePath",
+                "vscode.java.test.findTestLocation",
+                "vscode.java.test.navigateToTestOrTarget",
+                "vscode.java.test.jacoco.getCoverageDetail",
+            },
         }),
     }
 
@@ -73,6 +106,22 @@ local function build()
 
     local readiness = require("plugins.java.Readiness").Readiness.new()
     local messages = require("plugins.java.ServerMessages").ServerMessages.new({ notify = notify })
+
+    local function dap()
+        return require("dap")
+    end
+
+    local runner = require("plugins.java.JavaRunner").JavaRunner.new({
+        jdtls_dap = function()
+            return require("jdtls.dap")
+        end,
+        dap = dap,
+        pick = function()
+            return require("dap.ui")
+        end,
+        readiness = readiness,
+        notify = notify,
+    })
 
     local keymaps = require("plugins.java.JavaKeymaps").JavaKeymaps.new({
         editor = require("plugins.java.Editor").Editor.new({
@@ -84,7 +133,18 @@ local function build()
             end,
             notify = notify,
         }),
+        runner = runner,
+        session = require("plugins.java.DebugSession").DebugSession.new({
+            dap = dap,
+            panel = function()
+                return require("dap-view")
+            end,
+            runner = runner,
+            input = vim.fn.input,
+            notify = notify,
+        }),
     })
+    keymaps:global_debug()
 
     local config = require("plugins.java.ServerConfig").ServerConfig.new({
         workspace = require("plugins.java.Workspace").Workspace.new({

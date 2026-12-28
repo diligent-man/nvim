@@ -9,7 +9,30 @@ return {
     pin = true,
 
     ft = "java",
-    dependencies = { "mason-org/mason.nvim", "saghen/blink.cmp" },
+    dependencies = {
+        "mason-org/mason.nvim",
+        "saghen/blink.cmp",
+        {
+            "mfussenegger/nvim-dap",
+            branch = "master",
+            commit = "844fb68fb8716fb85e68e133668f4f195ac7aa5f",
+            pin = true,
+            lazy = true,
+            dependencies = {
+                {
+                    "igorlfs/nvim-dap-view",
+                    version = "v1.4.0",
+                    commit = "9006e21a7a7fe6e9d9f2543e714f49a829a729d1",
+                    pin = true,
+                    lazy = true,
+                },
+            },
+            config = function()
+                -- the panel opens with the program's output, and only when asked for otherwise
+                require("dap-view").setup({ auto_toggle = "open_term" })
+            end,
+        },
+    },
 
     -- Neovim's ":LspRestart" and ":LspStart" enable a server by its name. Without this, that is the jdtls of
     -- nvim-lspconfig: beside or instead of ours, with files written into the project, and showing its status with

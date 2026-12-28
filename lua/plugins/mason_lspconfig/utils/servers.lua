@@ -86,6 +86,23 @@ local servers = {
         },
     },
 
+    -- The debugger and the test runner of jdtls: jars which it loads (plugins/java), not servers
+    ["java-debug-adapter"] = {
+        version = "0.59.0",
+        doc = "https://github.com/microsoft/java-debug",
+        default_cfg = nil,
+        install_method = "mason",
+        opts = { filetypes = { "java" }, root_markers = {} },
+    },
+
+    ["java-test"] = {
+        version = "0.47.0",
+        doc = "https://github.com/microsoft/vscode-java-test",
+        default_cfg = nil,
+        install_method = "mason",
+        opts = { filetypes = { "java" }, root_markers = {} },
+    },
+
     ["jdtls"] = {
         version = "v1.64.0",
         doc = "https://projects.eclipse.org/projects/eclipse.jdt.ls",

@@ -230,11 +230,19 @@ def test_a_new_file_is_written_by_the_user_only():
         assert jdtls_clients(nvim) == [os.path.dirname(new)], (jdtls_clients(nvim), nvim.messages())
 
 
+# Both add-ons missing, whether this machine has them or not
+NO_PACKAGES = """lua package.preload['plugins.java.MasonBundle'] = function()
+    return { MasonBundle = { new = function(deps)
+        return { jars = function() return {} end, missing = function() return { deps.package .. '@' .. deps.version } end }
+    end } }
+end""".replace("\n", " ")
+
+
 def test_first_java_file_asks_for_no_key():
     project = java_project("java-first-file", {"A.java": "class A {}\n"})
 
-    with fake_jdtls("exec sleep 30"), Nvim("A.java", cwd=project, columns=80) as nvim:
-        assert "MasonInstall" in nvim.messages(), nvim.messages()  # the sandbox has neither package
+    with fake_jdtls("exec sleep 30"), Nvim("--cmd", NO_PACKAGES, "A.java", cwd=project, columns=80) as nvim:
+        assert "MasonInstall" in nvim.messages(), nvim.messages()
         assert b"Press ENTER" not in nvim.output
 
 
@@ -341,11 +349,14 @@ EDITOR = """
         return function(...) table.insert(_G.calls, { name, ... }) end
     end
     local client = {
+        id = 1,
         offset_encoding = "utf-16",
         request = function(_, method, params, handler, buf)
             table.insert(_G.requests, { method = method, params = params, handler = handler, buf = buf })
+            return true
         end,
     }
+    _G.client = client
     _G.editor = require("plugins.java.Editor").Editor.new({
         jdtls = function()
             return {
@@ -386,7 +397,7 @@ def test_editor_formats_what_was_selected():
         nvim.lua(EDITOR)
 
         def asked(keys):
-            nvim.lua("_G.requests = {}")
+            nvim.lua("for _, request in ipairs(_G.requests) do request.handler() end _G.requests = {}")
             nvim.send("gg0" + keys, wait=1)
             request = nvim.lua("local r = _G.requests[1]; return { r.method, r.params.range }")
             assert nvim.lua("return vim.api.nvim_get_mode().mode") == "n"
@@ -397,7 +408,10 @@ def test_editor_formats_what_was_selected():
         assert asked("j\x16jQ") == ("textDocument/rangeFormatting", (1, 0, 2, 5))  # a block is its lines
         assert asked("jlvjQ") == ("textDocument/rangeFormatting", (1, 1, 2, 2))
         assert asked("jvklQ")[0] == "textDocument/rangeFormatting"  # selected backwards
+        nvim.lua("vim.api.nvim_buf_set_lines(0, 2, 3, false, { '' })")
+        assert asked("jVjQ") == ("textDocument/rangeFormatting", (1, 0, 2, 0))  # the empty line, not the next one
         method, _ = nvim.lua("""
+            for _, request in ipairs(_G.requests) do request.handler() end
             _G.requests = {}
             _G.editor:format()
             return { _G.requests[1].method, vim.NIL }
@@ -427,14 +441,31 @@ def test_editor_drops_a_format_of_an_old_text():
             _G.editor:format()
             _G.requests[#_G.requests].handler({ message = "broken" })
 
+            vim.api.nvim_buf_set_lines(0, 0, -1, false, { "one" })
+            _G.editor:format()
+            local before = #_G.requests
+            _G.editor:format() -- again, while jdtls is at it
+            local asked_again = #_G.requests > before
+            vim.cmd("silent write! " .. vim.fn.tempname()) -- the text stays
+            local saved = answer()
+
+            _G.editor:format() -- never answered, and another server takes over
+            _G.client.id = 2
+            local before_restart = #_G.requests
+            _G.editor:format()
+            local after_restart = #_G.requests > before_restart
+
             _G.gone = true
             _G.editor:format()
 
-            return { applied = applied, stale = stale, said = _G.said }
+            return { applied = applied, stale = stale, said = _G.said, asked_again = asked_again, saved = saved,
+                     after_restart = after_restart }
         """)
 
     assert result["applied"] == "ONE" and result["stale"] == "typed", result
-    assert [part in line for part, line in zip(("changed", "broken", "no Java server"), result["said"])] == [True] * 3, result
+    assert result["asked_again"] is False and result["saved"] == "ONE" and result["after_restart"] is True, result
+    expected = ("changed", "broken", "still formatting", "no Java server")
+    assert len(result["said"]) == 4 and all(part in line for part, line in zip(expected, result["said"])), result
 
 
 def test_java_keys_stay_in_java_buffers():
@@ -524,10 +555,10 @@ def test_config_takes_any_bundle_provider():
                 jdks = { runtimes = function() return { { name = "JavaSE-25", path = "/j", default = true } } end },
                 lombok = { jar = function() return jar end },
                 providers = {
-                    { jars = function() return { "/one.jar" } end, missing = function() return {} end },
-                    { jars = function() return { "/two.jar" } end, missing = function() return {} end },
+                    { jars = function() return { "/one.jar" } end, commands = function() return { "one.run" } end },
+                    { jars = function() return { "/two.jar" } end, commands = function() return { "two.run" } end },
                 },
-                readiness = {},
+                readiness = { watch = function() end },
                 capabilities = function() return { marker = true } end,
                 on_attach = function() end,
                 format_profile = "/p.xml",
@@ -543,6 +574,14 @@ def test_config_takes_any_bundle_provider():
                 settings = plain.settings,
                 sent = plain.init_options.settings,
                 capabilities = plain.capabilities,
+                announced = (function()
+                    local early = { server_capabilities = { executeCommandProvider = { commands = { "java.own", "two.run" } } } }
+                    local silent = { server_capabilities = {} }
+                    plain.on_init(early)
+                    plain.on_init(silent)
+                    return { early.server_capabilities.executeCommandProvider.commands,
+                             silent.server_capabilities.executeCommandProvider.commands }
+                end)(),
             }
         """)
 
@@ -558,6 +597,7 @@ def test_config_takes_any_bundle_provider():
         "completion": {"filteredTypes": ["java.awt.List", "com.sun.tools.javac.*", "com.sun.org.*", "jdk.internal.*", "sun.*"]},
     }}, result["settings"]
     assert result["capabilities"] == {"marker": True}, result["capabilities"]
+    assert result["announced"] == [["java.own", "two.run", "one.run"], ["one.run", "two.run"]], result["announced"]
 
 
 def test_preflight_names_each_missing_part():

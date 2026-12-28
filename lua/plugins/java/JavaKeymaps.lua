@@ -1,17 +1,20 @@
 --[[
-The keys of a Java buffer. They are set when jdtls attaches, and only there.
+The Java keys. Those which need a Java file are set when jdtls attaches, and only there. Those of a debug session work
+everywhere: it is stepped through from the program's terminal and the panel too.
 ]]
 
 ---@class JavaKeymaps
 ---@field editor Editor
+---@field runner JavaRunner
+---@field session DebugSession
 local JavaKeymaps = {}
 
 JavaKeymaps.__index = JavaKeymaps
 
----@param deps {editor: Editor}
+---@param deps {editor: Editor, runner: JavaRunner, session: DebugSession}
 ---@return JavaKeymaps
 function JavaKeymaps.new(deps)
-    return setmetatable({ editor = deps.editor }, JavaKeymaps)
+    return setmetatable({ editor = deps.editor, runner = deps.runner, session = deps.session }, JavaKeymaps)
 end
 
 ---@param client vim.lsp.Client
@@ -49,6 +52,44 @@ function JavaKeymaps:attach(client, bufnr)
     map("n", "<leader>ju", function()
         self.editor:reload()
     end, "Reload project")
+
+    map("n", "<leader>jr", function()
+        self.runner:main()
+    end, "Run main class")
+
+    for _, test in ipairs({
+        { "jt", "method", false, "Run test method" },
+        { "jT", "class", false, "Run test class" },
+        { "jd", "method", true, "Debug test method" },
+        { "jD", "class", true, "Debug test class" },
+    }) do
+        local key, scope, debug, desc = unpack(test)
+
+        map("n", "<leader>" .. key, function()
+            self.runner:test(scope, debug)
+        end, desc)
+    end
+end
+
+---@return void
+function JavaKeymaps:global_debug()
+    for _, debug in ipairs({
+        { "db", "toggle_breakpoint", "Breakpoint" },
+        { "dB", "conditional_breakpoint", "Conditional breakpoint" },
+        { "dc", "continue", "Start or continue" },
+        { "dn", "step_over", "Step over" },
+        { "di", "step_into", "Step into" },
+        { "do", "step_out", "Step out" },
+        { "dt", "terminate", "Stop debugging" },
+        { "du", "toggle_panel", "Debug panel" },
+        { "da", "attach", "Attach to :5005" },
+    }) do
+        local key, method, desc = unpack(debug)
+
+        vim.keymap.set("n", "<leader>" .. key, function()
+            self.session[method](self.session)
+        end, { desc = desc })
+    end
 end
 
 return {

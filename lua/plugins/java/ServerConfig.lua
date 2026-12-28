@@ -6,7 +6,7 @@ The LSP client config of jdtls for one project: how the server is started and wh
 ---@field workspace Workspace
 ---@field jdks JdkCatalog
 ---@field lombok Lombok
----@field providers table[] each with jars(), see MasonBundle.lua
+---@field providers table[] each with jars() and commands(), see MasonBundle.lua
 ---@field readiness Readiness
 ---@field messages ServerMessages
 ---@field capabilities fun(): table what the completion plugin adds to the client's capabilities
@@ -87,6 +87,26 @@ function ServerConfig:settings()
     }
 end
 
+--- jdtls may answer the first request before the jars it was given have registered their commands. It has them a
+--- moment later, but its list does not, and nvim-jdtls uses only what is listed: no debugger until a restart
+---@param client vim.lsp.Client
+---@return void
+function ServerConfig:announce_commands(client)
+    local provider = client.server_capabilities.executeCommandProvider or {}
+    local commands = provider.commands or {}
+
+    for _, bundle in ipairs(self.providers) do
+        for _, command in ipairs(bundle:commands()) do
+            if not vim.tbl_contains(commands, command) then
+                table.insert(commands, command)
+            end
+        end
+    end
+
+    provider.commands = commands
+    client.server_capabilities.executeCommandProvider = provider
+end
+
 ---@param root string the project's folder
 ---@return vim.lsp.ClientConfig
 function ServerConfig:build(root)
@@ -106,6 +126,7 @@ function ServerConfig:build(root)
             end,
         },
         on_init = function(client)
+            self:announce_commands(client) -- before it attaches: nvim-jdtls sets the debugger up then
             self.readiness:watch(client)
         end,
         on_attach = self.on_attach,

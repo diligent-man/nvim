@@ -1,9 +1,10 @@
 --[[
 The jars one Mason package adds to jdtls (debugging, tests).
 
-A BundleProvider is anything with these two methods:
-  jars()    -> string[]  the jars jdtls should load
-  missing() -> string[]  what has to be installed for them, as "package@version"; empty when all is there
+A BundleProvider is anything with these three methods:
+  jars()     -> string[]  the jars jdtls should load
+  missing()  -> string[]  what has to be installed for them, as "package@version"; empty when all is there
+  commands() -> string[]  the commands the jars add to jdtls
 ]]
 
 ---@class MasonBundle
@@ -12,11 +13,12 @@ A BundleProvider is anything with these two methods:
 ---@field version string
 ---@field pattern string a Lua pattern the file names of the wanted jars match
 ---@field exclude string[] file names which jdtls must not load
+---@field provides string[] the command ids in the jars' "plugin.xml"
 local MasonBundle = {}
 
 MasonBundle.__index = MasonBundle
 
----@param deps {share: string, package: string, version: string, pattern: string, exclude?: string[]}
+---@param deps {share: string, package: string, version: string, pattern: string, exclude?: string[], commands?: string[]}
 ---@return MasonBundle
 function MasonBundle.new(deps)
     return setmetatable({
@@ -25,6 +27,7 @@ function MasonBundle.new(deps)
         version = deps.version,
         pattern = deps.pattern,
         exclude = deps.exclude or {},
+        provides = deps.commands or {},
     }, MasonBundle)
 end
 
@@ -70,6 +73,11 @@ function MasonBundle:missing()
     end
 
     return { self.package .. "@" .. self.version }
+end
+
+---@return string[] none while the package is not there
+function MasonBundle:commands()
+    return #self:jars() > 0 and self.provides or {}
 end
 
 return {
