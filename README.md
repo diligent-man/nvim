@@ -29,7 +29,7 @@ Needed by a feature:
 | `xdg-open` | the dashboard links and `.` in the file tree |
 | Node.js 22 or newer (pnpm optional) | the Claude chat (`<leader>a`, agentic.nvim). Its agent program, `claude-agent-acp`, is installed in the background at startup when the command is missing. So is the program for pasting images (`wl-clipboard`, or `xclip` under X11): the system package manager runs through `pkexec`, which asks for your password |
 | `curl`, `tar`, `sha256sum`, `python3`, `flock` and a JDK 25 or newer | `scripts/install_jdtls.sh`, which the config runs in the background at startup when the `jdtls` command is missing, so the JDK must exist before the first start. Set `JDTLS_JAVA_HOME` if the JDK is not under `/usr/lib/jvm`, `/opt/java` or `~/.sdkman` |
-| JDKs under `/usr/lib/jvm`, one of them 25 or newer; `curl` and `sha256sum` | [Java](#java): jdtls and the Spring Boot server run on the newest JDK; `curl` fetches Lombok if `~/.m2` has none |
+| JDKs under `/usr/lib/jvm`, one of them 25 or newer; `curl`, `sha256sum` and `unzip` | [Java](#java): jdtls runs on the newest JDK there was when it was installed, the Spring Boot server on the newest one; `curl` fetches Lombok if `~/.m2` has none; Mason unpacks the Java add-ons with `unzip` |
 | `bwrap` (bubblewrap) and `python3` | the tests in `tests/` |
 
 Language servers and formatters are installed by Mason (lua_ls, stylua, pyright, clangd, bashls,
@@ -54,7 +54,9 @@ All are optional; the feature that needs one says so when it is missing.
 
 The same files run on Windows (`%LOCALAPPDATA%\nvim`). It needs the same Neovim version and tools, with these
 differences: `~/.local/bin` is `%USERPROFILE%\.local\bin`; `jdtls` is not installed automatically (put the command
-on `PATH` yourself); two editors on one Java project share jdtls's data folder, so use one at a time; the `P` and `I` buttons of the dashboard and `tests/` are Linux only.
+on `PATH` yourself); two editors on one Java project share jdtls's data folder, so use one at a time; the Java setup
+looks for JDKs in `/usr/lib/jvm` only, so jdtls gets no list of JDKs and the Spring Boot server runs on `JAVA_HOME`;
+the `P` and `I` buttons of the dashboard and `tests/` are Linux only.
 
 ## First run
 
@@ -95,13 +97,23 @@ The folder jdtls works on, searching upward and never above the first `.git`:
 - Gradle: the outermost folder with `settings.gradle*` or `build.gradle*`.
 - Neither: the folder with `.classpath` or `.project`, else the file's own folder.
 
-No files are added to your projects. jdtls keeps its data in `~/.cache/jdtls/<folder name>-<digest>/`, its log is
-`data/.metadata/.log` there, and deleting the folder starts afresh. A second Neovim on the same project uses
-`...-2`: it imports again and may take as much memory again (up to 4 GB per project).
+Opening a Java file imports its project: Maven or Gradle dependencies are downloaded, and a Gradle project's build
+scripts run, so open only projects you would build. The first import takes a while; until it is done `jr`, `jt` and
+`jd` say "jdtls is still starting".
 
-A new file gets completion and errors after you first save it. Nothing is run or debugged while a file of the project
-is unsaved, since jdtls compiles the files on disk. Formatting happens only on `gbf`: 4 spaces and 120 columns
-(`misc/java/eclipse-format.xml`), and a project's `.editorconfig` wins.
+jdtls writes no `.project`, `.classpath` or `.settings` into your projects, but it does compile them: a Maven project
+gets `target/`, a Gradle project `bin/` and `.gradle/`. Keep these in the project's `.gitignore`. jdtls keeps its own
+data in `~/.cache/jdtls/<folder name>-<digest>/`, its log is `data/.metadata/.log` there, and deleting the folder
+starts afresh. A second Neovim on the same project uses `...-2`: it imports again and may take as much memory again
+(up to 4 GB of heap per project, 5 GB with Spring Boot).
+
+A new file gets completion and errors after you first save it. `jr`, `jt`, `jd` and `dc` do not start while a Java
+file of the project is unsaved, since jdtls compiles the files on disk. Other files (`application.yml`, `pom.xml`) are
+not checked: save them first.
+
+Nothing is formatted on save. `gbf` (and Neovim's `gq`) format with 4 spaces and 120 columns
+(`misc/java/eclipse-format.xml`). A project's `.editorconfig` decides tabs or spaces and the indent width; its
+`max_line_length` is not used.
 
 ### Keys
 
@@ -121,7 +133,7 @@ After the first Java file, everywhere:
 
 | Key | Action |
 |---|---|
-| `<leader>jg` | run Maven or Gradle goals in a split (also from a `pom.xml` or a build file) |
+| `<leader>jg` | run Maven or Gradle goals in a split (also from a `pom.xml` or a build file, once a Java or `yaml` file was opened) |
 | `<leader>db` / `dB` | breakpoint / conditional breakpoint |
 | `<leader>dc` | continue; in a Java file without a session, debug the main class |
 | `<leader>dn` / `di` / `do` | step over / into / out |
@@ -138,11 +150,17 @@ switched off.
 
 ### Maven and Gradle
 
-`<leader>jg` uses the project's `mvnw` or `gradlew`, else `mvn` or `gradle` on `PATH`; a project with both kinds of
-build file runs Maven. Quotes group words as in a shell (`-Dexec.args="a b"`), and nothing else is expanded. The goals
-run at the top of the project: add `-pl <module>` yourself for one module. Your `JAVA_HOME` and `~/.m2/settings.xml` are used as they are, so a goal which compiles a
-newer Java than `JAVA_HOME` fails as it does in a terminal. Running and testing with `jr`, `jt` and `jd` does not go
-through Maven or Gradle. `.env` files are not loaded, neither for goals nor for runs.
+`<leader>jg` uses the project's `mvnw` or `gradlew`, else `mvn` or `gradle` on `PATH`. In a project with both kinds
+of build file `jg` runs Maven, but jdtls imports it as a Gradle build. Quotes group words as in a shell
+(`-Dexec.args="a b"`), and nothing else is expanded. The goals run at the top of the project, after a warning about its
+unsaved files; for one module add `-pl <module> -am` (Maven) or name the task `:<module>:test` (Gradle). Your `JAVA_HOME`
+and `~/.m2/settings.xml` are used as they are, so a goal which compiles a newer Java than `JAVA_HOME` fails as it does
+in a terminal. Running and testing with `jr`, `jt` and `jd` does not go through Maven or Gradle. `.env` files are not
+loaded, neither for goals nor for runs.
+
+In a Maven project jdtls compiles into the same `target/classes`, also a file with errors. Maven takes these classes as
+up to date, so **a goal can succeed on code which does not compile**. Run `clean` first when the result counts:
+`clean package`, `clean test`.
 
 ### Limits
 
@@ -153,7 +171,8 @@ through Maven or Gradle. `.env` files are not loaded, neither for goals nor for 
 - An extraction which jdtls refuses (a read-only file, for example) says nothing.
 - A library class restored from a session stays empty until `:edit`.
 
-A new build tool or jdtls add-on is one more entry in a list in `lua/plugins/java/Container.lua`.
+A new build tool or jdtls add-on is one more entry in a list in `lua/plugins/java/Container.lua`; an add-on from Mason
+also needs one in `lua/plugins/mason_lspconfig/utils/servers.lua`, to be installed by itself.
 
 ## Sessions
 
