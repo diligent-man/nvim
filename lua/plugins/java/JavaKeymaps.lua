@@ -1,13 +1,14 @@
 --[[
 The Java keys. Those which need the server are set in a Java file when jdtls attaches, and only there. Those of a debug
-session work everywhere, since it is stepped through from the program's terminal and the panel too; so do the goals,
-which need no server and are wanted beside a build file.
+session work everywhere, since it is stepped through from the program's terminal and the panel too; so does the key of
+the Run window, and so do the goals, which need no server and are wanted beside a build file.
 ]]
 
 ---@class JavaKeymaps
 ---@field editor Editor
 ---@field runner JavaRunner
 ---@field session DebugSession
+---@field run_window RunWindow
 ---@field goals GoalRunner
 ---@field project_root ProjectRoot
 local JavaKeymaps = {}
@@ -21,6 +22,7 @@ function JavaKeymaps.new(deps)
         editor = deps.editor,
         runner = deps.runner,
         session = deps.session,
+        run_window = deps.run_window,
         goals = deps.goals,
         project_root = deps.project_root,
     }, JavaKeymaps)
@@ -97,6 +99,12 @@ function JavaKeymaps:global_keys()
     vim.keymap.set("n", "<leader>jg", function()
         self:run_goals()
     end, { desc = "Run goals" })
+
+    -- IntelliJ's key. In terminal mode too: it is typed where the program reads its input. In insert mode <A-2> takes
+    -- the third completion
+    vim.keymap.set({ "n", "t" }, "<M-2>", function()
+        self.run_window:toggle()
+    end, { desc = "Run window" })
 
     for _, debug in ipairs({
         { "db", "toggle_breakpoint", "Breakpoint" },

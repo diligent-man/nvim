@@ -48,16 +48,22 @@ local jdtls = {
                 },
             },
             config = function()
-                -- the panel opens with the program's output, and only when asked for otherwise
-                require("dap-view").setup({ auto_toggle = "open_term" })
+                -- The panel opens only when asked for. The output of a Java program is in the Run window, not in it
+                require("dap-view").setup({
+                    auto_toggle = "open_term",
+                    windows = { terminal = { hide = { "java" } } },
+                })
 
-                -- a run without the debugger never gets to the step at which the panel opens the program's output
-                require("dap").listeners.after.launch["java-output"] = function(session)
-                    if session.config.type == "java" and session.config.noDebug then
-                        local console = require("dap-view.console.view")
-                        console.setup_term_buf()
-                        console.open_term_buf_win()
-                        console.switch_term_buf()
+                require("dap").listeners.before.initialize["java-command"] = function(session)
+                    if session.config.type == "java" then
+                        require("plugins.java.Container").get().command:watch(session)
+                    end
+                end
+
+                require("dap").listeners.after.launch["java-output"] = function(session, failed)
+                    -- a launch which failed has no program; an attached one has no terminal
+                    if not failed and session.config.type == "java" and session.term_buf then
+                        require("plugins.java.Container").get().run_window:show(session)
                     end
                 end
             end,

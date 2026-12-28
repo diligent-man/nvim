@@ -10,13 +10,11 @@ and knows their classpath.
 ---@field readiness Readiness
 ---@field client fun(): vim.lsp.Client|nil the Java server of the current buffer
 ---@field notify fun(message: string, level?: integer)
----@field pending {client: integer, number: integer}|nil the lookup of main classes which has not answered yet
----@field lookups integer how many were started
+---@field warn fun(message: string) for what the user asked and the file can't do
+---@field last? {client: vim.lsp.Client, main: table} the main class which was run last, and its server
 local JavaRunner = {
     TESTS = { method = "test_nearest_method", class = "test_class" },
-    -- when to say that it takes long, and when to stop waiting: nvim-jdtls never answers after an error
-    SLOW_MS = 1000,
-    GIVE_UP_MS = 60000,
+    PREVIEW = "org.eclipse.jdt.core.compiler.problem.enablePreviewFeatures",
 }
 
 JavaRunner.__index = JavaRunner
@@ -31,7 +29,7 @@ function JavaRunner.new(deps)
         readiness = deps.readiness,
         client = deps.client,
         notify = deps.notify,
-        lookups = 0,
+        warn = deps.warn,
     }, JavaRunner)
 end
 
@@ -71,7 +69,37 @@ function JavaRunner:runnable()
     end
 end
 
---- The main class of the project, asked for if there are several
+---@param client vim.lsp.Client
+---@param command string of jdtls or one of its add-ons
+---@param arguments any
+---@param done fun(result: any) not called after an error, which is shown
+---@return void
+function JavaRunner:ask(client, command, arguments, done)
+    client:request("workspace/executeCommand", { command = command, arguments = arguments }, function(failed, result)
+        if failed then
+            self.notify("can't run: " .. failed.message, vim.log.levels.ERROR)
+        else
+            done(result)
+        end
+    end)
+end
+
+---@param mains {mainClass: string, projectName: string, filePath: string}[] those of the whole project
+---@param file string
+---@return {mainClass: string, projectName: string, filePath: string}[] those which are in the file
+function JavaRunner:in_file(mains, file)
+    local function real(path)
+        return vim.uv.fs_realpath(path) or vim.fs.normalize(path)
+    end
+
+    local wanted = real(file)
+
+    return vim.tbl_filter(function(main)
+        return main.filePath ~= nil and real(main.filePath) == wanted
+    end, mains or {})
+end
+
+--- The main class of the current file, asked for if it has several
 ---@param debug? boolean whether breakpoints stop it
 ---@return void
 function JavaRunner:main(debug)
@@ -81,56 +109,68 @@ function JavaRunner:main(debug)
         return
     end
 
-    if self.pending and self.pending.client == client.id then
-        self.notify("still looking for main classes")
-        return
-    end
+    local file = vim.api.nvim_buf_get_name(0)
 
-    self.lookups = self.lookups + 1
-    local number = self.lookups
-    self.pending = { client = client.id, number = number }
+    self:ask(client, "vscode.java.resolveMainClass", nil, function(mains)
+        local found = self:in_file(mains, file)
 
-    --- After a while, if this lookup is still the one which is waited for
-    local function later(delay, action)
-        vim.defer_fn(function()
-            if self.pending and self.pending.number == number then
-                action()
-            end
-        end, delay)
-    end
-
-    later(self.SLOW_MS, function()
-        self.notify("looking for main classes")
-    end)
-    later(self.GIVE_UP_MS, function()
-        self.pending = nil
-    end)
-
-    local overrides = { config_overrides = not debug and { noDebug = true } or nil }
-
-    self.jdtls_dap().fetch_main_configs(overrides, function(configs)
-        if self.pending and self.pending.number == number then
-            self.pending = nil -- not that of a lookup which was started after this one was given up
-        end
-
-        if #configs == 0 then
-            self.notify("No main class found", vim.log.levels.WARN)
+        if #found == 0 then
+            self.warn("no main class in " .. vim.fs.basename(file))
             return
         end
 
-        -- they come in the order the server answers: the same number has to mean the same class
-        table.sort(configs, function(a, b)
-            return a.name < b.name
-        end)
-
-        self.pick().pick_if_many(configs, "Main class: ", function(config)
-            return config.name
-        end, function(config)
-            if config then
-                self.dap().run(config)
+        self.pick().pick_if_many(found, "Main class: ", function(main)
+            return main.mainClass
+        end, function(main)
+            if main then
+                self:launch(client, main, debug)
             end
         end)
     end)
+end
+
+--- nvim-dap's adapter adds the Java and the classpath. It asks for this one classpath only: nvim-jdtls' list of all main
+--- classes asks for all at once, of which some fail on the first run of a server
+---@param client vim.lsp.Client
+---@param main {mainClass: string, projectName: string}
+---@param debug? boolean
+---@return void
+function JavaRunner:launch(client, main, debug)
+    self.last = { client = client, main = main }
+
+    local settings = vim.json.encode({
+        className = main.mainClass,
+        projectName = main.projectName,
+        inheritedOptions = true,
+        expectedOptions = { [self.PREVIEW] = "enabled" },
+    })
+
+    self:ask(client, "vscode.java.checkProjectSettings", settings, function(preview)
+        self.dap().run({
+            type = "java",
+            request = "launch",
+            name = main.mainClass,
+            mainClass = main.mainClass,
+            projectName = main.projectName,
+            cwd = client.config.root_dir,
+            console = "integratedTerminal",
+            noDebug = not debug or nil,
+            vmArgs = preview == true and "--enable-preview" or nil,
+        })
+    end)
+end
+
+--- The main class which was run last, once more. From any window, so it is the server of that run which is asked
+---@param debug boolean whether breakpoints stop it
+---@return void
+function JavaRunner:again(debug)
+    local last = self.last
+
+    if not last or last.client:is_stopped() then
+        self.warn("run it from its file: there is no Java server to run it again")
+    elseif self:is_saved(last.client) then
+        self:launch(last.client, last.main, debug)
+    end
 end
 
 ---@param scope "method"|"class" the test at or above the cursor, or all of the class

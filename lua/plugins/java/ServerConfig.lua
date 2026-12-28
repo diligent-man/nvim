@@ -115,6 +115,7 @@ function ServerConfig:build(root)
 
     return {
         name = "jdtls",
+        filetypes = { "java" }, -- vim.lsp.start() needs none, the status line finds a buffer's server by them
         cmd = self:command(data),
         root_dir = root,
         settings = settings,

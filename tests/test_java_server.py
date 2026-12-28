@@ -3,7 +3,7 @@ import os
 import time
 
 from drive import ESC, HOME, Nvim, workdir
-from java_helpers import fake_jdtls, java_project, jdtls_clients, lombok_jar, wait_ready
+from java_helpers import fake_jdtls, java_project, jdtls_clients, lombok_jar, starting_jdtls, wait_ready
 from test_lsp import BUFFER_SETUP
 
 MAIN = """public class Main {
@@ -743,3 +743,11 @@ def test_class_file_buffer_without_server_returns():
         assert nvim.lua("return 1") == 1
         said = nvim.messages()
         assert "no server has this class" in said and "Must have" not in said, said
+
+
+def test_the_status_line_names_the_java_server():
+    with starting_jdtls(), Nvim("Main.java", cwd=java_project("java-statusline", {"Main.java": "class Main {}\n"})) as nvim:
+        nvim.wait_for("return #vim.lsp.get_clients({ bufnr = 0, name = 'jdtls' }) == 1", 30)
+        line = "return vim.api.nvim_eval_statusline(vim.o.statusline, {}).str"
+        time.sleep(3)  # the line is redrawn now and then
+        assert "No Active Lsp" not in nvim.lua(line), nvim.lua(line)

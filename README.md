@@ -126,7 +126,7 @@ In a Java file, once jdtls is attached:
 | `<leader>jv` / `jc` / `jm` | extract variable / constant / method (also on a selection) |
 | `gbf` | format the file or the selection |
 | `<leader>ju` | reload the project after a build file changed |
-| `<leader>jr` | run the main class |
+| `<leader>jr` | run the main class of the current file; a warning if it has none |
 | `<leader>jt` / `jT` | run the test method / class |
 | `<leader>jd` / `jD` | debug the test method / class |
 
@@ -136,11 +136,20 @@ After the first Java file, everywhere:
 |---|---|
 | `<leader>jg` | run Maven or Gradle goals in a split (also from a `pom.xml` or a build file, once a Java or Spring configuration file was opened) |
 | `<leader>db` / `dB` | breakpoint / conditional breakpoint |
-| `<leader>dc` | continue; in a Java file without a session, debug the main class |
+| `<leader>dc` | continue; in a Java file without a session, debug its main class |
 | `<leader>dn` / `di` / `do` | step over / into / out |
-| `<leader>dt` | stop |
+| `<leader>dt` | stop the program and its debug session |
 | `<leader>du` | show or hide the debug panel |
+| `<M-2>` | show or hide the Run window |
 | `<leader>da` | attach to a program which listens on port 5005 |
+
+### Run window
+
+A run or debug of a main class (`jr`, `dc`) opens the Run window at the bottom, as in IntelliJ: the command the program
+was started with, in grey, and its output, under `[Rerun]`, `[Debug]` and `[Stop]` to click. `<M-2>` (Alt+2) hides and
+shows it, also while you type input for the program; the output stays until the next run. `[Rerun]` and `[Debug]` end
+the program first if it still runs. Some terminals use Alt+2 themselves: GNOME Terminal switches to its second tab when
+more than one is open. Test runs and `jg` goals do not show in this window.
 
 ### Spring Boot
 
@@ -172,6 +181,8 @@ until the project is compiled again (`<leader>jg` `compile`).
 - Stepping into a JDK method shows no source.
 - An extraction which jdtls refuses (a read-only file, for example) says nothing.
 - A library class restored from a session stays empty until `:edit`.
+- After a pom's source folder changes, an open file can keep a warning such as "is not on the classpath": close it
+  (`:bw`) and open it again.
 
 A new build tool or jdtls add-on is one more entry in a list in `lua/plugins/java/Container.lua`; an add-on from Mason
 also needs one in `lua/plugins/mason_lspconfig/utils/servers.lua`, to be installed by itself.

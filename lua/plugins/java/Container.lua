@@ -13,6 +13,8 @@ local built
 ---@field classes LibraryClass
 ---@field spring SpringBoot
 ---@field goals GoalRunner
+---@field run_window RunWindow
+---@field command RunCommand
 
 ---@return JavaSupport
 local function build()
@@ -120,6 +122,10 @@ local function build()
         return require("dap")
     end
 
+    local function warn(message)
+        require("utils.Notifier").Notifier.new():notify("[java] " .. message, "WARN")
+    end
+
     local runner = require("plugins.java.JavaRunner").JavaRunner.new({
         jdtls_dap = function()
             return require("jdtls.dap")
@@ -133,6 +139,14 @@ local function build()
             return vim.lsp.get_clients({ bufnr = 0, name = "jdtls" })[1]
         end,
         notify = notify,
+        warn = warn,
+    })
+
+    local run_window = require("plugins.java.RunWindow").RunWindow.new({
+        runner = runner,
+        dap = dap,
+        handler = "v:lua.require'plugins.java.Container'.click_run_window",
+        warn = warn,
     })
 
     local goals = require("plugins.java.GoalRunner").GoalRunner.new({
@@ -169,12 +183,14 @@ local function build()
             notify = notify,
         }),
         runner = runner,
+        run_window = run_window,
         session = require("plugins.java.DebugSession").DebugSession.new({
             dap = dap,
             panel = function()
                 return require("dap-view")
             end,
             runner = runner,
+            run_window = run_window,
             input = vim.fn.input,
             notify = notify,
         }),
@@ -275,6 +291,8 @@ local function build()
         classes = classes,
         spring = spring,
         goals = goals,
+        run_window = run_window,
+        command = require("plugins.java.RunCommand").RunCommand.new(),
     }
 end
 
@@ -285,6 +303,14 @@ local function get()
     return built
 end
 
+--- A click on a button of the Run window's bar, which can only name a function
+---@param button integer
+---@return void
+local function click_run_window(button)
+    get().run_window:click(button)
+end
+
 return {
     get = get,
+    click_run_window = click_run_window,
 }

@@ -6,6 +6,7 @@ Controls a debug session: breakpoints, stepping, and attaching to a program whic
 ---@field dap fun(): table
 ---@field panel fun(): table nvim-dap-view
 ---@field runner JavaRunner
+---@field run_window RunWindow
 ---@field input fun(prompt: string): string
 ---@field notify fun(message: string, level?: integer)
 local DebugSession = {
@@ -22,6 +23,7 @@ function DebugSession.new(deps)
         dap = deps.dap,
         panel = deps.panel,
         runner = deps.runner,
+        run_window = deps.run_window,
         input = deps.input,
         notify = deps.notify,
     }, DebugSession)
@@ -76,9 +78,12 @@ function DebugSession:step_out()
     self.dap().step_out()
 end
 
+--- Also ends a program which was launched here: see RunWindow:kill. One which was attached to is left to nvim-dap
 ---@return void
 function DebugSession:terminate()
-    self.dap().terminate()
+    local dap = self.dap()
+    self.run_window:kill(dap.session())
+    dap.terminate()
 end
 
 ---@return void
