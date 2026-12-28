@@ -29,6 +29,7 @@ Needed by a feature:
 | `xdg-open` | the dashboard links and `.` in the file tree |
 | Node.js 22 or newer (pnpm optional) | the Claude chat (`<leader>a`, agentic.nvim). Its agent program, `claude-agent-acp`, is installed in the background at startup when the command is missing. So is the program for pasting images (`wl-clipboard`, or `xclip` under X11): the system package manager runs through `pkexec`, which asks for your password |
 | `curl`, `tar`, `sha256sum`, `python3`, `flock` and a JDK 25 or newer | `scripts/install_jdtls.sh`, which the config runs in the background at startup when the `jdtls` command is missing, so the JDK must exist before the first start. Set `JDTLS_JAVA_HOME` if the JDK is not under `/usr/lib/jvm`, `/opt/java` or `~/.sdkman` |
+| JDKs under `/usr/lib/jvm`, one of them 25 or newer; `curl` and `sha256sum` | [Java](#java): jdtls and the Spring Boot server run on the newest JDK; `curl` fetches Lombok if `~/.m2` has none |
 | `bwrap` (bubblewrap) and `python3` | the tests in `tests/` |
 
 Language servers and formatters are installed by Mason (lua_ls, stylua, pyright, clangd, bashls,
@@ -75,6 +76,76 @@ on `PATH` yourself); two editors on one Java project share jdtls's data folder, 
 
 `<Space>` is the leader and which-key shows the keys that follow it. A printable cheat sheet is in
 `misc/cheat_sheet` (`generate.py` builds the PDF and PNGs).
+
+## Java
+
+jdtls runs one server per project, started by [nvim-jdtls](https://github.com/mfussenegger/nvim-jdtls), with Lombok,
+a debugger, a test runner and, in Spring Boot projects, the Spring server. The debugger, test and Spring add-ons are
+Mason packages which the config installs when they are missing; restart Neovim afterwards. By hand:
+
+```vim
+:MasonInstall java-debug-adapter@0.59.0 java-test@0.47.0 vscode-spring-boot-tools@2.2.0
+```
+
+### The project
+
+The folder jdtls works on, searching upward and never above the first `.git`:
+
+- Maven: from the nearest `pom.xml` along the `<module>` lists, up to the build which takes it in.
+- Gradle: the outermost folder with `settings.gradle*` or `build.gradle*`.
+- Neither: the folder with `.classpath` or `.project`, else the file's own folder.
+
+No files are added to your projects. jdtls keeps its data in `~/.cache/jdtls/<folder name>-<digest>/`, its log is
+`data/.metadata/.log` there, and deleting the folder starts afresh. A second Neovim on the same project uses
+`...-2`: it imports again and may take as much memory again (up to 4 GB per project).
+
+A new file gets completion and errors after you first save it. Nothing is run or debugged while a file of the project
+is unsaved, since jdtls compiles the files on disk. Formatting happens only on `gbf`: 4 spaces and 120 columns
+(`misc/java/eclipse-format.xml`), and a project's `.editorconfig` wins.
+
+### Keys
+
+In a Java file, once jdtls is attached:
+
+| Key | Action |
+|---|---|
+| `<leader>jo` | organize imports |
+| `<leader>jv` / `jc` / `jm` | extract variable / constant / method (also on a selection) |
+| `gbf` | format the file or the selection |
+| `<leader>ju` | reload the project after a build file changed |
+| `<leader>jr` | run the main class |
+| `<leader>jt` / `jT` | run the test method / class |
+| `<leader>jd` / `jD` | debug the test method / class |
+| `<leader>jg` | run Maven or Gradle goals in a split |
+
+After the first Java file, everywhere:
+
+| Key | Action |
+|---|---|
+| `<leader>db` / `dB` | breakpoint / conditional breakpoint |
+| `<leader>dc` | continue; in a Java file without a session, debug the main class |
+| `<leader>dn` / `di` / `do` | step over / into / out |
+| `<leader>dt` | stop |
+| `<leader>du` | show or hide the debug panel |
+| `<leader>da` | attach to a program which listens on port 5005 |
+
+### Maven and Gradle
+
+`<leader>jg` uses the project's `mvnw` or `gradlew`, else `mvn` or `gradle` on `PATH`; a project with both kinds of
+build file runs Maven. Your `JAVA_HOME` and `~/.m2/settings.xml` are used as they are, so a goal which compiles a
+newer Java than `JAVA_HOME` fails as it does in a terminal. Running and testing with `jr`, `jt` and `jd` does not go
+through Maven or Gradle. `.env` files are not loaded, neither for goals nor for runs.
+
+### Limits
+
+- Organize imports does not offer `java.awt.List` or the JDK's internal packages.
+- `jr` while the same class is running or being debugged replaces that session.
+- A program with compile errors is started anyway, and fails where the error is.
+- Stepping into a JDK method shows no source.
+- An extraction which jdtls refuses (a read-only file, for example) says nothing.
+- A library class restored from a session stays empty until `:edit`.
+
+A new build tool or jdtls add-on is one more entry in a list in `lua/plugins/java/Container.lua`.
 
 ## Sessions
 
