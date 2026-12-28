@@ -10,7 +10,10 @@ server can't start; without the rest it runs with less.
 ---@field providers table[] each with missing(), see MasonBundle.lua
 ---@field notify fun(message: string, level?: integer)
 ---@field said table<string, boolean>
-local Preflight = {}
+local Preflight = {
+    -- what is left of an 80 column terminal's command line behind "[java] "
+    LINE = 61,
+}
 
 Preflight.__index = Preflight
 
@@ -71,7 +74,13 @@ function Preflight:check_packages()
 
     if #missing > 0 then
         local packages = table.concat(missing, " ")
-        self:say(packages, "run :MasonInstall " .. packages)
+        local line = "run :MasonInstall " .. packages
+
+        if #line > self.LINE then
+            line = #missing .. ' Mason packages missing: see "Java" in the README'
+        end
+
+        self:say(packages, line)
     end
 end
 

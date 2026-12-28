@@ -1,0 +1,64 @@
+--[[
+Says where the Spring Boot language server runs, and with which Java. spring-boot.nvim starts it; this changes what it
+does not do right here: it takes the repository for the project, and the shell's Java, which is too old for the server.
+]]
+
+---@class SpringBoot
+---@field project_root ProjectRoot
+---@field jdks JdkCatalog
+---@field server JdtServer
+---@field boot {gate: fun(bufnr: integer, on_dir: fun()), has_dependency: fun(root: string): boolean}
+local SpringBoot = {}
+
+SpringBoot.__index = SpringBoot
+
+---@param deps table the fields above
+---@return SpringBoot
+function SpringBoot.new(deps)
+    return setmetatable({
+        project_root = deps.project_root,
+        jdks = deps.jdks,
+        server = deps.server,
+        boot = deps.boot,
+    }, SpringBoot)
+end
+
+---@return table the options of spring-boot.nvim
+function SpringBoot:opts()
+    local latest = self.jdks:latest()
+
+    return {
+        java_cmd = latest and vim.fs.joinpath(latest.home, "bin", "java") or nil,
+        server = {
+            root_dir = function(bufnr, on_dir)
+                self:root_dir(bufnr, on_dir)
+            end,
+        },
+    }
+end
+
+--- For a Spring Boot project only. A configuration file opened before any Java file starts jdtls for the project too:
+--- the Spring server learns the classpath from it
+---@param bufnr integer
+---@param on_dir fun(root: string) not called where the server has nothing to do
+---@return void
+function SpringBoot:root_dir(bufnr, on_dir)
+    -- the plugin's own gate: the server is there, and a yaml or properties file is one of Spring's
+    self.boot.gate(bufnr, function()
+        local root = self.project_root:find(vim.api.nvim_buf_get_name(bufnr))
+
+        if not self.boot.has_dependency(root) then
+            return
+        end
+
+        if vim.bo[bufnr].filetype ~= "java" then
+            self.server:start(bufnr, { attach = false, root = root })
+        end
+
+        on_dir(root)
+    end)
+end
+
+return {
+    SpringBoot = SpringBoot,
+}

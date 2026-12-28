@@ -103,6 +103,15 @@ local servers = {
         opts = { filetypes = { "java" }, root_markers = {} },
     },
 
+    -- Spring Boot's language server and its jdtls jars (plugins/java): spring-boot.nvim starts the server
+    ["vscode-spring-boot-tools"] = {
+        version = "2.2.0",
+        doc = "https://github.com/spring-projects/sts4",
+        default_cfg = nil,
+        install_method = "mason",
+        opts = { filetypes = { "java" }, root_markers = {} },
+    },
+
     ["jdtls"] = {
         version = "v1.64.0",
         doc = "https://projects.eclipse.org/projects/eclipse.jdt.ls",

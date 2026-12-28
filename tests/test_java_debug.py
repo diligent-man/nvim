@@ -41,6 +41,9 @@ def stopped_at(nvim: Nvim, line: int, timeout: float = 60):
     nvim.wait_for(f"return (function() {SESSION_LINE} end)() == {line}", timeout)
 
 
+SAID = "vim.api.nvim_exec2('messages', { output = true }).output"
+
+
 def session_ended(nvim: Nvim):
     nvim.wait_for("return require('dap').session() == nil", 60)
 
@@ -152,11 +155,11 @@ def test_nothing_to_run():
     source = "public class Main {\n    static int one() {\n        return 1;\n    }\n}\n"
 
     with java_editor("java-nothing", {"Main.java": source}, "Main.java", junit_jars()) as nvim:
-        press_at(nvim, 3, " jr", wait=10)
-        assert "No main class found" in nvim.messages(), nvim.messages()
-        before = nvim.messages()
-        press_at(nvim, 3, " jt", wait=10)
-        assert nvim.messages() != before, "nothing was said"
+        press_at(nvim, 3, " jr")
+        nvim.wait_for(f"return {SAID}:find('No main class found', 1, true) ~= nil", 60)
+        before = len(nvim.messages())
+        press_at(nvim, 3, " jt")
+        nvim.wait_for(f"return #{SAID} > {before}", 60)
         assert "stack traceback" not in nvim.messages(), nvim.messages()
 
 

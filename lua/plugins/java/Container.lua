@@ -11,6 +11,7 @@ local built
 ---@field readiness Readiness
 ---@field messages ServerMessages
 ---@field classes LibraryClass
+---@field spring SpringBoot
 
 ---@return JavaSupport
 local function build()
@@ -100,6 +101,15 @@ local function build()
             },
         }),
     }
+
+    table.insert(
+        providers,
+        require("plugins.java.SpringBundle").SpringBundle.new({
+            extensions = function()
+                return require("spring_boot").java_extensions()
+            end,
+        })
+    )
 
     local ffi = require("ffi")
     pcall(ffi.cdef, "int flock(int fd, int operation);")
@@ -212,7 +222,28 @@ local function build()
         end,
     })
 
-    return { server = server, config = config, readiness = readiness, messages = messages, classes = classes }
+    local spring = require("plugins.java.SpringBoot").SpringBoot.new({
+        project_root = project_root,
+        jdks = jdks,
+        server = server,
+        boot = {
+            gate = function(bufnr, on_dir)
+                require("spring_boot.launch").root_dir(bufnr, on_dir)
+            end,
+            has_dependency = function(root)
+                return require("spring_boot.util").has_spring_boot_dependency(root)
+            end,
+        },
+    })
+
+    return {
+        server = server,
+        config = config,
+        readiness = readiness,
+        messages = messages,
+        classes = classes,
+        spring = spring,
+    }
 end
 
 --- The wired objects, built on first use

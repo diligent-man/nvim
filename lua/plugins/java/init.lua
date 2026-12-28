@@ -1,6 +1,21 @@
 -- Java: jdtls started by nvim-jdtls, one server per project. The classes beside this file do the work; Container.lua
 -- wires them together
-return {
+-- Spring Boot's language server, for Java, application.yml and application.properties
+local spring_boot = {
+    "JavaHello/spring-boot.nvim",
+
+    commit = "9880be48170a21d97444b1eba75853fd3bad33c3",
+    pin = true,
+
+    ft = { "java", "yaml", "jproperties" },
+    dependencies = { "mason-org/mason.nvim" },
+
+    config = function()
+        require("spring_boot").setup(require("plugins.java.Container").get().spring:opts())
+    end,
+}
+
+local jdtls = {
     "mfussenegger/nvim-jdtls",
 
     -- the newest release tag is far behind, so pin the commit
@@ -12,6 +27,7 @@ return {
     dependencies = {
         "mason-org/mason.nvim",
         "saghen/blink.cmp",
+        "JavaHello/spring-boot.nvim", -- its commands have to be there before jdtls imports a Spring project
         {
             "mfussenegger/nvim-dap",
             branch = "master",
@@ -61,3 +77,5 @@ return {
         java.server:setup()
     end,
 }
+
+return { jdtls, spring_boot }

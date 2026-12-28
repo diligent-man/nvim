@@ -618,14 +618,27 @@ def test_preflight_names_each_missing_part():
             local first = preflight:check()
             local count = #said
             preflight:check()
-            return { first = first, count = count, again = #said, said = said, downloads = downloads }
+
+            local many = {}
+            Preflight.new({
+                has_command = function() return true end,
+                jdks = { list = function() return { 1 } end },
+                lombok = { jar = function() return "x" end },
+                providers = { { missing = function()
+                    return { "java-debug-adapter@0.59.0", "java-test@0.47.0", "vscode-spring-boot-tools@2.2.0" }
+                end } },
+                notify = function(message) table.insert(many, message) end,
+            }):check()
+
+            return { first = first, count = count, again = #said, said = said, downloads = downloads, many = many }
         """)
 
     assert result["first"] is False and result["count"] == result["again"] == 4, result
     assert result["downloads"] == 1, result
     # one line also in an 80 column terminal, or Neovim waits for a key
-    # (80 columns leave 68 for a message)
-    assert all(len("[java] " + line) <= 68 for line in result["said"] if "MasonInstall" in line), result["said"]
+    # (80 columns leave 68 for a message), also with more packages than one line can name
+    assert all(len("[java] " + line) <= 68 for line in result["said"] if "Mason" in line), result["said"]
+    assert result["many"] == ['3 Mason packages missing: see "Java" in the README'], result["many"]
     said = "\n".join(result["said"])
     for part in ("scripts/install_jdtls.sh", ":MasonInstall java-debug-adapter@0.59.0 java-test@0.47.0", "Lombok", "/nowhere"):
         assert part in said, (part, said)
