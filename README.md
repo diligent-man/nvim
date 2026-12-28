@@ -98,8 +98,8 @@ The folder jdtls works on, searching upward and never above the first `.git`:
 - Neither: the folder with `.classpath` or `.project`, else the file's own folder.
 
 Opening a Java file, or an `application*.yml` / `.properties` of a Spring Boot project, imports the project: Maven or
-Gradle dependencies are downloaded, and a Gradle project's build scripts run, so open only projects you would build. The first import takes a while; until it is done `jr`, `jt` and
-`jd` say "jdtls is still starting".
+Gradle dependencies are downloaded, and a Gradle project's build scripts run, so open only projects you would build.
+The first import takes a while; until it is done `jr`, `jt` and `jd` say "jdtls is still starting".
 
 jdtls writes no `.project`, `.classpath` or `.settings` into your projects, but it does compile them: a Maven project
 gets `target/`, a Gradle project `bin/` and `.gradle/`. Keep these in the project's `.gitignore`. jdtls keeps its own
@@ -151,12 +151,12 @@ switched off.
 
 ### Maven and Gradle
 
-`<leader>jg` uses the project's `mvnw` or `gradlew`, else `mvn` or `gradle` on `PATH`. In a project with both kinds
-of build file `jg` runs Maven, but jdtls imports it as a Gradle build. Quotes group words as in a shell
-(`-Dexec.args="a b"`), and nothing else is expanded. The goals run at the top of the project, after a warning about its
-unsaved files; for one module add `-pl <module> -am` (Maven) or name the task `:<module>:test` (Gradle). Your `JAVA_HOME`
-and `~/.m2/settings.xml` are used as they are, so a goal which compiles a newer Java than `JAVA_HOME` fails as it does
-in a terminal. Running and testing with `jr`, `jt` and `jd` does not go through Maven or Gradle. `.env` files are not
+`<leader>jg` uses the project's `mvnw` or `gradlew`, else `mvn` or `gradle` on `PATH`. In a project with both kinds of
+build file `jg` runs Maven, but jdtls imports it as a Gradle build. Quotes group words as in a shell (`-Dexec.args="a
+b"`), and nothing else is expanded. The goals run at the top of the project, after a warning about its unsaved files;
+for one module add `-pl <module> -am` (Maven) or name the task `:<module>:test` (Gradle). Your `JAVA_HOME` and
+`~/.m2/settings.xml` are used as they are, so a goal which compiles a newer Java than `JAVA_HOME` fails as it does in
+a terminal. Running and testing with `jr`, `jt` and `jd` does not go through Maven or Gradle. `.env` files are not
 loaded, neither for goals nor for runs.
 
 In a Maven project jdtls compiles into the same `target/classes`, also a file with errors. Maven takes these classes as
