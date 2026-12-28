@@ -231,10 +231,16 @@ def test_each_lookup_of_main_classes_has_its_own_timer():
             runner:main() -- never answered
             vim.wait(400) -- the first one's time is up, not the second's
             runner:main()
-            return #asked
+            local lookups = #asked
+            runner.GIVE_UP_MS = 60000
+            vim.wait(400) -- the second is given up
+            runner:main()
+            asked[2]({ { name = "a" } }) -- and answers after all, while the third is out
+            runner:main()
+            return { lookups, #asked }
         """)
 
-    assert started == 2, started
+    assert started == [2, 3], started
 
 
 def test_run_and_debug_a_test_method():

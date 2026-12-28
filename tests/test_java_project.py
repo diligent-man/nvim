@@ -296,6 +296,7 @@ def test_goal_runner():
         end
         local function goals(tools, missing)
             return require("plugins.java.GoalRunner").GoalRunner.new({
+                project_root = { find = function(_, name) return name:find("Mine") and "/p" or "/other" end },
                 has_command = function() return not missing end,
                 tools = tools,
                 input = function(prompt) asked = asked + 1; _G.prompt = prompt; return answer end,
@@ -313,6 +314,7 @@ def test_goal_runner():
         both:run("/p")
         require("plugins.java.GoalRunner").GoalRunner.new({
             tools = { tool("Maven", true) },
+            project_root = { find = function() return "/p" end },
             has_command = function() return true end,
             input = function() error("Keyboard interrupt") end, -- <C-c> at the prompt
             terminal = function() table.insert(started, "interrupted") end,
@@ -332,8 +334,20 @@ def test_goal_runner():
         answer = 'clean "test'
         both:run("/p") -- a quote which is not closed
 
-        return { command = command, started = started, asked = prompts, said = said, nothing = nothing, prompt = _G.prompt,
-                 split = both:split(" a\tb  "), quoted = quoted, asked_without_tool = asked_without_tool }
+        -- the build lists modules which lie beside its folder: theirs are its files too
+        for _, name in ipairs({ "/beside/module/Mine.java", "/p/Theirs.java" }) do
+            local buf = vim.fn.bufadd(name)
+            vim.fn.bufload(buf)
+            vim.bo[buf].buflisted = true
+            vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "changed" })
+        end
+        local first_said = said
+        said = {}
+        goals({ tool("Maven", true) }):report_unsaved("/p")
+        local unsaved = said
+
+        return { command = command, started = started, asked = prompts, first_said = first_said, nothing = nothing, prompt = _G.prompt,
+                 split = both:split(" a\tb  "), quoted = quoted, asked_without_tool = asked_without_tool, unsaved = unsaved }
     """)
 
     assert result["command"] == ["Gradle", "/p"] and result["nothing"] == "nil", result
@@ -341,8 +355,10 @@ def test_goal_runner():
     assert result["asked"] == 3 and result["prompt"] == "Goals: " and result["split"] == ["a", "b"], result
     assert result["quoted"] == ["clean", "-Dexec.args=a b", '-Dx=c "d"', "ef", ""], result["quoted"]
     assert result["asked_without_tool"] == 0, result
+    assert result["unsaved"] == ["not saved: Mine.java"], result["unsaved"]
     expected = ("Maven or Gradle", "mvn is not on PATH", "quote")
-    assert len(result["said"]) == 3 and all(part in line for part, line in zip(expected, result["said"])), result["said"]
+    said = result["first_said"]
+    assert len(said) == 3 and all(part in line for part, line in zip(expected, said)), said
 
 
 def test_goals_run_the_wrapper():
@@ -389,6 +405,18 @@ def test_goals_run_the_wrapper():
             nvim.send("verify\r", wait=3)
             nvim.wait_for(f"return vim.uv.fs_stat([==[{log}]==]) ~= nil", 20)
             assert "not saved: A.java" in nvim.messages(), nvim.messages()
+
+            # typed ahead after the goals: commands for the editor, not text
+            nvim.send(":only\r", wait=1)
+            nvim.send(f":edit {project}/src/A.java\r", wait=1)
+            nvim.send(":edit!\r", wait=1)  # without the line added above
+            nvim.send(" jg")
+            nvim.send("clean\roHELLO\x1b", wait=3)
+            assert nvim.lua("return vim.api.nvim_buf_get_lines(0, 0, -1, false)") == ["class A {}", "HELLO"]
+            os.remove(log)
+            nvim.send(":edit!\r", wait=1)
+            nvim.send(" jg")
+            nvim.send("verify\r", wait=3)
     finally:
         os.environ.pop("JAVA_HOME") if before is None else os.environ.update(JAVA_HOME=before)
 

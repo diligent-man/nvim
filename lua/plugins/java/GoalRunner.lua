@@ -5,6 +5,7 @@ settings, in a split below.
 
 ---@class GoalRunner
 ---@field tools BuildTool[] the first which builds the project runs
+---@field project_root ProjectRoot
 ---@field has_command fun(name: string): boolean
 ---@field input fun(prompt: string): string
 ---@field terminal fun(argv: string[], cwd: string)
@@ -18,6 +19,7 @@ GoalRunner.__index = GoalRunner
 function GoalRunner.new(deps)
     return setmetatable({
         tools = deps.tools,
+        project_root = deps.project_root,
         has_command = deps.has_command,
         input = deps.input,
         terminal = deps.terminal,
@@ -66,7 +68,8 @@ function GoalRunner:split(text)
     return words, quote
 end
 
---- The build reads the files on disk
+--- The build reads the files on disk. A file is the build's if its project is, wherever it lies: a build can list
+--- modules which are beside its folder
 ---@param root string
 ---@return void
 function GoalRunner:report_unsaved(root)
@@ -75,7 +78,12 @@ function GoalRunner:report_unsaved(root)
     for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
         local name = vim.api.nvim_buf_get_name(bufnr)
 
-        if vim.bo[bufnr].modified and vim.bo[bufnr].buftype == "" and vim.startswith(name, root .. "/") then
+        if
+            vim.bo[bufnr].modified
+            and vim.bo[bufnr].buftype == ""
+            and name ~= ""
+            and self.project_root:find(name) == root
+        then
             table.insert(names, vim.fs.basename(name))
         end
     end

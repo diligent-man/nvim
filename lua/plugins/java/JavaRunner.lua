@@ -109,7 +109,9 @@ function JavaRunner:main(debug)
     local overrides = { config_overrides = not debug and { noDebug = true } or nil }
 
     self.jdtls_dap().fetch_main_configs(overrides, function(configs)
-        self.pending = nil
+        if self.pending and self.pending.number == number then
+            self.pending = nil -- not that of a lookup which was started after this one was given up
+        end
 
         if #configs == 0 then
             self.notify("No main class found", vim.log.levels.WARN)

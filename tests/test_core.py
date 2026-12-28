@@ -646,6 +646,19 @@ def test_a_new_terminal_takes_insert_mode_only_where_the_cursor_is():
         time.sleep(1)
         assert nvim.lua("return vim.api.nvim_get_mode().mode") == "n", nvim.lua("return vim.api.nvim_get_mode().mode")
 
+        # what is typed ahead of such a terminal stays commands, not text in the file
+        nvim.lua("""
+            vim.cmd("enew")
+            vim.api.nvim_buf_set_lines(0, 0, -1, false, { "class A {}" })
+            vim.keymap.set("n", "Q", function()
+                local hidden = vim.api.nvim_create_buf(false, true)
+                vim.api.nvim_buf_call(hidden, function() vim.fn.jobstart({ "sleep", "5" }, { term = true }) end)
+            end, { buffer = true })
+        """)
+        nvim.send("QoHELLO\x1b", wait=1)
+        lines = nvim.lua("return vim.api.nvim_buf_get_lines(0, 0, -1, false)")
+        assert lines == ["class A {}", "HELLO"], lines
+
         nvim.send(":terminal\r", wait=1)
         assert nvim.lua("return vim.api.nvim_get_mode().mode") == "t"
 

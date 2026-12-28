@@ -139,17 +139,21 @@ local function build()
 
     local goals = require("plugins.java.GoalRunner").GoalRunner.new({
         tools = tools,
+        project_root = project_root,
         has_command = function(name)
             return vim.fn.executable(name) == 1
         end,
         input = vim.fn.input,
         terminal = function(argv, cwd)
-            -- the user stays in the file: in a terminal with insert mode, the first key after the build would close it
-            local back = vim.api.nvim_get_current_win()
-            vim.cmd("botright new")
-            vim.fn.jobstart(argv, { term = true, cwd = cwd })
-            vim.cmd("normal! G") -- a terminal follows its output while the cursor is at its end
-            vim.api.nvim_set_current_win(back)
+            -- started in a hidden buffer and shown without going there: the user stays in the file, and nothing sets
+            -- insert mode, in which what is typed ahead would become text
+            local buf = vim.api.nvim_create_buf(true, false)
+            vim.api.nvim_buf_call(buf, function()
+                vim.fn.jobstart(argv, { term = true, cwd = cwd })
+            end)
+            local win = vim.api.nvim_open_win(buf, false, { split = "below", win = -1 })
+            -- a terminal follows its output while the cursor is at its end
+            vim.api.nvim_win_set_cursor(win, { vim.api.nvim_buf_line_count(buf), 0 })
         end,
         notify = notify,
     })
