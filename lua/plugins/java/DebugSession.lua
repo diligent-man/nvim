@@ -32,13 +32,16 @@ end
 ---@return void
 function DebugSession:continue()
     local dap = self.dap()
+    local filetype = vim.bo.filetype
 
-    if not dap.session() and vim.bo.filetype == "java" then
+    if not dap.session() and filetype == "java" then
         self.runner:main(true)
-        return
+    elseif dap.session() or dap.configurations[filetype] then
+        dap.continue()
+    else
+        -- the program's terminal and the panel, from where nvim-dap would ask for a configuration of their own
+        self.notify("start debugging from a Java file", vim.log.levels.WARN)
     end
-
-    dap.continue()
 end
 
 ---@return void
@@ -85,9 +88,9 @@ end
 
 ---@return void
 function DebugSession:conditional_breakpoint()
-    local condition = self.input("Breakpoint condition: ")
+    local asked, condition = pcall(self.input, "Breakpoint condition: ") -- <C-c> at the prompt is an error
 
-    if condition ~= "" then
+    if asked and condition ~= "" then
         self.dap().set_breakpoint(condition)
     end
 end

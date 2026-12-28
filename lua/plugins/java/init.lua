@@ -46,6 +46,16 @@ local jdtls = {
             config = function()
                 -- the panel opens with the program's output, and only when asked for otherwise
                 require("dap-view").setup({ auto_toggle = "open_term" })
+
+                -- a run without the debugger never gets to the step at which the panel opens the program's output
+                require("dap").listeners.after.launch["java-output"] = function(session)
+                    if session.config.type == "java" and session.config.noDebug then
+                        local console = require("dap-view.console.view")
+                        console.setup_term_buf()
+                        console.open_term_buf_win()
+                        console.switch_term_buf()
+                    end
+                end
             end,
         },
     },

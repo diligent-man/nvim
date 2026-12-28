@@ -53,7 +53,8 @@ function GoalRunner:run(root)
         return
     end
 
-    local goals = self:split(self.input("Goals: "))
+    local asked, text = pcall(self.input, "Goals: ") -- <C-c> at the prompt is an error
+    local goals = asked and self:split(text) or {}
 
     if #goals > 0 then
         self.terminal(vim.list_extend(command, goals), root)

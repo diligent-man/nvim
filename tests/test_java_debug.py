@@ -3,6 +3,7 @@ java-debug-adapter and java-test. A program writes a marker file: the proof that
 import contextlib
 import os
 import subprocess
+import time
 
 from drive import Nvim, workdir
 from java_helpers import java_project, junit_jars, starting_jdtls, wait_ready
@@ -11,6 +12,7 @@ MAIN = """public class Main {
     public static void main(String[] args) throws Exception {
         int value = 1;
         value += 1;
+        System.out.println("HELLO-" + value);
         java.nio.file.Files.writeString(java.nio.file.Path.of("%s"), "main " + value);
     }
 }
@@ -49,9 +51,10 @@ def session_ended(nvim: Nvim):
 
 
 def press_at(nvim: Nvim, line: int, keys: str, wait: float = 1):
-    """From normal mode in the window of the Java file, whichever window a program opened."""
+    """In the window of the Java file, whichever window a program opened. No Esc first: a key which follows a launch
+    must reach the editor as a command."""
+    assert nvim.lua("return vim.api.nvim_get_mode().mode") == "n"
     nvim.lua(f"""
-        vim.cmd("stopinsert")
         for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
             if vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(win)):find("Main%w*%.java$") then
                 vim.api.nvim_set_current_win(win)
@@ -62,6 +65,18 @@ def press_at(nvim: Nvim, line: int, keys: str, wait: float = 1):
         error("no window shows the Java file")
     """)
     nvim.send(keys, wait=wait)
+
+
+def output_shown(nvim: Nvim, text: str, timeout: float = 30):
+    """Until a window shows the program's terminal with this in it."""
+    nvim.wait_for(f"""return vim.iter(vim.api.nvim_tabpage_list_wins(0)):any(function(win)
+        local buf = vim.api.nvim_win_get_buf(win)
+        return vim.bo[buf].buftype == "terminal"
+            and table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\\n"):find("{text}", 1, true) ~= nil
+    end)""", timeout)
+
+
+BUFFER = "return vim.api.nvim_buf_get_lines(vim.fn.bufnr('Main.java'), 0, -1, false)"
 
 
 @contextlib.contextmanager
@@ -76,21 +91,27 @@ def test_run_main():
 
     with java_editor("java-run-main", {"Main.java": MAIN % marker}, "Main.java") as nvim:
         press_at(nvim, 4, " db")
+        source = nvim.lua(BUFFER)
         press_at(nvim, 4, " jr")
         nvim.wait_for(f"return vim.uv.fs_stat([==[{marker}]==]) ~= nil", 60)  # the breakpoint did not stop it
         session_ended(nvim)
+        output_shown(nvim, "HELLO-2")
+        assert nvim.lua("return vim.api.nvim_get_mode().mode") == "n"
+        assert nvim.lua("return vim.bo.filetype") == "java" and nvim.lua(BUFFER) == source
 
 
 def test_breakpoint_stops_and_steps():
     marker = os.path.join(workdir("debug-main"), "ran")
 
     with java_editor("java-debug-main", {"Main.java": MAIN % marker}, "Main.java") as nvim:
+        source = nvim.lua(BUFFER)
         press_at(nvim, 4, " db")
         press_at(nvim, 4, " dc")
         stopped_at(nvim, 4)
-        press_at(nvim, 4, " dn")
+        time.sleep(2)  # the program's terminal opens
+        nvim.send(" dn")  # as typed, right after: not into the source
         stopped_at(nvim, 5)
-        assert not os.path.exists(marker)
+        assert not os.path.exists(marker) and nvim.lua(BUFFER) == source
 
         press_at(nvim, 5, " du")
         nvim.wait_for("""return vim.iter(vim.api.nvim_tabpage_list_wins(0)):any(function(win)
@@ -98,6 +119,95 @@ def test_breakpoint_stops_and_steps():
         end)""", 20)
         press_at(nvim, 5, " dt")
         session_ended(nvim)
+
+        # without a session the panel has nothing to start
+        nvim.lua("""
+            for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+                if vim.bo[vim.api.nvim_win_get_buf(win)].filetype:find("^dap%-view") then
+                    vim.api.nvim_set_current_win(win)
+                    return
+                end
+            end
+        """)
+        nvim.send(" dc", wait=2)
+        assert "start debugging from a Java file" in nvim.messages(), nvim.messages()
+
+
+STEPS = """public class Main {
+    public static void main(String[] args) {
+        for (int i = 0; i < 3; i++) {
+            twice(i);
+        }
+    }
+
+    static int twice(int v) {
+        return v * 2;
+    }
+}
+"""
+
+
+def test_step_into_and_out_of_a_conditional_breakpoint():
+    with java_editor("java-steps", {"Main.java": STEPS}, "Main.java") as nvim:
+        press_at(nvim, 4, " dB")
+        nvim.send("\x03", wait=1)  # <C-c> at the prompt
+        assert "stack traceback" not in nvim.messages(), nvim.messages()
+        press_at(nvim, 4, " dB")
+        nvim.send("i == 2\r")
+        press_at(nvim, 4, " dc")
+        stopped_at(nvim, 4)
+        press_at(nvim, 4, " di")
+        stopped_at(nvim, 9)
+        press_at(nvim, 4, " do")
+        stopped_at(nvim, 4)
+        press_at(nvim, 4, " dc")
+        session_ended(nvim)  # without the condition it would stop two more times
+
+
+def test_unsaved_changes_are_not_run():
+    marker = os.path.join(workdir("unsaved"), "ran")
+
+    with java_editor("java-unsaved", {"Main.java": MAIN % marker}, "Main.java") as nvim:
+        nvim.lua("vim.api.nvim_buf_set_lines(0, 2, 3, false, { '        int value = 5;' })")
+        for key in ("jr", "jt", "dc"):
+            nvim.lua("vim.cmd('messages clear')")
+            press_at(nvim, 3, " " + key, wait=3)
+            assert "not saved: Main.java" in nvim.messages(), (key, nvim.messages())
+        assert not os.path.exists(marker)
+
+        nvim.send(":w\r", wait=2)
+        press_at(nvim, 3, " jr")
+        output_shown(nvim, "HELLO-6", 60)
+
+
+def test_main_classes_are_listed_by_name_and_asked_for_once():
+    with Nvim(cwd=workdir("java-runner"), settle=2) as nvim:
+        result = nvim.lua("""
+            local asked, offered, said = {}, {}, {}
+            local runner = require("plugins.java.JavaRunner").JavaRunner.new({
+                jdtls_dap = function()
+                    return { fetch_main_configs = function(_, callback) table.insert(asked, callback) end }
+                end,
+                dap = function() return { run = function() end } end,
+                pick = function()
+                    return { pick_if_many = function(configs)
+                        table.insert(offered, vim.tbl_map(function(c) return c.name end, configs))
+                    end }
+                end,
+                readiness = { check = function() return true end },
+                client = function() return { id = 1, attached_buffers = {} } end,
+                notify = function(message) table.insert(said, message) end,
+            })
+            runner:main()
+            runner:main() -- while the server is looking
+            local first = #asked
+            asked[1]({ { name = "c" }, { name = "a" }, { name = "b" } })
+            runner:main()
+            return { first = first, then_ = #asked, offered = offered, said = said }
+        """)
+
+    assert result["first"] == 1 and result["then_"] == 2 and result["offered"] == [["a", "b", "c"]], result
+    assert result["said"] == ["still looking for main classes"], result
 
 
 def test_run_and_debug_a_test_method():
@@ -128,7 +238,16 @@ def test_run_a_test_class():
 
     with java_editor("java-test-class", files, "MainTest.java", junit_jars()) as nvim:
         press_at(nvim, 3, " jT")
-        nvim.wait_for(f"return vim.uv.fs_stat([==[{first}]==]) ~= nil and vim.uv.fs_stat([==[{second}]==]) ~= nil", 90)
+        both = f"return vim.uv.fs_stat([==[{first}]==]) ~= nil and vim.uv.fs_stat([==[{second}]==]) ~= nil"
+        nvim.wait_for(both, 90)
+        session_ended(nvim)
+
+        os.remove(first), os.remove(second)
+        press_at(nvim, 6, " db")
+        press_at(nvim, 3, " jD")
+        stopped_at(nvim, 6)
+        press_at(nvim, 6, " dc")
+        nvim.wait_for(both, 90)
         session_ended(nvim)
 
 

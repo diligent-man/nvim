@@ -130,6 +130,9 @@ local function build()
             return require("dap.ui")
         end,
         readiness = readiness,
+        client = function()
+            return vim.lsp.get_clients({ bufnr = 0, name = "jdtls" })[1]
+        end,
         notify = notify,
     })
 

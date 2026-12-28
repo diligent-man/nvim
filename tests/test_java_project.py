@@ -310,6 +310,12 @@ def test_goal_runner():
         both:run("/p")
         answer = "  clean   test "
         both:run("/p")
+        require("plugins.java.GoalRunner").GoalRunner.new({
+            tools = { tool("Maven", true) },
+            input = function() error("Keyboard interrupt") end, -- <C-c> at the prompt
+            terminal = function() table.insert(started, "interrupted") end,
+            notify = function(message) table.insert(said, message) end,
+        }):run("/p")
 
         local none = goals({ tool("Maven", false), tool("Gradle", false) })
         local nothing = none:command("/p") or "nil"

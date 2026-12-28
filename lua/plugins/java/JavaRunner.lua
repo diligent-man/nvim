@@ -8,9 +8,14 @@ and knows their classpath.
 ---@field dap fun(): table
 ---@field pick fun(): table nvim-dap's dialogs
 ---@field readiness Readiness
+---@field client fun(): vim.lsp.Client|nil the Java server of the current buffer
 ---@field notify fun(message: string, level?: integer)
+---@field pending integer|nil the server which is being asked for its main classes
 local JavaRunner = {
     TESTS = { method = "test_nearest_method", class = "test_class" },
+    -- when to say that it takes long, and when to stop waiting: nvim-jdtls never answers after an error
+    SLOW_MS = 1000,
+    GIVE_UP_MS = 60000,
 }
 
 JavaRunner.__index = JavaRunner
@@ -23,40 +28,104 @@ function JavaRunner.new(deps)
         dap = deps.dap,
         pick = deps.pick,
         readiness = deps.readiness,
+        client = deps.client,
         notify = deps.notify,
     }, JavaRunner)
+end
+
+--- jdtls compiles what is on disk: a run of a changed buffer would be one of the old code
+---@param client vim.lsp.Client
+---@return boolean whether the files of the server are saved; says which is not
+function JavaRunner:is_saved(client)
+    local names = {}
+
+    for bufnr in pairs(client.attached_buffers) do
+        if vim.api.nvim_buf_is_loaded(bufnr) and vim.bo[bufnr].modified then
+            table.insert(names, vim.fs.basename(vim.api.nvim_buf_get_name(bufnr)))
+        end
+    end
+
+    if #names == 0 then
+        return true
+    end
+
+    table.sort(names)
+    local others = #names > 1 and " +" .. #names - 1 or ""
+    self.notify("not saved: " .. names[1] .. others .. ". Save first", vim.log.levels.WARN)
+
+    return false
+end
+
+---@return vim.lsp.Client|nil the server to run with, if it can run what is on screen
+function JavaRunner:runnable()
+    if not self.readiness:check(self.notify) then
+        return
+    end
+
+    local client = self.client()
+
+    if client and self:is_saved(client) then
+        return client
+    end
 end
 
 --- The main class of the project, asked for if there are several
 ---@param debug? boolean whether breakpoints stop it
 ---@return void
 function JavaRunner:main(debug)
-    if not self.readiness:check(self.notify) then
+    local client = self:runnable()
+
+    if not client then
         return
     end
 
-    self.jdtls_dap()
-        .fetch_main_configs({ config_overrides = not debug and { noDebug = true } or nil }, function(configs)
-            if #configs == 0 then
-                self.notify("No main class found", vim.log.levels.WARN)
-                return
-            end
+    if self.pending == client.id then
+        self.notify("still looking for main classes")
+        return
+    end
 
-            self.pick().pick_if_many(configs, "Main class: ", function(config)
-                return config.name
-            end, function(config)
-                if config then
-                    self.dap().run(config)
-                end
-            end)
+    self.pending = client.id
+    vim.defer_fn(function()
+        if self.pending == client.id then
+            self.notify("looking for main classes")
+        end
+    end, self.SLOW_MS)
+    vim.defer_fn(function()
+        if self.pending == client.id then
+            self.pending = nil
+        end
+    end, self.GIVE_UP_MS)
+
+    local overrides = { config_overrides = not debug and { noDebug = true } or nil }
+
+    self.jdtls_dap().fetch_main_configs(overrides, function(configs)
+        self.pending = nil
+
+        if #configs == 0 then
+            self.notify("No main class found", vim.log.levels.WARN)
+            return
+        end
+
+        -- they come in the order the server answers: the same number has to mean the same class
+        table.sort(configs, function(a, b)
+            return a.name < b.name
         end)
+
+        self.pick().pick_if_many(configs, "Main class: ", function(config)
+            return config.name
+        end, function(config)
+            if config then
+                self.dap().run(config)
+            end
+        end)
+    end)
 end
 
 ---@param scope "method"|"class" the test at or above the cursor, or all of the class
 ---@param debug boolean whether breakpoints stop it
 ---@return void
 function JavaRunner:test(scope, debug)
-    if not self.readiness:check(self.notify) then
+    if not self:runnable() then
         return
     end
 

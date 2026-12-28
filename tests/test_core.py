@@ -1,6 +1,7 @@
 """Editor core: window title, <C-w>, backups, the :h hook, quit keys, state folders (review: core.md, UTIL-1)."""
 import os
 import re
+import time
 
 from drive import DATA, ESC, HOME, STATE, WORK, Nvim, read, workdir, write
 
@@ -631,3 +632,19 @@ def test_the_split_keys_for_a_new_file_take_the_name_which_is_typed():
             assert nvim.lua("return vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ':t')") == name, nvim.messages()
             assert nvim.lua("return #vim.api.nvim_tabpage_list_wins(0)") == wins, nvim.messages()
         assert "E492" not in nvim.messages(), nvim.messages()
+
+
+def test_a_new_terminal_takes_insert_mode_only_where_the_cursor_is():
+    """A debugger starts its program's terminal through nvim_buf_call: the user stays in the source file, and must not
+    be left in insert mode there."""
+    with Nvim(cwd=workdir("terminal-mode"), settle=2) as nvim:
+        nvim.lua("vim.cmd('enew')")
+        nvim.lua("""
+            local hidden = vim.api.nvim_create_buf(false, true)
+            vim.api.nvim_buf_call(hidden, function() vim.fn.jobstart({ "sleep", "5" }, { term = true }) end)
+        """)
+        time.sleep(1)
+        assert nvim.lua("return vim.api.nvim_get_mode().mode") == "n", nvim.lua("return vim.api.nvim_get_mode().mode")
+
+        nvim.send(":terminal\r", wait=1)
+        assert nvim.lua("return vim.api.nvim_get_mode().mode") == "t"
