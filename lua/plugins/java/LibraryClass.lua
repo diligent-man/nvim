@@ -7,44 +7,25 @@ one has the class.
 ---@class LibraryClass
 ---@field notify fun(message: string, level?: integer)
 ---@field jdtls fun(): table the nvim-jdtls module
+---@field clients fun(): vim.lsp.Client[] the Java servers
 local LibraryClass = {
+    -- how long a jump waits for the class, to put the cursor into it
     TIMEOUT_MS = 5000,
 }
 
 LibraryClass.__index = LibraryClass
 
----@param deps {notify: fun(message: string, level?: integer), jdtls: fun(): table}
+---@param deps {notify: fun(message: string, level?: integer), jdtls: fun(): table, clients: fun(): table[]}
 ---@return LibraryClass
 function LibraryClass.new(deps)
-    return setmetatable({ notify = deps.notify, jdtls = deps.jdtls }, LibraryClass)
+    return setmetatable({ notify = deps.notify, jdtls = deps.jdtls, clients = deps.clients }, LibraryClass)
 end
 
 ---@param buf integer
----@param uri string
----@return vim.lsp.Client|nil client the server which has the class
----@return string|nil source
-function LibraryClass:find(buf, uri)
-    for _, client in ipairs(vim.lsp.get_clients({ name = "jdtls" })) do
-        local answer = client:request_sync("java/classFileContents", { uri = uri }, self.TIMEOUT_MS, buf)
-
-        if answer and type(answer.result) == "string" and answer.result ~= "" then
-            return client, answer.result
-        end
-    end
-end
-
----@param buf integer
----@param uri string
+---@param client vim.lsp.Client
+---@param source string
 ---@return void
-function LibraryClass:open(buf, uri)
-    local client, source = self:find(buf, uri)
-
-    if not source then
-        -- short enough for one line: a second line waits for a key
-        self.notify("no server has this class. Open its project, then :edit", vim.log.levels.WARN)
-        return
-    end
-
+function LibraryClass:fill(buf, client, source)
     vim.bo[buf].modifiable = true
     vim.bo[buf].swapfile = false
     vim.bo[buf].buftype = "nofile" -- before the file type, which would start a server for a buffer of a file
@@ -52,6 +33,50 @@ function LibraryClass:open(buf, uri)
     vim.api.nvim_buf_set_lines(buf, 0, -1, false, vim.split((source:gsub("\r\n", "\n")), "\n", { plain = true }))
     vim.bo[buf].modifiable = false
     vim.lsp.buf_attach_client(buf, client.id)
+end
+
+---@return void
+function LibraryClass:report_unknown()
+    -- short enough for one line: a second line waits for a key
+    self.notify("no server has this class. Open its project, then :edit", vim.log.levels.WARN)
+end
+
+--- Ask all servers at once: the first which has the class fills the buffer, however long it takes
+---@param buf integer
+---@param uri string
+---@return void
+function LibraryClass:open(buf, uri)
+    local clients = self.clients()
+    local pending, settled = #clients, #clients == 0
+
+    if settled then
+        self:report_unknown()
+    end
+
+    for _, client in ipairs(clients) do
+        client:request("java/classFileContents", { uri = uri }, function(_, source)
+            pending = pending - 1
+
+            if settled or not vim.api.nvim_buf_is_valid(buf) then
+                return
+            end
+
+            if type(source) == "string" and source ~= "" then
+                settled = true
+                self:fill(buf, client, source)
+            elseif pending == 0 then
+                settled = true
+                self:report_unknown()
+            end
+        end, buf)
+    end
+
+    -- whoever opened the buffer goes on to set the cursor in it
+    if not vim.wait(self.TIMEOUT_MS, function()
+        return settled
+    end) then
+        self.notify("still looking for this class")
+    end
 end
 
 --- In place of the loaders of nvim-jdtls. It has two, for "jdt://*" and "*.class", and a "jdt://" name ends in

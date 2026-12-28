@@ -190,6 +190,7 @@ function PluginManager:post_init()
             { "<leader>p", group = "Session" },
             { "<leader>t", group = "Toggle settings" },
             { "<leader>f", group = "Telescope" },
+            { "<leader>j", group = "Java" },
 
             -- Windows --
             { "<leader>w", group = "Windows" },

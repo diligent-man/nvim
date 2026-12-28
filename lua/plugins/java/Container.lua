@@ -74,6 +74,14 @@ local function build()
     local readiness = require("plugins.java.Readiness").Readiness.new()
     local messages = require("plugins.java.ServerMessages").ServerMessages.new({ notify = notify })
 
+    local keymaps = require("plugins.java.JavaKeymaps").JavaKeymaps.new({
+        editor = require("plugins.java.Editor").Editor.new({
+            jdtls = function()
+                return require("jdtls")
+            end,
+        }),
+    })
+
     local config = require("plugins.java.ServerConfig").ServerConfig.new({
         workspace = require("plugins.java.Workspace").Workspace.new({
             base = vim.fs.joinpath(cache, "jdtls"),
@@ -94,7 +102,9 @@ local function build()
             local found, blink = pcall(require, "blink.cmp")
             return found and blink.get_lsp_capabilities() or {}
         end,
-        on_attach = function() end,
+        on_attach = function(client, bufnr)
+            keymaps:attach(client, bufnr)
+        end,
         format_profile = vim.fs.joinpath(vim.fn.stdpath("config"), "misc", "java", "eclipse-format.xml"),
     })
 
@@ -119,6 +129,9 @@ local function build()
         notify = notify,
         jdtls = function()
             return require("jdtls")
+        end,
+        clients = function()
+            return vim.lsp.get_clients({ name = "jdtls" })
         end,
     })
 

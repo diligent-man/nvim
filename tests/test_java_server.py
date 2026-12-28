@@ -150,6 +150,50 @@ public class Main {
         assert servers == [second], servers
 
 
+def test_a_late_class_still_arrives():
+    with Nvim(cwd=workdir("java-late"), settle=2) as nvim:
+        result = nvim.lua("""
+            local answers, said, attached = {}, {}, nil
+            local function server(id)
+                return { id = id, request = function(_, _, _, handler) answers[id] = handler end }
+            end
+            vim.lsp.buf_attach_client = function(_, id) attached = id end
+            local servers = { server(1), server(2) }
+            local classes = require("plugins.java.LibraryClass").LibraryClass.new({
+                notify = function(message) table.insert(said, message) end,
+                clients = function() return servers end,
+            })
+            classes.TIMEOUT_MS = 100
+            local function lines(buf) return vim.api.nvim_buf_get_lines(buf, 0, -1, false) end
+
+            local late = vim.api.nvim_create_buf(true, false)
+            classes:open(late, "jdt://late.class")
+            local before, waiting = lines(late), said[#said]
+            answers[1](nil, "")
+            answers[2](nil, "class A {\\r\\n}")
+            answers[1](nil, "another")
+
+            local unknown = vim.api.nvim_create_buf(true, false)
+            classes:open(unknown, "jdt://unknown.class")
+            answers[1](nil, "")
+            answers[2]({ message = "no such project" })
+            local nobody = said[#said]
+
+            said, servers = {}, {}
+            classes:open(vim.api.nvim_create_buf(true, false), "jdt://nobody.class")
+
+            return {
+                before = before, waiting = waiting, after = lines(late), attached = attached,
+                writable = vim.bo[late].modifiable, nobody = nobody, without_servers = said,
+            }
+        """)
+
+    assert result["before"] == [""] and "still looking" in result["waiting"], result
+    assert result["after"] == ["class A {", "}"] and result["attached"] == 2 and result["writable"] is False, result
+    assert "no server has this class" in result["nobody"], result
+    assert result["without_servers"] == ["no server has this class. Open its project, then :edit"], result
+
+
 def test_only_class_files_on_disk_go_to_nvim_jdtls():
     project = java_project("java-loaders", {"A.java": "class A {}\n", "B.class": "not a class\n"})
 
@@ -207,6 +251,98 @@ def test_a_second_editor_has_its_own_workspace():
 
     assert second == first.removesuffix("/data") + "-2/data", (first, second)
     assert third == first, (first, third)  # free again once its editor is gone
+
+
+# Editing keys ---------------------------------------------------------------------------------------------------------
+BUFFER_LINES = "return vim.api.nvim_buf_get_lines(0, 0, -1, false)"
+
+KEYS = (("n", "jo", "Organize imports"), ("n", "jv", "Extract variable"), ("x", "jv", "Extract variable"),
+        ("n", "jc", "Extract constant"), ("x", "jc", "Extract constant"), ("n", "jm", "Extract method"),
+        ("x", "jm", "Extract method"), ("n", "gbf", "Format"), ("x", "gbf", "Format"), ("n", "ju", "Reload project"))
+
+
+def java_maps(nvim):
+    """The desc of each Java key which the current buffer maps itself."""
+    return nvim.lua(f"""
+        local found = {{}}
+        for _, key in ipairs({{ {", ".join(f'{{ "{m}", "{k}" }}' for m, k, _ in KEYS)} }}) do
+            local lhs = key[2] == "gbf" and "gbf" or (vim.g.mapleader .. key[2])
+            local map = vim.fn.maparg(lhs, key[1], false, true)
+            if map.buffer == 1 then
+                found[key[1] .. " " .. key[2]] = map.desc
+            end
+        end
+        return next(found) and found or vim.NIL
+    """) or {}
+
+
+def test_organize_imports():
+    source = "import java.util.List;\n\n" + MAIN
+
+    with Nvim("Main.java", cwd=java_project("java-imports", {"Main.java": source})) as nvim:
+        wait_ready(nvim)
+        nvim.send(" jo")
+        nvim.wait_for("return not table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false)):find('import', 1, true)", 30)
+
+
+def test_extract_variable_from_selection():
+    source = """public class Main {
+    public static void main(String[] args) {
+        System.out.println(1 + 2);
+    }
+}
+"""
+    with Nvim("Main.java", cwd=java_project("java-extract", {"Main.java": source})) as nvim:
+        wait_ready(nvim)
+        nvim.lua("vim.api.nvim_win_set_cursor(0, { 3, 27 })")
+        nvim.send("v4l")
+        nvim.send(" jv", wait=5)
+        nvim.wait_for("return table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), '\\n'):match('int %w+ = 1 %+ 2;') ~= nil", 30)
+
+
+def test_format_only_on_request():
+    source = "public class Main {\n  static int one() {\n          return 1;\n  }\n}\n"
+    formatted = ["public class Main {", "    static int one() {", "        return 1;", "    }", "}"]
+    project = java_project("java-format", {
+        "Main.java": source,
+        "two/Main.java": source,
+        "two/.editorconfig": "root = true\n[*.java]\nindent_style = space\nindent_size = 2\n",
+    })
+
+    with Nvim("Main.java", cwd=project) as nvim:
+        wait_ready(nvim)
+        nvim.send(":w\r", wait=2)
+        with open(os.path.join(project, "Main.java"), encoding="utf-8") as file:
+            assert file.read() == source  # not on save
+
+        nvim.send("gbf")
+        nvim.wait_for(f"return vim.deep_equal(vim.api.nvim_buf_get_lines(0, 0, -1, false), {{ {', '.join(repr(line) for line in formatted)} }})", 30)
+
+        nvim.send(f":edit two/Main.java\r", wait=3)
+        wait_ready(nvim)
+        nvim.send("gbf")
+        nvim.wait_for("return vim.api.nvim_buf_get_lines(0, 2, 3, false)[1] == '    return 1;'", 30)
+
+
+def test_java_keys_stay_in_java_buffers():
+    project = java_project("java-keys", {"Main.java": MAIN, "a.lua": "return 1\n"})
+
+    with Nvim("Main.java", cwd=project) as nvim:
+        wait_ready(nvim)
+        assert java_maps(nvim) == {f"{mode} {key}": desc for mode, key, desc in KEYS}, java_maps(nvim)
+        assert nvim.lua("""
+            return vim.iter(require("which-key.config").mappings):any(function(map)
+                return map.lhs == "<leader>j" and map.desc == "Java"
+            end)
+        """)
+
+        nvim.lua("vim.api.nvim_win_set_cursor(0, { 2, 28 })")  # "String"
+        nvim.send(f"{ESC}\x1bi", wait=5)  # <A-i>
+        nvim.wait_for("return vim.api.nvim_buf_line_count(0) > 100", 60)
+        assert java_maps(nvim) == {}, java_maps(nvim)  # a class of a library can't be changed
+
+        nvim.send(f"{ESC}:edit a.lua\r", wait=3)
+        assert java_maps(nvim) == {}, java_maps(nvim)
 
 
 # Neovim's own commands enable a server by its name ---------------------------------------------------------------------

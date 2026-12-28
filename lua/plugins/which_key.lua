@@ -54,6 +54,7 @@ return {
                 { pattern = "help", icon = "󰋖", color = "purple" },
                 { pattern = "command", icon = "</>", color = "silver" },
                 { pattern = "markdown", icon = "󰍔", color = "azure" },
+                { pattern = "java", icon = "\u{e738}", color = "red" },
                 { pattern = "claude", icon = "", color = "orange" },
                 { pattern = "whichkey", icon = "󰌌", color = "cyan" },
 
