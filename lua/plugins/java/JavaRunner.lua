@@ -10,7 +10,8 @@ and knows their classpath.
 ---@field readiness Readiness
 ---@field client fun(): vim.lsp.Client|nil the Java server of the current buffer
 ---@field notify fun(message: string, level?: integer)
----@field pending integer|nil the server which is being asked for its main classes
+---@field pending {client: integer, number: integer}|nil the lookup of main classes which has not answered yet
+---@field lookups integer how many were started
 local JavaRunner = {
     TESTS = { method = "test_nearest_method", class = "test_class" },
     -- when to say that it takes long, and when to stop waiting: nvim-jdtls never answers after an error
@@ -30,6 +31,7 @@ function JavaRunner.new(deps)
         readiness = deps.readiness,
         client = deps.client,
         notify = deps.notify,
+        lookups = 0,
     }, JavaRunner)
 end
 
@@ -79,22 +81,30 @@ function JavaRunner:main(debug)
         return
     end
 
-    if self.pending == client.id then
+    if self.pending and self.pending.client == client.id then
         self.notify("still looking for main classes")
         return
     end
 
-    self.pending = client.id
-    vim.defer_fn(function()
-        if self.pending == client.id then
-            self.notify("looking for main classes")
-        end
-    end, self.SLOW_MS)
-    vim.defer_fn(function()
-        if self.pending == client.id then
-            self.pending = nil
-        end
-    end, self.GIVE_UP_MS)
+    self.lookups = self.lookups + 1
+    local number = self.lookups
+    self.pending = { client = client.id, number = number }
+
+    --- After a while, if this lookup is still the one which is waited for
+    local function later(delay, action)
+        vim.defer_fn(function()
+            if self.pending and self.pending.number == number then
+                action()
+            end
+        end, delay)
+    end
+
+    later(self.SLOW_MS, function()
+        self.notify("looking for main classes")
+    end)
+    later(self.GIVE_UP_MS, function()
+        self.pending = nil
+    end)
 
     local overrides = { config_overrides = not debug and { noDebug = true } or nil }
 

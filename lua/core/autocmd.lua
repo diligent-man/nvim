@@ -87,19 +87,22 @@ cr_aucmd("TermOpen", {
     command = "setlocal listchars= nonumber norelativenumber nocursorline",
 })
 
--- Enter insert mode in a new terminal, if the cursor is in it. Decided after the event: a debugger starts its
--- program's terminal through nvim_buf_call, which makes it the current buffer for that moment only. Not while a session
--- is loaded: its terminal opens beside a file window, which would get the mode, and the keys meant as commands would be
--- typed into the file
+-- Enter insert mode in a new terminal. Not while a session is loaded: its terminal opens beside a file window, which
+-- would get the mode, and the keys meant as commands would be typed into the file. At once, so that keys which already
+-- wait, as of a paste or a macro, go to the terminal. A debugger starts its program's terminal through nvim_buf_call,
+-- which makes it the current buffer for that moment only: there the mode is taken back afterwards
 cr_aucmd("TermOpen", {
     callback = function(args)
-        if vim.g.SessionLoad == 1 then
+        if vim.g.SessionLoad == 1 or args.buf ~= vim.api.nvim_get_current_buf() then
             return
         end
 
+        local was_typing = vim.fn.mode():find("^[it]") ~= nil
+        vim.cmd.startinsert()
+
         vim.schedule(function()
-            if args.buf == vim.api.nvim_get_current_buf() then
-                vim.cmd.startinsert()
+            if not was_typing and args.buf ~= vim.api.nvim_get_current_buf() then
+                vim.cmd.stopinsert()
             end
         end)
     end,

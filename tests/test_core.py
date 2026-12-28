@@ -648,3 +648,10 @@ def test_a_new_terminal_takes_insert_mode_only_where_the_cursor_is():
 
         nvim.send(":terminal\r", wait=1)
         assert nvim.lua("return vim.api.nvim_get_mode().mode") == "t"
+
+        # keys which are already waiting, as from a paste or a macro, belong to the shell
+        nvim.send("exit\r", wait=1)
+        nvim.send("\r", wait=1)  # closes the ended terminal
+        nvim.send(":terminal\recho ab$((1+1))\r", wait=2)
+        shell = nvim.lua("return table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), '\\n')")
+        assert "ab2" in shell, shell

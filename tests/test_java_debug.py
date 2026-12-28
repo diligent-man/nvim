@@ -210,6 +210,33 @@ def test_main_classes_are_listed_by_name_and_asked_for_once():
     assert result["said"] == ["still looking for main classes"], result
 
 
+def test_each_lookup_of_main_classes_has_its_own_timer():
+    with Nvim(cwd=workdir("java-lookups"), settle=2) as nvim:
+        started = nvim.lua("""
+            local asked = {}
+            local runner = require("plugins.java.JavaRunner").JavaRunner.new({
+                jdtls_dap = function()
+                    return { fetch_main_configs = function(_, callback) table.insert(asked, callback) end }
+                end,
+                dap = function() end,
+                pick = function() return { pick_if_many = function() end } end,
+                readiness = { check = function() return true end },
+                client = function() return { id = 1, attached_buffers = {} } end,
+                notify = function() end,
+            })
+            runner.GIVE_UP_MS = 600
+            runner:main()
+            asked[1]({ { name = "a" } }) -- answered at once
+            vim.wait(400)
+            runner:main() -- never answered
+            vim.wait(400) -- the first one's time is up, not the second's
+            runner:main()
+            return #asked
+        """)
+
+    assert started == 2, started
+
+
 def test_run_and_debug_a_test_method():
     folder = workdir("test-method")
     first, second = os.path.join(folder, "first"), os.path.join(folder, "second")
