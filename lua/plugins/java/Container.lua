@@ -207,18 +207,20 @@ local function build()
         format_profile = vim.fs.joinpath(vim.fn.stdpath("config"), "misc", "java", "eclipse-format.xml"),
     })
 
+    local preflight = require("plugins.java.Preflight").Preflight.new({
+        has_command = function(name)
+            return vim.fn.executable(name) == 1
+        end,
+        jdks = jdks,
+        lombok = lombok,
+        providers = providers,
+        notify = notify,
+    })
+
     local server = require("plugins.java.JdtServer").JdtServer.new({
         project_root = project_root,
         config = config,
-        preflight = require("plugins.java.Preflight").Preflight.new({
-            has_command = function(name)
-                return vim.fn.executable(name) == 1
-            end,
-            jdks = jdks,
-            lombok = lombok,
-            providers = providers,
-            notify = notify,
-        }),
+        preflight = preflight,
         jdtls = function()
             return require("jdtls")
         end,
@@ -239,6 +241,7 @@ local function build()
         jdks = jdks,
         server = server,
         bundle = bundle,
+        preflight = preflight,
         bridge = require("plugins.java.SpringBridge").SpringBridge.new({
             clients = function(name)
                 return vim.lsp.get_clients({ name = name })

@@ -12,7 +12,7 @@ then sends the classpath through the editor, as a command of the name the server
 ---@field clients fun(name: string): vim.lsp.Client[]
 ---@field client fun(id: integer): vim.lsp.Client|nil
 ---@field push_settings fun(client: vim.lsp.Client) makes the server index from source
----@field asked table<string, boolean> the roots whose jdtls wants the classpath to be listened to
+---@field asked table<string, integer> by root, the jdtls which wants the classpath to be listened to
 ---@field pushes table<integer, {generation: integer, count: integer}>
 local SpringBridge = {
     START = "vscode-spring-boot.ls.start",
@@ -77,20 +77,49 @@ function SpringBridge:ask(client, command, argument)
         return vim.NIL
     end
 
-    local params = { command = command, arguments = argument }
-    local answer = client:request_sync("workspace/executeCommand", params, self.TIMEOUT_MS, 0)
+    -- Neovim runs the handler of a server's request in a coroutine: waiting there leaves the keys being read, while
+    -- jdtls, importing a project, can take seconds to answer
+    local waiting = coroutine.running()
+    local answered = false
 
-    if not answer or answer.result == nil then
+    local function answer(result)
+        if not answered then
+            answered = true
+            -- later, so that it is never resumed before it waits
+            vim.schedule(function()
+                coroutine.resume(waiting, result == nil and vim.NIL or result)
+            end)
+        end
+    end
+
+    local params = { command = command, arguments = argument }
+    local sent = client:request("workspace/executeCommand", params, function(_, result)
+        answer(result)
+    end, 0)
+
+    if not sent then
         return vim.NIL
     end
 
-    return answer.result
+    vim.defer_fn(answer, self.TIMEOUT_MS)
+    return coroutine.yield()
 end
 
 ---@param spring vim.lsp.Client
+---@param again boolean|nil off first: a server which listens already asks no other jdtls for a listener
 ---@return void
-function SpringBridge:listen(spring)
-    spring:request("workspace/executeCommand", { command = self.LISTEN, arguments = { true } })
+function SpringBridge:listen(spring, again)
+    local function switch(on, after)
+        spring:request("workspace/executeCommand", { command = self.LISTEN, arguments = { on } }, after)
+    end
+
+    if again then
+        switch(false, function()
+            switch(true)
+        end)
+    else
+        switch(true)
+    end
 end
 
 --- When a Spring server is up: its project's jdtls may have asked already
@@ -168,11 +197,12 @@ function SpringBridge:setup()
         local jdtls = self.client(ctx.client_id)
 
         if jdtls then
-            self.asked[jdtls.config.root_dir] = true
+            local before = self.asked[jdtls.config.root_dir]
+            self.asked[jdtls.config.root_dir] = jdtls.id
             local spring = self:partner(ctx.client_id, "spring-boot")
 
             if spring then
-                self:listen(spring)
+                self:listen(spring, before ~= nil and before ~= jdtls.id)
             end
         end
 

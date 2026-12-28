@@ -2,7 +2,8 @@
 is still importing: started as `jdtls`, see java_helpers.starting_jdtls().
 
 With STAND_IN_COMMAND in the environment it asks the editor to run that command, as jdtls' add-ons do, and writes the
-editor's answer to the file STAND_IN_ANSWER."""
+editor's answer to the file STAND_IN_ANSWER. It never answers the command named in STAND_IN_SILENT, and writes the name
+to the file STAND_IN_ASKED when the editor sends it."""
 import json
 import os
 import sys
@@ -29,7 +30,11 @@ def main():
         message = json.loads(read.read(length))
         if message.get("method") == "exit":
             return
-        if "id" in message and "method" in message:
+        silent = os.environ.get("STAND_IN_SILENT")
+        if silent and message.get("method") == "workspace/executeCommand" and message["params"]["command"] == silent:
+            with open(os.environ["STAND_IN_ASKED"], "w", encoding="utf-8") as file:
+                file.write(silent)
+        elif "id" in message and "method" in message:
             send({"id": message["id"], "result": {"capabilities": {}} if message["method"] == "initialize" else None})
         if message.get("method") == "initialized" and command:
             send({"id": "stand-in", "method": "workspace/executeClientCommand", "params": {"command": command}})

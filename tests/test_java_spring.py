@@ -105,13 +105,12 @@ BRIDGE = """
             id = id,
             config = { root_dir = root },
             is_stopped = function() return false end,
-            request = function(_, method, params)
+            request = function(_, method, params, handler)
                 table.insert(_G.sent, { id, params.command, params.arguments })
+                if handler and not _G.silent then
+                    vim.schedule(function() handler(nil, "from " .. id) end)
+                end
                 return true
-            end,
-            request_sync = function(_, method, params)
-                table.insert(_G.sent, { id, params.command, params.arguments })
-                return { result = "from " .. id }
             end,
         }
     end
@@ -133,8 +132,19 @@ BRIDGE = """
     })
     _G.bridge.SETTLE_MS = 50
     _G.bridge:setup()
+    -- as Neovim runs the handler of a server's request: in a coroutine
+    function _G.start(method, spring, params)
+        local request = {}
+        request.thread = coroutine.create(function()
+            request.answer = _G.bridge:handlers()[method](nil, params or {}, { client_id = spring })
+        end)
+        assert(coroutine.resume(request.thread))
+        return request
+    end
     function _G.ask(method, spring, params)
-        return _G.bridge:handlers()[method](nil, params or {}, { client_id = spring })
+        local request = _G.start(method, spring, params)
+        vim.wait(2000, function() return coroutine.status(request.thread) == "dead" end)
+        return request.answer
     end
     function _G.command(name, jdtls, arguments)
         return vim.lsp.commands[name](arguments, { client_id = jdtls })
@@ -199,6 +209,97 @@ def test_each_spring_server_talks_to_the_jdtls_of_its_project():
     assert result["type"] == "from 1" and result["typed"] == [[1, "sts.java.type", {"name": "x"}]], result
     assert result["removed"] == [[2, "sts.java.removeClasspathListener", ["cb-b"]]] and not result["registered"], result
     assert result["alone"] and result["nothing"] in ([], {}), result
+
+
+def test_a_slow_jdtls_is_waited_for_without_blocking():
+    with Nvim(cwd=workdir("spring-slow"), settle=2) as nvim:
+        nvim.lua(BRIDGE)
+        result = nvim.lua("""
+            _G.silent = true
+            _G.bridge.TIMEOUT_MS = 100
+            local request = _G.start("sts/javaType", 11)
+            local results = { waiting = coroutine.status(request.thread) }
+            vim.wait(2000, function() return coroutine.status(request.thread) == "dead" end)
+            results.given_up = request.answer == vim.NIL
+            return results
+        """)
+
+    assert result == {"waiting": "suspended", "given_up": True}, result
+
+
+def test_a_restarted_jdtls_gets_a_new_listener():
+    with Nvim(cwd=workdir("spring-restart"), settle=2) as nvim:
+        nvim.lua(BRIDGE)
+        result = nvim.lua("""
+            local listen = "vscode-spring-boot.ls.start"
+            _G.silent = false
+            _G.command(listen, 2)
+            _G.sent = {}
+            _G.command(listen, 2)
+            local results = { again = _G.sent }
+            _G.sent = {}
+            _G.servers.jdtls[2] = _G.client(21, "/b")
+            _G.command(listen, 21)
+            vim.wait(2000, function() return #_G.sent == 2 end)
+            results.restarted = _G.sent
+            return results
+        """)
+
+    listen = "sts.vscode-spring-boot.enableClasspathListening"
+    assert result["again"] == [[12, listen, [True]]], result
+    assert result["restarted"] == [[12, listen, [False]], [12, listen, [True]]], result
+
+
+def test_the_bridge_is_wired_into_the_spring_client():
+    with Nvim(cwd=workdir("spring-wired"), settle=2) as nvim:
+        result = nvim.lua("""
+            local spring = require("plugins.java.Container").get().spring
+            local connected = {}
+            spring.bridge.connect = function(_, client) table.insert(connected, client.id) end
+            spring.boot.ready = function() end
+            local server = spring:opts().server
+            server.on_init({ id = 7 })
+            local handlers = server.handlers or {}
+            return {
+                listener = handlers["sts/addClasspathListener"] ~= nil,
+                java = handlers["sts/javaType"] ~= nil,
+                connected = connected,
+            }
+        """)
+
+    assert result == {"listener": True, "java": True, "connected": [7]}, result
+
+
+def test_typing_goes_on_while_jdtls_is_busy():
+    folder = shared_repository("spring-busy", {
+        "app/pom.xml": SPRING_POM,
+        "app/src/main/resources/application.yml": "server:\n  port: 8080\n",
+    })
+    files = workdir("spring-busy-files")
+    asked = os.path.join(files, "asked")
+    environment = {
+        "STAND_IN_COMMAND": "vscode-spring-boot.ls.start",
+        "STAND_IN_ANSWER": os.path.join(files, "answer"),
+        "STAND_IN_SILENT": "sts.java.addClasspathListener",
+        "STAND_IN_ASKED": asked,
+    }
+    os.environ.update(environment)
+
+    try:
+        with starting_jdtls(), Nvim("app/src/main/resources/application.yml", cwd=folder) as nvim:
+            deadline = time.time() + 60
+            while not os.path.exists(asked) and time.time() < deadline:
+                time.sleep(0.2)
+            assert os.path.exists(asked), nvim.messages()
+
+            typed = time.time()
+            nvim.send("Goextra: 1\x1b", wait=1)
+            found = nvim.lua("return vim.fn.search('extra', 'nw')")
+            waited = time.time() - typed
+            assert found > 0 and waited < 4, (found, waited)
+    finally:
+        for name in environment:
+            del os.environ[name]
 
 
 def test_the_command_of_jdtls_is_answered():

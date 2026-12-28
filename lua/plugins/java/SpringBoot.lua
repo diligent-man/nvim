@@ -9,6 +9,7 @@ does not do right here: it takes the repository for the project, and the shell's
 ---@field server JdtServer
 ---@field bundle SpringBundle
 ---@field bridge SpringBridge
+---@field preflight Preflight
 ---@field boot {gate: fun(bufnr: integer, on_dir: fun()), has_dependency: fun(root: string): boolean,
 ---  setup: fun(opts: table), ready: fun(client: vim.lsp.Client)}
 local SpringBoot = {}
@@ -24,6 +25,7 @@ function SpringBoot.new(deps)
         server = deps.server,
         bundle = deps.bundle,
         bridge = deps.bridge,
+        preflight = deps.preflight,
         boot = deps.boot,
     }, SpringBoot)
 end
@@ -32,7 +34,7 @@ end
 ---@return void
 function SpringBoot:setup()
     if #self.bundle:missing() > 0 then
-        self.server.preflight:check()
+        self.preflight:check()
         return
     end
 
