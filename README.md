@@ -134,7 +134,7 @@ After the first Java file, everywhere:
 
 | Key | Action |
 |---|---|
-| `<leader>jg` | run Maven or Gradle goals in a split (also from a `pom.xml` or a build file, once a Java or `yaml` file was opened) |
+| `<leader>jg` | run Maven or Gradle goals in a split (also from a `pom.xml` or a build file, once a Java or Spring configuration file was opened) |
 | `<leader>db` / `dB` | breakpoint / conditional breakpoint |
 | `<leader>dc` | continue; in a Java file without a session, debug the main class |
 | `<leader>dn` / `di` / `do` | step over / into / out |

@@ -9,7 +9,7 @@ does not do right here: it takes the repository for the project, and the shell's
 ---@field server JdtServer
 ---@field bundle SpringBundle
 ---@field bridge SpringBridge
----@field preflight Preflight
+---@field notify fun(message: string, level?: integer)
 ---@field boot {gate: fun(bufnr: integer, on_dir: fun()), has_dependency: fun(root: string): boolean,
 ---  setup: fun(opts: table), ready: fun(client: vim.lsp.Client)}
 local SpringBoot = {}
@@ -25,21 +25,35 @@ function SpringBoot.new(deps)
         server = deps.server,
         bundle = deps.bundle,
         bridge = deps.bridge,
-        preflight = deps.preflight,
+        notify = deps.notify,
         boot = deps.boot,
     }, SpringBoot)
 end
 
---- Without the package, say so once, as for the other add-ons: the plugin would warn by itself at every start
+--- Without the package the plugin is not set up: it would warn by itself at every start
 ---@return void
 function SpringBoot:setup()
-    if #self.bundle:missing() > 0 then
-        self.preflight:check()
+    local missing = self.bundle:missing()
+
+    if #missing > 0 then
+        self:report(missing)
         return
     end
 
     self.boot.setup(self:opts())
     self.bridge:setup()
+end
+
+--- For a Java file jdtls says everything that is missing. A configuration file of a Spring project gets this one line:
+--- nothing else of Java is wanted there, and nothing is to be downloaded for it
+---@param missing string[] packages
+---@return void
+function SpringBoot:report(missing)
+    local name = vim.api.nvim_buf_get_name(0)
+
+    if not name:match("%.java$") and self.boot.has_dependency(self.project_root:find(name)) then
+        self.notify("run :MasonInstall " .. table.concat(missing, " "), vim.log.levels.WARN)
+    end
 end
 
 ---@return table the options of spring-boot.nvim

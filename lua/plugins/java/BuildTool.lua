@@ -35,18 +35,22 @@ function BuildTool:matches(root)
     return false
 end
 
---- How to start the tool in this project, as an argument list: no shell reads the folder's name
+--- How to start the tool from the project's folder, as an argument list. The wrapper is named from there: Neovim puts
+--- the program it starts into the terminal's name, and a restored session hands that name to a shell, which would run
+--- what a folder's name says
 ---@param root string
 ---@return string[]
 function BuildTool:command(root)
     local wrapper = vim.fs.joinpath(root, self.wrapper)
 
     if vim.fn.executable(wrapper) == 1 then
-        return { wrapper }
+        -- jobstart() takes no program relative to its "cwd". The wrapper still runs by its own first line, and no shell
+        -- reads the goals: they follow as arguments
+        return { "sh", "-c", 'exec "$0" "$@"', "./" .. self.wrapper }
     end
 
     if vim.uv.fs_stat(wrapper) then
-        return { "sh", wrapper } -- checked out without its executable bit
+        return { "sh", "./" .. self.wrapper } -- checked out without its executable bit
     end
 
     return { self.executable }

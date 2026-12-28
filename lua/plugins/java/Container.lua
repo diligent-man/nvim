@@ -241,7 +241,7 @@ local function build()
         jdks = jdks,
         server = server,
         bundle = bundle,
-        preflight = preflight,
+        notify = notify,
         bridge = require("plugins.java.SpringBridge").SpringBridge.new({
             clients = function(name)
                 return vim.lsp.get_clients({ name = name })

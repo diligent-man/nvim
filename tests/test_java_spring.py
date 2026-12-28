@@ -81,6 +81,71 @@ def test_no_spring_server_elsewhere():
         assert jdtls_clients(nvim) == [os.path.join(folder, "plain")], jdtls_clients(nvim)
 
 
+# Says whether the Java setup was loaded at all
+LOADED = """
+    local plugins = require("lazy.core.config").plugins
+    return {
+        container = package.loaded["plugins.java.Container"] ~= nil,
+        spring = plugins["spring-boot.nvim"]._.loaded ~= nil,
+        jdtls = plugins["nvim-jdtls"]._.loaded ~= nil,
+    }
+"""
+
+
+def test_another_yaml_file_loads_nothing_of_java():
+    folder = shared_repository("spring-other-yaml", {
+        "app/pom.xml": SPRING_POM,
+        "app/docker-compose.yml": "services: {}\n",
+    })
+
+    with Nvim("app/docker-compose.yml", cwd=folder) as nvim:
+        assert nvim.lua("return vim.bo.filetype") == "yaml"
+        assert nvim.lua(LOADED) == {"container": False, "spring": False, "jdtls": False}, nvim.lua(LOADED)
+        assert "[java]" not in nvim.messages(), nvim.messages()
+
+
+def test_a_new_configuration_file_gets_the_spring_server():
+    folder = shared_repository("spring-new", {
+        "app/pom.xml": SPRING_POM,
+        "app/src/main/resources/.keep": "",
+    })
+
+    with starting_jdtls(), Nvim("app/src/main/resources/application-dev.properties", cwd=folder) as nvim:
+        nvim.wait_for("return #vim.lsp.get_clients({ bufnr = 0, name = 'spring-boot' }) == 1", 60)
+
+
+# The Spring package is missing, and the check of everything Java needs records that it ran
+WITHOUT_PACKAGE = """lua package.preload['plugins.java.SpringBundle'] = function()
+    return { SpringBundle = { new = function()
+        local package = { 'vscode-spring-boot-tools@2.2.0' }
+        return { jars = function() return {} end, commands = function() return {} end,
+                 missing = function() return package end }
+    end } }
+end package.preload['plugins.java.Preflight'] = function()
+    return { Preflight = { new = function()
+        return { check = function() _G.checked = true end }
+    end } }
+end""".replace("\n", " ")
+
+
+def test_without_the_package_a_configuration_file_only_names_it():
+    folder = shared_repository("spring-missing-yml", {
+        "app/pom.xml": SPRING_POM,
+        "app/application.yml": "server: {}\n",
+        "plain/pom.xml": "<project/>\n",
+        "plain/application.yml": "server: {}\n",
+    })
+
+    with Nvim("--cmd", WITHOUT_PACKAGE, "plain/application.yml", cwd=folder, columns=80) as nvim:
+        assert "[java]" not in nvim.messages(), nvim.messages()
+
+    with Nvim("--cmd", WITHOUT_PACKAGE, "app/application.yml", cwd=folder, columns=80) as nvim:
+        said = [line for line in nvim.messages().splitlines() if "[java]" in line]
+        assert said == ["[java] run :MasonInstall vscode-spring-boot-tools@2.2.0"], nvim.messages()
+        assert not nvim.lua("return _G.checked == true"), "the whole check ran, which may download Lombok"
+        assert b"Press ENTER" not in nvim.output
+
+
 def test_application_yml_first():
     folder = shared_repository("spring-yml", {
         "app/pom.xml": SPRING_POM,

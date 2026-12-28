@@ -3,6 +3,7 @@
 No server is started here; each class is built in the editor with what the test gives it.
 """
 import os
+import time
 import re
 
 from java_helpers import java_project, starting_jdtls
@@ -424,6 +425,34 @@ def test_goals_run_the_wrapper():
         assert file.read() == f"verify|/the/shell's/java|{project}\n"
 
 
+def test_a_restored_session_runs_nothing_of_the_goals():
+    """The session holds the terminal of the goals: restoring it hands the terminal's name to a shell."""
+    log = os.path.join(workdir("restored-log"), "log")
+    project = java_project("a;touch PWNED;b", {
+        "pom.xml": "<project/>\n",
+        "mvnw": f'#!/bin/sh\necho "$@" >> {log}\n',
+        "src/A.java": "class A {}\n",
+    })
+    os.chmod(os.path.join(project, "mvnw"), 0o755)
+
+    with starting_jdtls(), Nvim("src/A.java", cwd=project, settle=3) as nvim:
+        nvim.wait_for("return vim.fn.maparg(vim.g.mapleader .. 'jg', 'n') ~= ''", 30)
+        nvim.send(" jg")
+        nvim.send('clean -Dname="a b"\r', wait=3)
+        nvim.wait_for(f"return vim.fn.getfsize([==[{log}]==]) > 0", 20)
+        nvim.send(":qa!\r", 2)  # saves the session
+        assert nvim.exited()
+
+    with starting_jdtls(), Nvim(cwd=project, settle=3) as nvim:
+        nvim.send(" ps", 4)
+        assert nvim.lua("return vim.api.nvim_buf_get_name(0)").endswith("A.java")
+        time.sleep(2)
+
+    assert not os.path.exists(os.path.join(project, "PWNED")), "the folder's name was run"
+    with open(log, encoding="utf-8") as file:
+        assert file.read() == "clean -Dname=a b\n", "the build ran again"
+
+
 # Build tools ----------------------------------------------------------------------------------------------------------
 BUILD_TOOLS = """
     local BuildTool = require("plugins.java.BuildTool").BuildTool
@@ -460,9 +489,10 @@ def test_build_tool_command():
             }}
         """)
 
+        # run from the project's folder: its name is in no argument, nor in the name of the terminal which runs them
         assert result == {
-            "ready": [os.path.join(ready, wrapper)],
-            "plain": ["sh", os.path.join(plain, wrapper)],
+            "ready": ["sh", "-c", 'exec "$0" "$@"', "./" + wrapper],
+            "plain": ["sh", "./" + wrapper],
             "none": [executable],
             "matches": [True, False],
         }, (tool, result)

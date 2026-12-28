@@ -1,13 +1,17 @@
 -- Java: jdtls started by nvim-jdtls, one server per project. The classes beside this file do the work; Container.lua
 -- wires them together
--- Spring Boot's language server, for Java, application.yml and application.properties
+-- Spring Boot's language server, for Java, application.yml and application.properties. Any other yaml or properties
+-- file loads nothing of Java
+local configuration_files = "{application,bootstrap}*.{yml,yaml,properties}"
+
 local spring_boot = {
     "JavaHello/spring-boot.nvim",
 
     commit = "9880be48170a21d97444b1eba75853fd3bad33c3",
     pin = true,
 
-    ft = { "java", "yaml", "jproperties" },
+    ft = "java",
+    event = { "BufReadPre " .. configuration_files, "BufNewFile " .. configuration_files },
     dependencies = { "mason-org/mason.nvim" },
 
     config = function()
