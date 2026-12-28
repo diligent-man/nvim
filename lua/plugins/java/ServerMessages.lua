@@ -26,7 +26,7 @@ function ServerMessages:status(result)
     vim.api.nvim_echo({ { message:sub(1, vim.v.echospace), "ModeMsg" } }, false, {})
 end
 
---- Neovim reports an exit too; this adds what it most likely was and where to look
+--- Neovim reports an exit too; this adds where to look
 ---@param code integer
 ---@param log string
 ---@return void
@@ -36,10 +36,7 @@ function ServerMessages:stopped(code, log)
     end
 
     vim.schedule(function()
-        self.notify(
-            string.format("jdtls stopped (exit %d). Is this project open in another Neovim? Log: %s", code, log),
-            vim.log.levels.ERROR
-        )
+        self.notify(string.format("jdtls stopped (exit %d). Log: %s", code, log), vim.log.levels.ERROR)
     end)
 end
 

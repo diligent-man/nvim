@@ -50,7 +50,12 @@ client. The existing LSP keys keep working.
   - Without a build file: the folder holding `.classpath` or `.project`, else the file's own folder.
   (Changed after the Sprint 1 review: the earlier rule, the outermost folder with a build file, failed on `so-main`,
   `Core_Java/sample_lib` and `Cybersoft/java_core`.)
-- **Workspace.** One per project root, under `~/.cache/jdtls/`, with a name unique to the full path.
+- **Workspace.** One per project root, under `~/.cache/jdtls/`, with a name unique to the full path. A second Neovim on
+  the same project gets a folder of its own (`-2`), since jdtls does not lock it: it imports the project again and may
+  take another 4 GB. (Decided after the Sprint 3 review.)
+- **New files.** Nothing is created for you: the server starts for a new file when you first save it, so completion and
+  errors begin after `:w`. (Decided after the Sprint 3 review.)
+- **Library classes.** Each open server is asked for the class, so go-to-definition also works with two projects open.
 - **Lombok.** `-javaagent` with the newest jar in `~/.m2` (1.18.46 today). With none, download a pinned version and
   check its checksum.
 - **JDKs.** Every JDK found under `/usr/lib/jvm` is listed as a runtime (8, 17, 21, 25 today), 25 as default.

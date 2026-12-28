@@ -60,6 +60,21 @@ function Preflight:check_lombok()
     end)
 end
 
+--- One message for all packages, short enough for one line: a second line, or a second message, waits for a key
+---@return void
+function Preflight:check_packages()
+    local missing = {}
+
+    for _, provider in ipairs(self.providers) do
+        vim.list_extend(missing, provider:missing())
+    end
+
+    if #missing > 0 then
+        local packages = table.concat(missing, " ")
+        self:say(packages, "run :MasonInstall " .. packages .. " and restart")
+    end
+end
+
 ---@return boolean whether the server can be started
 function Preflight:check()
     local has_server = self.has_command("jdtls")
@@ -68,11 +83,7 @@ function Preflight:check()
         self:say("jdtls", "jdtls is not installed: run scripts/install_jdtls.sh, then restart Neovim")
     end
 
-    for _, provider in ipairs(self.providers) do
-        for _, package in ipairs(provider:missing()) do
-            self:say(package, string.format("%s is missing: run :MasonInstall %s, then restart Neovim", package, package))
-        end
-    end
+    self:check_packages()
 
     self:check_lombok()
 

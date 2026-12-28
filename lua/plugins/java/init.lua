@@ -33,6 +33,8 @@ return {
     end,
 
     config = function()
-        require("plugins.java.Container").get().server:setup()
+        local java = require("plugins.java.Container").get()
+        java.classes:setup() -- the plugin's own loader of library classes is there by now
+        java.server:setup()
     end,
 }

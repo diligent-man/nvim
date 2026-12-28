@@ -2,7 +2,7 @@
 import os
 import time
 
-from drive import ESC, Nvim, workdir
+from drive import ESC, HOME, Nvim, workdir
 from java_helpers import fake_jdtls, java_project, jdtls_clients, lombok_jar, wait_ready
 from test_lsp import BUFFER_SETUP
 
@@ -117,6 +117,76 @@ def test_folder_with_spaces_and_unicode():
     assert [line for line, _ in errors] == [2], errors
 
 
+def test_library_class_of_the_second_project():
+    jars = os.path.join(HOME, ".m2", "repository")
+    first = java_project("java-first", {"Main.java": MAIN},
+                         jars=(os.path.join(jars, "org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar"),))
+    source = """import org.apiguardian.api.API;
+
+public class Main {
+    @API(status = API.Status.STABLE)
+    public static void main(String[] args) {
+    }
+}
+"""
+    second = java_project("java-second", {"Main.java": source},
+                          jars=(os.path.join(jars, "org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar"),))
+
+    with Nvim("Main.java", cwd=first) as nvim:
+        wait_ready(nvim)
+        nvim.lua(f"vim.cmd.edit([==[{second}/Main.java]==])")
+        wait_ready(nvim)
+        assert len(jdtls_clients(nvim)) == 2, jdtls_clients(nvim)
+        nvim.lua("vim.api.nvim_win_set_cursor(0, { 1, 27 })")  # "API"
+        nvim.send("\x1bi", wait=5)  # <A-i>
+        nvim.wait_for("return vim.startswith(vim.api.nvim_buf_get_name(0), 'jdt://')", 60)
+        nvim.wait_for("return vim.api.nvim_buf_line_count(0) > 5", 20)
+
+
+# A new file -----------------------------------------------------------------------------------------------------------
+def test_a_new_file_is_written_by_the_user_only():
+    project = java_project("java-new", {"A.java": "class A {}\n"})
+    new = os.path.join(project, "src", "a", "New.java")
+
+    with fake_jdtls("exec sleep 30"), Nvim("-R", "src/a/New.java", cwd=project) as nvim:
+        assert not os.path.exists(os.path.join(project, "src")), os.listdir(project)
+        assert jdtls_clients(nvim) == [] and "write anyway" not in nvim.messages(), nvim.messages()
+        nvim.send(":set noreadonly\r")
+        nvim.send(":w ++p\r", wait=3)
+        assert os.path.exists(new)
+        assert jdtls_clients(nvim) == [os.path.dirname(new)], (jdtls_clients(nvim), nvim.messages())
+
+
+def test_first_java_file_asks_for_no_key():
+    project = java_project("java-first-file", {"A.java": "class A {}\n"})
+
+    with fake_jdtls("exec sleep 30"), Nvim("A.java", cwd=project) as nvim:
+        assert "MasonInstall" in nvim.messages(), nvim.messages()  # the sandbox has neither package
+        assert b"Press ENTER" not in nvim.output
+
+
+# Two editors on one project -------------------------------------------------------------------------------------------
+DATA_FOLDER = """
+    local client = vim.lsp.get_clients({ name = "jdtls", _uninitialized = true })[1]
+    return client.config.cmd[#client.config.cmd]
+"""
+
+
+def test_a_second_editor_has_its_own_workspace():
+    project = java_project("java-twice", {"A.java": "class A {}\n"})
+
+    with fake_jdtls("exec sleep 60"):
+        with Nvim("A.java", cwd=project) as one:
+            first = one.lua(DATA_FOLDER)
+            with Nvim("A.java", cwd=project) as two:
+                second = two.lua(DATA_FOLDER)
+        with Nvim("A.java", cwd=project) as later:
+            third = later.lua(DATA_FOLDER)
+
+    assert second == first.removesuffix("/data") + "-2/data", (first, second)
+    assert third == first, (first, third)  # free again once its editor is gone
+
+
 # Neovim's own commands enable a server by its name ---------------------------------------------------------------------
 OUR_CLIENT = """
     local clients = vim.lsp.get_clients({ name = "jdtls" })
@@ -227,7 +297,10 @@ def test_preflight_names_each_missing_part():
                 has_command = function() return false end,
                 jdks = { jvm_dir = "/nowhere", list = function() return {} end },
                 lombok = { jar = function() return nil end, download = function() downloads = downloads + 1 end },
-                providers = { { missing = function() return { "java-test@0.47.0" } end } },
+                providers = {
+                    { missing = function() return { "java-debug-adapter@0.59.0" } end },
+                    { missing = function() return { "java-test@0.47.0" } end },
+                },
                 notify = function(message) table.insert(said, message) end,
             })
             local first = preflight:check()
@@ -238,8 +311,10 @@ def test_preflight_names_each_missing_part():
 
     assert result["first"] is False and result["count"] == result["again"] == 4, result
     assert result["downloads"] == 1, result
+    # one line also in an 80 column terminal, or Neovim waits for a key
+    assert all(len("[java] " + line) < 80 for line in result["said"] if "MasonInstall" in line), result["said"]
     said = "\n".join(result["said"])
-    for part in ("scripts/install_jdtls.sh", ":MasonInstall java-test@0.47.0", "Lombok", "/nowhere"):
+    for part in ("scripts/install_jdtls.sh", ":MasonInstall java-debug-adapter@0.59.0 java-test@0.47.0", "Lombok", "/nowhere"):
         assert part in said, (part, said)
 
 
@@ -326,10 +401,11 @@ def test_server_exit_is_reported():
 
     with fake_jdtls("exit 13"), Nvim(cwd=folder) as nvim:
         nvim.lua(COLLECT + f"vim.cmd.edit([==[{folder}/Main.java]==])")
-        nvim.wait_for("return table.concat(_G.said, '\\n'):find('another Neovim', 1, true) ~= nil", 30)
+        nvim.wait_for("return table.concat(_G.said, '\\n'):find('jdtls stopped', 1, true) ~= nil", 30)
         said = nvim.lua("return table.concat(_G.said, '\\n')")
 
     assert "exit 13" in said and "/data/.metadata/.log" in said, said
+    assert "another Neovim" not in said, said  # a second editor has a workspace of its own
 
 
 def test_class_file_buffer_without_server_returns():
@@ -341,4 +417,4 @@ def test_class_file_buffer_without_server_returns():
         nvim.send("\r", wait=1)  # past the error message
         nvim.send(ESC)
         assert nvim.lua("return 1") == 1
-        assert "Must have a `jdtls` client" in nvim.messages(), nvim.messages()  # it was tried, and gave up
+        assert "no Java server could give this class" in nvim.messages(), nvim.messages()

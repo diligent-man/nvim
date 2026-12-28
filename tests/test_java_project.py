@@ -199,7 +199,7 @@ def test_no_build_file_takes_the_eclipse_folder():
 def test_workspace_names_differ_and_are_plain():
     dirs = run("""
         local Workspace = require("plugins.java.Workspace").Workspace
-        local workspace = Workspace.new({ base = "/cache/jdtls" })
+        local workspace = Workspace.new({ base = "/cache/jdtls", lock = { claim = function() return true end } })
         return {
             workspace:dir("/a/demo"),
             workspace:dir("/b/demo"),
@@ -214,6 +214,57 @@ def test_workspace_names_differ_and_are_plain():
     name, _, digest = os.path.basename(hostile).rpartition("-")
     assert re.fullmatch(r"[A-Za-z0-9_.-]+", name) and len(name) == 40, hostile
     assert re.fullmatch(r"[0-9a-f]{16}", digest), hostile
+
+
+def test_workspace_of_a_taken_project_gets_a_number():
+    asked = run("""
+        local asked = {}
+        local Workspace = require("plugins.java.Workspace").Workspace
+        local workspace = Workspace.new({
+            base = "/cache/jdtls",
+            lock = { claim = function(_, dir) table.insert(asked, dir); return #asked == 3 end },
+        })
+        workspace:dir("/a/demo")
+        return { workspace:dir("/a/demo"), asked } -- the folder stays: one editor must not take a second one
+    """)
+
+    chosen, tried = asked
+    assert tried == [tried[0], tried[0] + "-2", tried[0] + "-3"] and chosen == tried[0] + "-3", asked
+
+
+def test_workspace_lock():
+    folder = workdir("lock")
+    result = run(f"""
+        local WorkspaceLock = require("plugins.java.WorkspaceLock").WorkspaceLock
+        local lock = WorkspaceLock.new()
+        local dir = [==[{folder}]==] .. "/base/demo"
+
+        local function owned_by(pid)
+            vim.fn.writefile({{ tostring(pid) }}, dir .. ".lock")
+            return lock:claim(dir)
+        end
+
+        local first = lock:claim(dir) -- the folder above does not exist yet
+        local holder = vim.fn.readfile(dir .. ".lock")[1]
+        local again = lock:claim(dir)
+
+        local editor = vim.fn.jobstart({{ "nvim", "--clean", "--headless", "-c", "sleep 30" }})
+        local other = owned_by(vim.fn.jobpid(editor))
+        local kept = vim.fn.readfile(dir .. ".lock")[1] == tostring(vim.fn.jobpid(editor))
+        vim.fn.jobstop(editor)
+
+        local sleeper = vim.fn.jobstart({{ "sleep", "30" }}) -- the number of a gone editor, taken by another program
+        local reused = owned_by(vim.fn.jobpid(sleeper))
+        vim.fn.jobstop(sleeper)
+
+        return {{
+            first = first, holder = holder == tostring(vim.uv.os_getpid()), again = again,
+            other = other, kept = kept, reused = reused, gone = owned_by(999999999), garbage = owned_by("x"),
+        }}
+    """)
+
+    assert result == {"first": True, "holder": True, "again": True, "other": False, "kept": True, "reused": True,
+                      "gone": True, "garbage": True}, result
 
 
 # Build tools ----------------------------------------------------------------------------------------------------------

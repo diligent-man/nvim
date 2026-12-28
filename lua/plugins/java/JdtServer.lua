@@ -22,6 +22,24 @@ function JdtServer.new(deps)
     }, JdtServer)
 end
 
+--- nvim-jdtls writes a file which is not on disk before it attaches, so wait until the user has saved it
+---@param bufnr integer
+---@param opts table as for start()
+---@return void
+function JdtServer:start_on_save(bufnr, opts)
+    local group = vim.api.nvim_create_augroup("JavaServerSave", { clear = false })
+    vim.api.nvim_clear_autocmds({ group = group, buffer = bufnr })
+    vim.api.nvim_create_autocmd("BufWritePost", {
+        group = group,
+        buffer = bufnr,
+        desc = "Start jdtls for a file which is new",
+        callback = function()
+            vim.api.nvim_clear_autocmds({ group = group, buffer = bufnr })
+            self:start(bufnr, opts)
+        end,
+    })
+end
+
 --- Attach the buffer to the server of its project, starting it if needed
 ---@param bufnr integer
 ---@param opts? {attach?: boolean, root?: string} attach = false only starts the server
@@ -35,13 +53,18 @@ function JdtServer:start(bufnr, opts)
         return
     end
 
+    if not vim.uv.fs_stat(name) then
+        self:start_on_save(bufnr, opts)
+        return
+    end
+
     if not self.preflight:check() then
         return
     end
 
     local config = self.config:build(opts.root or self.project_root:find(name))
 
-    -- In the buffer itself: nvim-jdtls writes a new file before it attaches, and takes the current buffer for it
+    -- In the buffer itself: nvim-jdtls takes the current buffer for some of what it does before it attaches
     return vim.api.nvim_buf_call(bufnr, function()
         return self.jdtls().start_or_attach(
             config,

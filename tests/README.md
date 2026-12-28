@@ -22,7 +22,7 @@ The exit code is not 0 when a test fails or a file does not get to its end.
 | `stand_in_agent.py` | A stand-in for the chat agent program (`test_hostile_agent.py`). |
 | `test_*.py` | The tests. |
 
-Needs `bwrap`, `python3`, `git`, and the plugins and Mason packages already installed (nothing is downloaded).
+Needs `bwrap`, `python3`, `git`, and the plugins and Mason packages already installed (nothing is downloaded). The Java tests also need jdtls in `~/App` (`scripts/install_jdtls.sh`), a JDK in `/usr/lib/jvm` and Lombok and a few other jars in `~/.m2/repository`; `java_helpers.py` names a jar which is missing.
 
 ## Before a push
 

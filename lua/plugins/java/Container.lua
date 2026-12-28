@@ -5,7 +5,14 @@ new add-on of jdtls is a new entry in a list here.
 
 local built
 
----@return {server: JdtServer, config: ServerConfig, readiness: Readiness, messages: ServerMessages}
+---@class JavaSupport
+---@field server JdtServer
+---@field config ServerConfig
+---@field readiness Readiness
+---@field messages ServerMessages
+---@field classes LibraryClass
+
+---@return JavaSupport
 local function build()
     local data = vim.fn.stdpath("data")
     local cache = vim.env.XDG_CACHE_HOME or vim.fs.joinpath(vim.uv.os_homedir(), ".cache")
@@ -65,7 +72,10 @@ local function build()
     local messages = require("plugins.java.ServerMessages").ServerMessages.new({ notify = notify })
 
     local config = require("plugins.java.ServerConfig").ServerConfig.new({
-        workspace = require("plugins.java.Workspace").Workspace.new({ base = vim.fs.joinpath(cache, "jdtls") }),
+        workspace = require("plugins.java.Workspace").Workspace.new({
+            base = vim.fs.joinpath(cache, "jdtls"),
+            lock = require("plugins.java.WorkspaceLock").WorkspaceLock.new(),
+        }),
         jdks = jdks,
         lombok = lombok,
         providers = providers,
@@ -97,11 +107,13 @@ local function build()
         end,
     })
 
-    return { server = server, config = config, readiness = readiness, messages = messages }
+    local classes = require("plugins.java.LibraryClass").LibraryClass.new({ notify = notify })
+
+    return { server = server, config = config, readiness = readiness, messages = messages, classes = classes }
 end
 
 --- The wired objects, built on first use
----@return {server: JdtServer, config: ServerConfig, readiness: Readiness, messages: ServerMessages}
+---@return JavaSupport
 local function get()
     built = built or build()
     return built
