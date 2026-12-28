@@ -1,6 +1,7 @@
 --[[
-The Java keys. Those which need a Java file are set when jdtls attaches, and only there. Those of a debug session work
-everywhere: it is stepped through from the program's terminal and the panel too.
+The Java keys. Those which need the server are set in a Java file when jdtls attaches, and only there. Those of a debug
+session work everywhere, since it is stepped through from the program's terminal and the panel too; so do the goals,
+which need no server and are wanted beside a build file.
 ]]
 
 ---@class JavaKeymaps
@@ -64,9 +65,6 @@ function JavaKeymaps:attach(client, bufnr)
     map("n", "<leader>jr", function()
         self.runner:main()
     end, "Run main class")
-    map("n", "<leader>jg", function()
-        self.goals:run(self.project_root:find(vim.api.nvim_buf_get_name(bufnr)))
-    end, "Run goals")
 
     for _, test in ipairs({
         { "jt", "method", false, "Run test method" },
@@ -82,8 +80,24 @@ function JavaKeymaps:attach(client, bufnr)
     end
 end
 
+--- The project of the current file, or of the editor's folder from a window which shows none
 ---@return void
-function JavaKeymaps:global_debug()
+function JavaKeymaps:run_goals()
+    local name = vim.api.nvim_buf_get_name(0)
+
+    if vim.bo.buftype ~= "" or name == "" then
+        name = vim.fs.joinpath(vim.fn.getcwd(), ".")
+    end
+
+    self.goals:run(self.project_root:find(name))
+end
+
+---@return void
+function JavaKeymaps:global_keys()
+    vim.keymap.set("n", "<leader>jg", function()
+        self:run_goals()
+    end, { desc = "Run goals" })
+
     for _, debug in ipairs({
         { "db", "toggle_breakpoint", "Breakpoint" },
         { "dB", "conditional_breakpoint", "Conditional breakpoint" },

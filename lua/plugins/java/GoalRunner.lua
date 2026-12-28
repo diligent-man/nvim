@@ -5,6 +5,7 @@ settings, in a split below.
 
 ---@class GoalRunner
 ---@field tools BuildTool[] the first which builds the project runs
+---@field has_command fun(name: string): boolean
 ---@field input fun(prompt: string): string
 ---@field terminal fun(argv: string[], cwd: string)
 ---@field notify fun(message: string, level?: integer)
@@ -17,6 +18,7 @@ GoalRunner.__index = GoalRunner
 function GoalRunner.new(deps)
     return setmetatable({
         tools = deps.tools,
+        has_command = deps.has_command,
         input = deps.input,
         terminal = deps.terminal,
         notify = deps.notify,
@@ -33,10 +35,56 @@ function GoalRunner:command(root)
     end
 end
 
+--- As a shell splits words, quotes included: '-Dexec.args="a b"' is one. No shell reads the text, so nothing else in
+--- it means anything
 ---@param text string
----@return string[] the goals and options, none for blank text
+---@return string[] words the goals and options, none for blank text
+---@return string|nil quote the one which is not closed
 function GoalRunner:split(text)
-    return vim.split(text, "%s+", { trimempty = true })
+    local words = {}
+    local word, quote
+
+    for char in text:gmatch(".") do
+        if quote then
+            if char == quote then
+                quote = nil
+            else
+                word = word .. char
+            end
+        elseif char == '"' or char == "'" then
+            quote, word = char, word or ""
+        elseif not char:match("%s") then
+            word = (word or "") .. char
+        elseif word then
+            table.insert(words, word)
+            word = nil
+        end
+    end
+
+    table.insert(words, word)
+
+    return words, quote
+end
+
+--- The build reads the files on disk
+---@param root string
+---@return void
+function GoalRunner:report_unsaved(root)
+    local names = {}
+
+    for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+        local name = vim.api.nvim_buf_get_name(bufnr)
+
+        if vim.bo[bufnr].modified and vim.bo[bufnr].buftype == "" and vim.startswith(name, root .. "/") then
+            table.insert(names, vim.fs.basename(name))
+        end
+    end
+
+    if #names > 0 then
+        table.sort(names)
+        local others = #names > 1 and " +" .. #names - 1 or ""
+        self.notify("not saved: " .. names[1] .. others, vim.log.levels.WARN)
+    end
 end
 
 --- Ask for the goals and run them
@@ -53,10 +101,23 @@ function GoalRunner:run(root)
         return
     end
 
-    local asked, text = pcall(self.input, "Goals: ") -- <C-c> at the prompt is an error
-    local goals = asked and self:split(text) or {}
+    if not self.has_command(command[1]) then
+        self.notify(command[1] .. " is not on PATH, and the project has no wrapper", vim.log.levels.WARN)
+        return
+    end
 
-    if #goals > 0 then
+    local asked, text = pcall(self.input, "Goals: ") -- <C-c> at the prompt is an error
+
+    if not asked then
+        return
+    end
+
+    local goals, quote = self:split(text)
+
+    if quote then
+        self.notify("a quote " .. quote .. " is not closed in the goals", vim.log.levels.WARN)
+    elseif #goals > 0 then
+        self:report_unsaved(root)
         self.terminal(vim.list_extend(command, goals), root)
     end
 end

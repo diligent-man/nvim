@@ -12,6 +12,7 @@ local built
 ---@field messages ServerMessages
 ---@field classes LibraryClass
 ---@field spring SpringBoot
+---@field goals GoalRunner
 
 ---@return JavaSupport
 local function build()
@@ -138,11 +139,17 @@ local function build()
 
     local goals = require("plugins.java.GoalRunner").GoalRunner.new({
         tools = tools,
+        has_command = function(name)
+            return vim.fn.executable(name) == 1
+        end,
         input = vim.fn.input,
         terminal = function(argv, cwd)
+            -- the user stays in the file: in a terminal with insert mode, the first key after the build would close it
+            local back = vim.api.nvim_get_current_win()
             vim.cmd("botright new")
             vim.fn.jobstart(argv, { term = true, cwd = cwd })
             vim.cmd("normal! G") -- a terminal follows its output while the cursor is at its end
+            vim.api.nvim_set_current_win(back)
         end,
         notify = notify,
     })
@@ -170,7 +177,7 @@ local function build()
             notify = notify,
         }),
     })
-    keymaps:global_debug()
+    keymaps:global_keys()
 
     local config = require("plugins.java.ServerConfig").ServerConfig.new({
         workspace = require("plugins.java.Workspace").Workspace.new({
@@ -246,6 +253,7 @@ local function build()
         messages = messages,
         classes = classes,
         spring = spring,
+        goals = goals,
     }
 end
 

@@ -294,8 +294,9 @@ def test_goal_runner():
         local function tool(name, found)
             return { name = name, matches = function() return found end, command = function(_, root) return { name, root } end }
         end
-        local function goals(tools)
+        local function goals(tools, missing)
             return require("plugins.java.GoalRunner").GoalRunner.new({
+                has_command = function() return not missing end,
                 tools = tools,
                 input = function(prompt) asked = asked + 1; _G.prompt = prompt; return answer end,
                 terminal = function(argv, cwd) table.insert(started, { argv, cwd }) end,
@@ -312,6 +313,7 @@ def test_goal_runner():
         both:run("/p")
         require("plugins.java.GoalRunner").GoalRunner.new({
             tools = { tool("Maven", true) },
+            has_command = function() return true end,
             input = function() error("Keyboard interrupt") end, -- <C-c> at the prompt
             terminal = function() table.insert(started, "interrupted") end,
             notify = function(message) table.insert(said, message) end,
@@ -321,40 +323,77 @@ def test_goal_runner():
         local nothing = none:command("/p") or "nil"
         none:run("/p")
 
-        return { command = command, started = started, asked = asked, said = said, nothing = nothing, prompt = _G.prompt,
-                 split = both:split(" a\tb  ") }
+        local prompts = asked
+        goals({ tool("mvn", true) }, true):run("/p") -- neither a wrapper nor the tool
+        local asked_without_tool = asked - prompts
+
+        answer = [[ clean -Dexec.args="a b" -Dx='c "d"' e""f "" ]]
+        local quoted = both:split(answer)
+        answer = 'clean "test'
+        both:run("/p") -- a quote which is not closed
+
+        return { command = command, started = started, asked = prompts, said = said, nothing = nothing, prompt = _G.prompt,
+                 split = both:split(" a\tb  "), quoted = quoted, asked_without_tool = asked_without_tool }
     """)
 
     assert result["command"] == ["Gradle", "/p"] and result["nothing"] == "nil", result
     assert result["started"] == [[["Gradle", "/p", "clean", "test"], "/p"]], result["started"]
     assert result["asked"] == 3 and result["prompt"] == "Goals: " and result["split"] == ["a", "b"], result
-    assert len(result["said"]) == 1 and "Maven or Gradle" in result["said"][0], result["said"]
+    assert result["quoted"] == ["clean", "-Dexec.args=a b", '-Dx=c "d"', "ef", ""], result["quoted"]
+    assert result["asked_without_tool"] == 0, result
+    expected = ("Maven or Gradle", "mvn is not on PATH", "quote")
+    assert len(result["said"]) == 3 and all(part in line for part, line in zip(expected, result["said"])), result["said"]
 
 
 def test_goals_run_the_wrapper():
     log = os.path.join(workdir("goals-log"), "log")
     project = java_project("java-goals", {
         "pom.xml": "<project/>\n",
-        "mvnw": f'#!/bin/sh\necho "$@|$JAVA_HOME|$PWD" > {log}\n',
+        "build.gradle": "",  # both kinds: Maven runs
+        "mvnw": f'#!/bin/sh\necho "$@|$JAVA_HOME|$PWD" > {log}\nseq 1 200\n',
+        "gradlew": "#!/bin/sh\nexit 1\n",
         "src/A.java": "class A {}\n",
     })
-    os.chmod(os.path.join(project, "mvnw"), 0o755)
+    for wrapper in ("mvnw", "gradlew"):
+        os.chmod(os.path.join(project, wrapper), 0o755)
     before = os.environ.get("JAVA_HOME")
     os.environ["JAVA_HOME"] = "/the/shell's/java"
 
     try:
-        with starting_jdtls(), Nvim("src/A.java", cwd=project) as nvim:
+        with starting_jdtls(), Nvim(os.path.join(project, "src/A.java"), cwd=os.path.dirname(project)) as nvim:
             nvim.wait_for("return vim.fn.maparg(vim.g.mapleader .. 'jg', 'n') ~= ''", 30)
             assert nvim.lua("return vim.fn.maparg(vim.g.mapleader .. 'jg', 'n', false, true).desc") == "Run goals"
             nvim.send(" jg")
             nvim.send("clean test\r", wait=3)
             nvim.wait_for(f"return vim.uv.fs_stat([==[{log}]==]) ~= nil", 20)
-            assert nvim.lua("return vim.bo.buftype") == "terminal"
+            # the user stays in the file, in normal mode, and the split follows the output
+            assert nvim.lua("return { vim.bo.filetype, vim.api.nvim_get_mode().mode }") == ["java", "n"]
+            nvim.wait_for("""
+                for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+                    local buf = vim.api.nvim_win_get_buf(win)
+                    if vim.bo[buf].buftype == "terminal" then
+                        local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+                        return vim.tbl_contains(lines, "200")
+                            and vim.api.nvim_win_get_cursor(win)[1] >= vim.api.nvim_buf_line_count(buf) - 1
+                    end
+                end
+                return false
+            """, 20)
+
+            # from the build file too; an unsaved file of the project is named
+            os.remove(log)
+            nvim.lua("vim.api.nvim_buf_set_lines(0, 0, 0, false, { '// changed' })")
+            nvim.send(f":split {project}/pom.xml\r", wait=2)
+            nvim.lua("vim.cmd('messages clear')")
+            nvim.send(" jg")
+            nvim.send("verify\r", wait=3)
+            nvim.wait_for(f"return vim.uv.fs_stat([==[{log}]==]) ~= nil", 20)
+            assert "not saved: A.java" in nvim.messages(), nvim.messages()
     finally:
         os.environ.pop("JAVA_HOME") if before is None else os.environ.update(JAVA_HOME=before)
 
     with open(log, encoding="utf-8") as file:
-        assert file.read() == f"clean test|/the/shell's/java|{project}\n"
+        assert file.read() == f"verify|/the/shell's/java|{project}\n"
 
 
 # Build tools ----------------------------------------------------------------------------------------------------------

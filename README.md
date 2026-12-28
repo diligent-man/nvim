@@ -116,12 +116,12 @@ In a Java file, once jdtls is attached:
 | `<leader>jr` | run the main class |
 | `<leader>jt` / `jT` | run the test method / class |
 | `<leader>jd` / `jD` | debug the test method / class |
-| `<leader>jg` | run Maven or Gradle goals in a split |
 
 After the first Java file, everywhere:
 
 | Key | Action |
 |---|---|
+| `<leader>jg` | run Maven or Gradle goals in a split (also from a `pom.xml` or a build file) |
 | `<leader>db` / `dB` | breakpoint / conditional breakpoint |
 | `<leader>dc` | continue; in a Java file without a session, debug the main class |
 | `<leader>dn` / `di` / `do` | step over / into / out |
@@ -132,7 +132,8 @@ After the first Java file, everywhere:
 ### Maven and Gradle
 
 `<leader>jg` uses the project's `mvnw` or `gradlew`, else `mvn` or `gradle` on `PATH`; a project with both kinds of
-build file runs Maven. Your `JAVA_HOME` and `~/.m2/settings.xml` are used as they are, so a goal which compiles a
+build file runs Maven. Quotes group words as in a shell (`-Dexec.args="a b"`), and nothing else is expanded. The goals
+run at the top of the project: add `-pl <module>` yourself for one module. Your `JAVA_HOME` and `~/.m2/settings.xml` are used as they are, so a goal which compiles a
 newer Java than `JAVA_HOME` fails as it does in a terminal. Running and testing with `jr`, `jt` and `jd` does not go
 through Maven or Gradle. `.env` files are not loaded, neither for goals nor for runs.
 
