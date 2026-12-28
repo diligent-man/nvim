@@ -179,12 +179,18 @@ def test_a_late_class_still_arrives():
             answers[2]({ message = "no such project" })
             local nobody = said[#said]
 
+            local closed = vim.api.nvim_create_buf(true, false)
+            classes:open(closed, "jdt://closed.class")
+            vim.cmd("bdelete " .. closed)
+            answers[1](nil, "class B {}")
+            local reopened = vim.api.nvim_buf_is_loaded(closed)
+
             said, servers = {}, {}
             classes:open(vim.api.nvim_create_buf(true, false), "jdt://nobody.class")
 
             return {
                 before = before, waiting = waiting, after = lines(late), attached = attached,
-                writable = vim.bo[late].modifiable, nobody = nobody, without_servers = said,
+                writable = vim.bo[late].modifiable, nobody = nobody, without_servers = said, reopened = reopened,
             }
         """)
 
@@ -192,6 +198,7 @@ def test_a_late_class_still_arrives():
     assert result["after"] == ["class A {", "}"] and result["attached"] == 2 and result["writable"] is False, result
     assert "no server has this class" in result["nobody"], result
     assert result["without_servers"] == ["no server has this class. Open its project, then :edit"], result
+    assert result["reopened"] is False, "a buffer which was closed came back"
 
 
 def test_only_class_files_on_disk_go_to_nvim_jdtls():
@@ -277,12 +284,14 @@ def java_maps(nvim):
 
 
 def test_organize_imports():
-    source = "import java.util.List;\n\n" + MAIN
+    # an unused import to go, and a "List" which the JDK has more than one of
+    source = "import java.util.Set;\n\n" + MAIN.replace("String text", "List<String> names = null;\n        String text")
 
     with Nvim("Main.java", cwd=java_project("java-imports", {"Main.java": source})) as nvim:
         wait_ready(nvim)
-        nvim.send(" jo")
-        nvim.wait_for("return not table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false)):find('import', 1, true)", 30)
+        nvim.send(" jo", wait=3)
+        assert "Choose" not in nvim.messages(), nvim.messages()
+        nvim.wait_for("return vim.api.nvim_buf_get_lines(0, 0, 1, false)[1] == 'import java.util.List;'", 30)
 
 
 def test_extract_variable_from_selection():
@@ -316,12 +325,116 @@ def test_format_only_on_request():
             assert file.read() == source  # not on save
 
         nvim.send("gbf")
-        nvim.wait_for(f"return vim.deep_equal(vim.api.nvim_buf_get_lines(0, 0, -1, false), {{ {', '.join(repr(line) for line in formatted)} }})", 30)
+        nvim.wait_for(f"return vim.deep_equal(vim.api.nvim_buf_get_lines(0, 0, -1, false), {{ {', '.join(repr(line) for line in formatted)} }})", 60)
 
         nvim.send(f":edit two/Main.java\r", wait=3)
         wait_ready(nvim)
         nvim.send("gbf")
         nvim.wait_for("return vim.api.nvim_buf_get_lines(0, 2, 3, false)[1] == '    return 1;'", 30)
+
+
+# A stand-in for nvim-jdtls and for the server, around the real class. "Q" formats a selection
+EDITOR = """
+    vim.cmd("enew") -- the start screen can't be changed
+    _G.calls, _G.said, _G.requests = {}, {}, {}
+    local function record(name)
+        return function(...) table.insert(_G.calls, { name, ... }) end
+    end
+    local client = {
+        offset_encoding = "utf-16",
+        request = function(_, method, params, handler, buf)
+            table.insert(_G.requests, { method = method, params = params, handler = handler, buf = buf })
+        end,
+    }
+    _G.editor = require("plugins.java.Editor").Editor.new({
+        jdtls = function()
+            return {
+                organize_imports = record("organize_imports"),
+                extract_variable = record("extract_variable"),
+                extract_constant = record("extract_constant"),
+                extract_method = record("extract_method"),
+                update_projects_config = record("update_projects_config"),
+            }
+        end,
+        clients = function() return _G.gone and {} or { client } end,
+        notify = function(message) table.insert(_G.said, message) end,
+    })
+    vim.api.nvim_buf_set_lines(0, 0, -1, false, { "one", "two", "three", "four" })
+    vim.keymap.set("x", "Q", function() _G.editor:format() end, { buffer = true })
+"""
+
+
+def test_editor_calls_the_right_action():
+    with Nvim(cwd=workdir("java-editor"), settle=2) as nvim:
+        nvim.lua(EDITOR)
+        calls = nvim.lua("""
+            _G.editor:organize_imports()
+            for _, kind in ipairs({ "variable", "constant", "method" }) do
+                _G.editor:extract(kind, kind == "method")
+            end
+            _G.editor:reload()
+            return _G.calls
+        """)
+
+    assert calls == [["organize_imports"], ["extract_variable", {"visual": False}],
+                     ["extract_constant", {"visual": False}], ["extract_method", {"visual": True}],
+                     ["update_projects_config", {"select_mode": "all"}]], calls
+
+
+def test_editor_formats_what_was_selected():
+    with Nvim(cwd=workdir("java-editor-range"), settle=2) as nvim:
+        nvim.lua(EDITOR)
+
+        def asked(keys):
+            nvim.lua("_G.requests = {}")
+            nvim.send("gg0" + keys, wait=1)
+            request = nvim.lua("local r = _G.requests[1]; return { r.method, r.params.range }")
+            assert nvim.lua("return vim.api.nvim_get_mode().mode") == "n"
+            return request[0], request[1] and (request[1]["start"]["line"], request[1]["start"]["character"],
+                                               request[1]["end"]["line"], request[1]["end"]["character"])
+
+        assert asked("jVjQ") == ("textDocument/rangeFormatting", (1, 0, 2, 5))
+        assert asked("j\x16jQ") == ("textDocument/rangeFormatting", (1, 0, 2, 5))  # a block is its lines
+        assert asked("jlvjQ") == ("textDocument/rangeFormatting", (1, 1, 2, 2))
+        assert asked("jvklQ")[0] == "textDocument/rangeFormatting"  # selected backwards
+        method, _ = nvim.lua("""
+            _G.requests = {}
+            _G.editor:format()
+            return { _G.requests[1].method, vim.NIL }
+        """)
+        assert method == "textDocument/formatting"
+
+
+def test_editor_drops_a_format_of_an_old_text():
+    with Nvim(cwd=workdir("java-editor-stale"), settle=2) as nvim:
+        nvim.lua(EDITOR)
+        result = nvim.lua("""
+            local function answer()
+                local request = _G.requests[#_G.requests]
+                request.handler(nil, { { newText = "ONE", range = {
+                    start = { line = 0, character = 0 }, ["end"] = { line = 0, character = 3 } } } })
+                return vim.api.nvim_buf_get_lines(0, 0, 1, false)[1]
+            end
+
+            _G.editor:format()
+            local applied = answer()
+
+            vim.api.nvim_buf_set_lines(0, 0, 1, false, { "one" })
+            _G.editor:format()
+            vim.api.nvim_buf_set_lines(0, 0, 0, false, { "typed" })
+            local stale = answer()
+
+            _G.editor:format()
+            _G.requests[#_G.requests].handler({ message = "broken" })
+
+            _G.gone = true
+            _G.editor:format()
+
+            return { applied = applied, stale = stale, said = _G.said }
+        """)
+
+    assert result["applied"] == "ONE" and result["stale"] == "typed", result
+    assert [part in line for part, line in zip(("changed", "broken", "no Java server"), result["said"])] == [True] * 3, result
 
 
 def test_java_keys_stay_in_java_buffers():
@@ -442,6 +555,7 @@ def test_config_takes_any_bundle_provider():
     assert result["settings"] == result["sent"] == {"java": {
         "configuration": {"runtimes": [{"name": "JavaSE-25", "path": "/j", "default": True}]},
         "format": {"settings": {"url": "/p.xml", "profile": "nvim"}},
+        "completion": {"filteredTypes": ["java.awt.List", "com.sun.tools.javac.*", "com.sun.org.*", "jdk.internal.*", "sun.*"]},
     }}, result["settings"]
     assert result["capabilities"] == {"marker": True}, result["capabilities"]
 

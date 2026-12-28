@@ -73,6 +73,16 @@ function ServerConfig:settings()
         java = {
             configuration = { runtimes = self.jdks:runtimes() },
             format = { settings = { url = self.format_profile, profile = "nvim" } },
+            -- types of the JDK's insides, and the other "List": organize imports would ask which one is meant
+            completion = {
+                filteredTypes = {
+                    "java.awt.List",
+                    "com.sun.tools.javac.*",
+                    "com.sun.org.*",
+                    "jdk.internal.*",
+                    "sun.*",
+                },
+            },
         },
     }
 end

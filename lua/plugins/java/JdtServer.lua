@@ -66,11 +66,8 @@ function JdtServer:start(bufnr, opts)
 
     -- In the buffer itself: nvim-jdtls takes the current buffer for some of what it does before it attaches
     return vim.api.nvim_buf_call(bufnr, function()
-        return self.jdtls().start_or_attach(
-            config,
-            { dap = { hotcodereplace = "auto" } },
-            { bufnr = bufnr, attach = opts.attach }
-        )
+        return self.jdtls()
+            .start_or_attach(config, { dap = { hotcodereplace = "auto" } }, { bufnr = bufnr, attach = opts.attach })
     end)
 end
 

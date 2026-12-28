@@ -57,7 +57,7 @@ function LibraryClass:open(buf, uri)
         client:request("java/classFileContents", { uri = uri }, function(_, source)
             pending = pending - 1
 
-            if settled or not vim.api.nvim_buf_is_valid(buf) then
+            if settled or not vim.api.nvim_buf_is_loaded(buf) then -- closed by the user meanwhile
                 return
             end
 

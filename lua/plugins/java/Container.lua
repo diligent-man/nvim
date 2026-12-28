@@ -79,6 +79,10 @@ local function build()
             jdtls = function()
                 return require("jdtls")
             end,
+            clients = function(bufnr)
+                return vim.lsp.get_clients({ bufnr = bufnr, name = "jdtls" })
+            end,
+            notify = notify,
         }),
     })
 
