@@ -71,7 +71,7 @@ function Preflight:check_packages()
 
     if #missing > 0 then
         local packages = table.concat(missing, " ")
-        self:say(packages, "run :MasonInstall " .. packages .. " and restart")
+        self:say(packages, "run :MasonInstall " .. packages)
     end
 end
 

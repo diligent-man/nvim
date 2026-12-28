@@ -141,6 +141,28 @@ public class Main {
         nvim.send("\x1bi", wait=5)  # <A-i>
         nvim.wait_for("return vim.startswith(vim.api.nvim_buf_get_name(0), 'jdt://')", 60)
         nvim.wait_for("return vim.api.nvim_buf_line_count(0) > 5", 20)
+        assert nvim.lua("return vim.api.nvim_buf_get_name(0)").endswith(".class")
+        servers = nvim.lua("""
+            return vim.tbl_map(function(client)
+                return client.config.root_dir
+            end, vim.lsp.get_clients({ bufnr = 0, name = "jdtls" }))
+        """)
+        assert servers == [second], servers
+
+
+def test_only_class_files_on_disk_go_to_nvim_jdtls():
+    project = java_project("java-loaders", {"A.java": "class A {}\n", "B.class": "not a class\n"})
+
+    with fake_jdtls("exec sleep 30"), Nvim("A.java", cwd=project) as nvim:
+        called = nvim.lua("""
+            local called = {}
+            require("jdtls").open_classfile = function(_, name) table.insert(called, name) end
+            vim.cmd.edit("B.class")
+            vim.cmd.edit("jdt://contents/x.jar/p/C.class")
+            return called
+        """)
+
+    assert called == [os.path.join(project, "B.class")], called
 
 
 # A new file -----------------------------------------------------------------------------------------------------------
@@ -160,7 +182,7 @@ def test_a_new_file_is_written_by_the_user_only():
 def test_first_java_file_asks_for_no_key():
     project = java_project("java-first-file", {"A.java": "class A {}\n"})
 
-    with fake_jdtls("exec sleep 30"), Nvim("A.java", cwd=project) as nvim:
+    with fake_jdtls("exec sleep 30"), Nvim("A.java", cwd=project, columns=80) as nvim:
         assert "MasonInstall" in nvim.messages(), nvim.messages()  # the sandbox has neither package
         assert b"Press ENTER" not in nvim.output
 
@@ -312,7 +334,8 @@ def test_preflight_names_each_missing_part():
     assert result["first"] is False and result["count"] == result["again"] == 4, result
     assert result["downloads"] == 1, result
     # one line also in an 80 column terminal, or Neovim waits for a key
-    assert all(len("[java] " + line) < 80 for line in result["said"] if "MasonInstall" in line), result["said"]
+    # (80 columns leave 68 for a message)
+    assert all(len("[java] " + line) <= 68 for line in result["said"] if "MasonInstall" in line), result["said"]
     said = "\n".join(result["said"])
     for part in ("scripts/install_jdtls.sh", ":MasonInstall java-debug-adapter@0.59.0 java-test@0.47.0", "Lombok", "/nowhere"):
         assert part in said, (part, said)
@@ -338,7 +361,7 @@ def test_server_messages():
 
 
 def test_server_is_started_in_the_buffer_and_only_for_files():
-    folder = java_project("java-starts", {"A.java": "class A {}\n"})
+    folder = java_project("java-starts", {"A.java": "class A {}\n", "B.java": "class B {}\n"})
 
     with Nvim(cwd=folder, settle=2) as nvim:
         result = nvim.lua(f"""
@@ -413,8 +436,7 @@ def test_class_file_buffer_without_server_returns():
 
     with fake_jdtls("exit 1"), Nvim("Main.java", cwd=folder) as nvim:
         nvim.send(ESC)
-        nvim.send(":edit jdt://contents/x\r", wait=8)  # nvim-jdtls waits 5 s for a server, then gives up
-        nvim.send("\r", wait=1)  # past the error message
-        nvim.send(ESC)
+        nvim.send(":edit jdt://contents/x.jar/p/A.class\r", wait=3)
         assert nvim.lua("return 1") == 1
-        assert "no Java server could give this class" in nvim.messages(), nvim.messages()
+        said = nvim.messages()
+        assert "no server has this class" in said and "Must have" not in said, said

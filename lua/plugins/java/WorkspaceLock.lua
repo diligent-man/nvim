@@ -1,65 +1,45 @@
 --[[
 Says whose a workspace folder is. jdtls does not lock it: two editors would write one index, and nobody would notice.
-A file beside the folder holds the process id of the Neovim which has it. It is never removed: an editor which is gone
-holds nothing.
+Each editor holds the operating system's lock on a file beside its folder. The system gives it to one of them only and
+takes it back when that editor is gone, so the file which stays behind means nothing.
 ]]
 
 ---@class WorkspaceLock
+---@field flock fun(fd: integer): boolean lock the open file, without waiting
+---@field held table<string, integer> the open file of each folder of this editor, which keeps the lock
 local WorkspaceLock = {}
 
 WorkspaceLock.__index = WorkspaceLock
 
+---@param deps {flock: fun(fd: integer): boolean}
 ---@return WorkspaceLock
-function WorkspaceLock.new()
-    return setmetatable({}, WorkspaceLock)
-end
-
---- Another program may have got the number of an editor which is gone, so the name counts too
----@param pid integer
----@return boolean whether a Neovim runs under this number
-function WorkspaceLock:is_editor(pid)
-    local found, process = pcall(vim.api.nvim_get_proc, pid)
-    local own = vim.api.nvim_get_proc(vim.uv.os_getpid())
-
-    return found and type(process) == "table" and process.name == own.name
-end
-
----@param path string
----@param mode string "wx" fails if the file exists: of two editors which come at once, one gets it
----@return boolean
-function WorkspaceLock:write(path, mode)
-    local file = vim.uv.fs_open(path, mode, 420)
-
-    if not file then
-        return false
-    end
-
-    vim.uv.fs_write(file, tostring(vim.uv.os_getpid()))
-    vim.uv.fs_close(file)
-
-    return true
+function WorkspaceLock.new(deps)
+    return setmetatable({ flock = deps.flock, held = {} }, WorkspaceLock)
 end
 
 --- Take the folder for this editor
 ---@param dir string
 ---@return boolean false only if another editor has it
 function WorkspaceLock:claim(dir)
-    local path = dir .. ".lock"
-    pcall(vim.fn.mkdir, vim.fs.dirname(path), "p")
-
-    if self:write(path, "wx") then
+    if self.held[dir] then
         return true
     end
 
-    local read, lines = pcall(vim.fn.readfile, path, "", 1)
-    local holder = read and tonumber(lines[1])
+    pcall(vim.fn.mkdir, vim.fs.dirname(dir), "p")
+    -- libuv closes it in the programs the editor starts, so jdtls can't keep the lock
+    local file = vim.uv.fs_open(dir .. ".lock", "a", 420)
 
-    if holder and holder ~= vim.uv.os_getpid() and self:is_editor(holder) then
+    if not file then
+        return true -- a folder which can't be written is for jdtls to report: no other number would be better
+    end
+
+    if not self.flock(file) then
+        vim.uv.fs_close(file)
+
         return false
     end
 
-    -- a folder which can't be written is for jdtls to report: no other number would be better
-    self:write(path, "w")
+    self.held[dir] = file
 
     return true
 end

@@ -68,13 +68,21 @@ local function build()
         }),
     }
 
+    local ffi = require("ffi")
+    pcall(ffi.cdef, "int flock(int fd, int operation);")
+
     local readiness = require("plugins.java.Readiness").Readiness.new()
     local messages = require("plugins.java.ServerMessages").ServerMessages.new({ notify = notify })
 
     local config = require("plugins.java.ServerConfig").ServerConfig.new({
         workspace = require("plugins.java.Workspace").Workspace.new({
             base = vim.fs.joinpath(cache, "jdtls"),
-            lock = require("plugins.java.WorkspaceLock").WorkspaceLock.new(),
+            lock = require("plugins.java.WorkspaceLock").WorkspaceLock.new({
+                -- 6 is LOCK_EX + LOCK_NB. Windows has no flock: there two editors still share the folder
+                flock = function(fd)
+                    return ffi.os == "Windows" or ffi.C.flock(fd, 6) == 0
+                end,
+            }),
         }),
         jdks = jdks,
         lombok = lombok,
@@ -107,7 +115,12 @@ local function build()
         end,
     })
 
-    local classes = require("plugins.java.LibraryClass").LibraryClass.new({ notify = notify })
+    local classes = require("plugins.java.LibraryClass").LibraryClass.new({
+        notify = notify,
+        jdtls = function()
+            return require("jdtls")
+        end,
+    })
 
     return { server = server, config = config, readiness = readiness, messages = messages, classes = classes }
 end

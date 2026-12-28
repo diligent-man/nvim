@@ -53,7 +53,7 @@ All are optional; the feature that needs one says so when it is missing.
 
 The same files run on Windows (`%LOCALAPPDATA%\nvim`). It needs the same Neovim version and tools, with these
 differences: `~/.local/bin` is `%USERPROFILE%\.local\bin`; `jdtls` is not installed automatically (put the command
-on `PATH` yourself); the `P` and `I` buttons of the dashboard and `tests/` are Linux only.
+on `PATH` yourself); two editors on one Java project share jdtls's data folder, so use one at a time; the `P` and `I` buttons of the dashboard and `tests/` are Linux only.
 
 ## First run
 

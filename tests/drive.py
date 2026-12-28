@@ -67,7 +67,7 @@ class Nvim:
         assert nvim.lua("return vim.api.nvim_buf_line_count(0)") == 1
     """
 
-    def __init__(self, *args: str, cwd: str = None, settle: float = 5):
+    def __init__(self, *args: str, cwd: str = None, settle: float = 5, columns: int = 160):
         self.sock = os.path.join(WORK, "run", f"s{next(_ids)}.sock")
         self.output = bytearray()
         self.status = None  # exit status once the process is reaped
@@ -77,7 +77,7 @@ class Nvim:
             os.chdir(cwd or WORK)
             os.execvp("nvim", ["nvim", "--listen", self.sock, *args])
 
-        fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack("HHHH", 43, 160, 0, 0))
+        fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack("HHHH", 43, columns, 0, 0))
         threading.Thread(target=self._drain, daemon=True).start()
         self._wait_for_startup()
         time.sleep(settle)  # VeryLazy plugins and language servers

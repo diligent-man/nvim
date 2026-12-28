@@ -6,16 +6,17 @@ one has the class.
 
 ---@class LibraryClass
 ---@field notify fun(message: string, level?: integer)
+---@field jdtls fun(): table the nvim-jdtls module
 local LibraryClass = {
     TIMEOUT_MS = 5000,
 }
 
 LibraryClass.__index = LibraryClass
 
----@param deps {notify: fun(message: string, level?: integer)}
+---@param deps {notify: fun(message: string, level?: integer), jdtls: fun(): table}
 ---@return LibraryClass
 function LibraryClass.new(deps)
-    return setmetatable({ notify = deps.notify }, LibraryClass)
+    return setmetatable({ notify = deps.notify, jdtls = deps.jdtls }, LibraryClass)
 end
 
 ---@param buf integer
@@ -39,7 +40,8 @@ function LibraryClass:open(buf, uri)
     local client, source = self:find(buf, uri)
 
     if not source then
-        self.notify("no Java server could give this class. Open a Java file of its project, then :edit", vim.log.levels.WARN)
+        -- short enough for one line: a second line waits for a key
+        self.notify("no server has this class. Open its project, then :edit", vim.log.levels.WARN)
         return
     end
 
@@ -52,17 +54,28 @@ function LibraryClass:open(buf, uri)
     vim.lsp.buf_attach_client(buf, client.id)
 end
 
---- In place of the one of nvim-jdtls
+--- In place of the loaders of nvim-jdtls. It has two, for "jdt://*" and "*.class", and a "jdt://" name ends in
+--- ".class": both would run
 ---@return void
 function LibraryClass:setup()
     local group = vim.api.nvim_create_augroup("jdtls", { clear = false }) -- the group of nvim-jdtls
-    vim.api.nvim_clear_autocmds({ group = group, event = "BufReadCmd", pattern = "jdt://*" })
+    vim.api.nvim_clear_autocmds({ group = group, event = "BufReadCmd" })
     vim.api.nvim_create_autocmd("BufReadCmd", {
         group = group,
         pattern = "jdt://*",
         desc = "Ask the Java servers for a class of a library",
         callback = function(args)
             self:open(args.buf, args.match)
+        end,
+    })
+    vim.api.nvim_create_autocmd("BufReadCmd", {
+        group = group,
+        pattern = "*.class",
+        desc = "Decompile a class file",
+        callback = function(args)
+            if not vim.startswith(args.match, "jdt://") then
+                self.jdtls().open_classfile(args.buf, args.match)
+            end
         end,
     })
 end

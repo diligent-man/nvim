@@ -10,6 +10,8 @@ index, and a second Neovim on the same project gets a folder of its own.
 local Workspace = {
     -- a folder name is at most 255 bytes, the digest behind it needs 17
     NAME_BYTES = 40,
+    -- more editors on one project than this are a lock which fails for another reason: share then, do not hang
+    MAX_NUMBER = 20,
 }
 
 Workspace.__index = Workspace
@@ -33,7 +35,7 @@ function Workspace:dir(root)
     local first = vim.fs.joinpath(self.base, name .. "-" .. vim.fn.sha256(root):sub(1, 16))
     local dir, number = first, 1
 
-    while not self.lock:claim(dir) do
+    while number < self.MAX_NUMBER and not self.lock:claim(dir) do
         number = number + 1
         dir = first .. "-" .. number
     end
