@@ -452,3 +452,33 @@ def test_small_settings():
         """)
         assert autopairs["fast_wrap"], autopairs
         assert "TelescopePrompt" in autopairs["disabled"], autopairs
+
+
+# The colour of the bracket at a position, as the editor draws it
+BRACKET_COLOUR = """
+    for _, mark in ipairs(vim.inspect_pos(0, %d, %d).extmarks) do
+        local group = mark.opts.hl_group
+        if type(group) == "string" and group:find("^RainbowBracket") then
+            return string.format("#%%06X", vim.api.nvim_get_hl(0, { name = group, link = false }).fg)
+        end
+    end
+"""
+
+
+def test_bracket_pairs_are_coloured_by_depth():
+    """The colours of IntelliJ's Rainbow Brackets: gold, green, blue, violet, teal."""
+    lines = ["public class Main {", "    static void main() {", "        System.out.println(f((1)));", "    }", "}"]
+    folder = workdir("brackets")
+    write(os.path.join(folder, "Main.java"), "\n".join(lines) + "\n")
+    brackets = (
+        (0, lines[0].index("{"), "#E8BA36"), (4, 0, "#E8BA36"),
+        (1, lines[1].index("("), "#54A857"), (1, lines[1].index("{"), "#54A857"),
+        (2, lines[2].index("println(") + 7, "#359FF4"),
+        (2, lines[2].index("f(") + 1, "#6E7ED9"),
+        (2, lines[2].index("(1"), "#179387"),
+    )
+
+    with Nvim("--cmd", "lua vim.lsp.enable = function() end", "Main.java", cwd=folder) as nvim:
+        for row, column, colour in brackets:
+            nvim.wait_for(f"return (function() {BRACKET_COLOUR % (row, column)} end)() == '{colour}'", 20)
+

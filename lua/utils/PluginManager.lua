@@ -82,6 +82,12 @@ function PluginManager:post_init()
     end
 
     --------------------------------------------------------------------------------------------------------------------
+    --- Bracket pairs, coloured by rainbow-delimiters (plugins/rainbow_delimiters.lua names these groups) ---
+    for depth = 1, 5 do
+        set_hl(0, "RainbowBracket" .. depth, { fg = COLORS["bracket_" .. depth] })
+    end
+
+    --------------------------------------------------------------------------------------------------------------------
     --- Tab line ---
     set_hl(0, "TabLineSel", { fg = COLORS.azure, underline = true, sp = COLORS.azure, update = true })
     set_hl(0, "TabLine", { underline = true, sp = COLORS.charcoal, update = true })

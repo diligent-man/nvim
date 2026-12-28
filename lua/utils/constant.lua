@@ -46,6 +46,13 @@ local COLORS = {
     khaki = "#AFAF85", -- telescope prompt counter
     charcoal = "#2B2D30", -- file tree background
     lavender = "#9580F9", -- symlinked folder names in the file tree
+
+    -- Bracket pairs by depth: the defaults of IntelliJ's Rainbow Brackets, after which the colours start again
+    bracket_1 = "#E8BA36",
+    bracket_2 = "#54A857",
+    bracket_3 = "#359FF4",
+    bracket_4 = "#6E7ED9",
+    bracket_5 = "#179387",
 }
 
 ---@type string
