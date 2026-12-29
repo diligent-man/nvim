@@ -9,6 +9,7 @@ Controls a debug session: breakpoints, stepping, and attaching to a program whic
 ---@field run_window RunWindow
 ---@field input fun(prompt: string): string
 ---@field notify fun(message: string, level?: integer)
+---@field port integer where a program which is attached to listens
 local DebugSession = {
     -- where "-agentlib:jdwp" listens by the usual settings, also of Spring Boot and of Maven's and Gradle's debug flags
     PORT = 5005,
@@ -26,6 +27,7 @@ function DebugSession.new(deps)
         run_window = deps.run_window,
         input = deps.input,
         notify = deps.notify,
+        port = deps.port or DebugSession.PORT,
     }, DebugSession)
 end
 
@@ -51,9 +53,9 @@ function DebugSession:attach()
     self.dap().run({
         type = "java",
         request = "attach",
-        name = "Attach to :" .. self.PORT,
+        name = "Attach to :" .. self.port,
         hostName = "127.0.0.1",
-        port = self.PORT,
+        port = self.port,
         -- all five, or nvim-jdtls looks them up, which fails from a class without "main"
         mainClass = "",
         projectName = "",

@@ -1,4 +1,4 @@
-"""Running, testing and debugging Java code (lua/plugins/java/JavaRunner.lua and DebugSession.lua), with the real jdtls,
+"""Running, testing and debugging Java code (local/javaide.nvim/lua/javaide/JavaRunner.lua and DebugSession.lua), with the real jdtls,
 java-debug-adapter and java-test. A program writes a marker file: the proof that it ran."""
 import contextlib
 import json
@@ -192,7 +192,7 @@ RUNNER = """
             handler(answer.error, answer.result)
         end }
     vim.api.nvim_buf_set_name(0, "/p/src/A.java")
-    _G.runner = require("plugins.java.JavaRunner").JavaRunner.new({
+    _G.runner = require("javaide.JavaRunner").JavaRunner.new({
         jdtls_dap = function() end,
         dap = function() return { run = function(config) table.insert(_G.ran, config) end } end,
         pick = function()
@@ -528,7 +528,7 @@ def test_the_command_is_shown_as_a_shell_would_take_it():
 
     with Nvim(cwd=workdir("java-run-command"), settle=2) as nvim:
         out = nvim.lua("""
-            local command = require("plugins.java.RunCommand").RunCommand.new()
+            local command = require("javaide.RunCommand").RunCommand.new()
             local function run(argv)
                 return vim.system(argv, { text = true }):wait().stdout
             end
@@ -552,7 +552,7 @@ def test_run_window_before_a_run_and_its_title():
     with Nvim(cwd=workdir("java-run-title"), settle=2) as nvim:
         shown = nvim.lua("""
             _G.said = {}
-            local window = require("plugins.java.RunWindow").RunWindow.new({
+            local window = require("javaide.RunWindow").RunWindow.new({
                 runner = {}, dap = function() end, handler = "v:lua.print",
                 warn = function(message) table.insert(_G.said, message) end,
             })

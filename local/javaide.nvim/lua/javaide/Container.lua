@@ -1,9 +1,7 @@
 --[[
-Wires the Java classes together. This is the only file which names them and the plugins they use: a new build tool or a
-new add-on of jdtls is a new entry in a list here.
+Wires the classes of javaide.nvim together. Only this file and init.lua name them and the plugins they use: a new build
+tool or a new add-on of jdtls is a new entry in a list here.
 ]]
-
-local built
 
 ---@class JavaSupport
 ---@field server JdtServer
@@ -15,17 +13,27 @@ local built
 ---@field goals GoalRunner
 ---@field run_window RunWindow
 ---@field command RunCommand
+---@field keymaps JavaKeymaps
+---@field session DebugSession
+---@field activation Activation
 
+-- beside the plugin's "lua" folder
+local own_format_profile = vim.fs.joinpath(
+    vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(debug.getinfo(1, "S").source:sub(2)))),
+    "misc",
+    "eclipse-format.xml"
+)
+
+---@param options table see Options.lua
 ---@return JavaSupport
-local function build()
-    local data = vim.fn.stdpath("data")
-    local cache = vim.env.XDG_CACHE_HOME or vim.fs.joinpath(vim.uv.os_homedir(), ".cache")
+local function build(options)
+    local data = options.data_dir
 
     local function notify(message, level)
         vim.notify("[java] " .. message, level or vim.log.levels.INFO)
     end
 
-    local BuildTool = require("plugins.java.BuildTool").BuildTool
+    local BuildTool = require("javaide.BuildTool").BuildTool
     local tools = {
         BuildTool.new({ name = "Maven", build_files = { "pom.xml" }, wrapper = "mvnw", executable = "mvn" }),
         BuildTool.new({
@@ -42,19 +50,19 @@ local function build()
         :flatten()
         :totable()
 
-    local project_root = require("plugins.java.ProjectRoot").ProjectRoot.new({
+    local project_root = require("javaide.ProjectRoot").ProjectRoot.new({
         build_files = build_files,
-        modules = require("plugins.java.MavenModules").MavenModules.new(),
+        modules = require("javaide.MavenModules").MavenModules.new(),
     })
 
-    local jdks = require("plugins.java.JdkCatalog").JdkCatalog.new({ jvm_dir = "/usr/lib/jvm" })
-    local lombok = require("plugins.java.Lombok").Lombok.new({
+    local jdks = require("javaide.JdkCatalog").JdkCatalog.new({ jvm_dir = options.jdtls.jvm_dir })
+    local lombok = require("javaide.Lombok").Lombok.new({
         repo = vim.fs.joinpath(vim.uv.os_homedir(), ".m2", "repository"),
         fallback_dir = vim.fs.joinpath(data, "java"),
         headless = #vim.api.nvim_list_uis() == 0,
     })
 
-    local MasonBundle = require("plugins.java.MasonBundle").MasonBundle
+    local MasonBundle = require("javaide.MasonBundle").MasonBundle
     local share = vim.fs.joinpath(data, "mason", "share")
     local providers = {
         MasonBundle.new({
@@ -105,28 +113,39 @@ local function build()
         }),
     }
 
-    local bundle = require("plugins.java.SpringBundle").SpringBundle.new({
+    local bundle = require("javaide.SpringBundle").SpringBundle.new({
         extensions = function()
             return require("spring_boot").java_extensions()
         end,
     })
-    table.insert(providers, bundle)
+
+    if options.spring.enabled then
+        table.insert(providers, bundle)
+    end
 
     local ffi = require("ffi")
     pcall(ffi.cdef, "int flock(int fd, int operation);")
 
-    local readiness = require("plugins.java.Readiness").Readiness.new()
-    local messages = require("plugins.java.ServerMessages").ServerMessages.new({ notify = notify })
+    local readiness = require("javaide.Readiness").Readiness.new()
+    local messages = require("javaide.ServerMessages").ServerMessages.new({ notify = notify })
+
+    local debugger
 
     local function dap()
+        debugger:setup()
         return require("dap")
     end
 
-    local function warn(message)
-        require("utils.Notifier").Notifier.new():notify("[java] " .. message, "WARN")
+    local function panel()
+        debugger:setup()
+        return require("dap-view")
     end
 
-    local runner = require("plugins.java.JavaRunner").JavaRunner.new({
+    local function warn(message)
+        options.warn("[java] " .. message)
+    end
+
+    local runner = require("javaide.JavaRunner").JavaRunner.new({
         jdtls_dap = function()
             return require("jdtls.dap")
         end,
@@ -142,14 +161,27 @@ local function build()
         warn = warn,
     })
 
-    local run_window = require("plugins.java.RunWindow").RunWindow.new({
+    local run_window = require("javaide.RunWindow").RunWindow.new({
         runner = runner,
         dap = dap,
-        handler = "v:lua.require'plugins.java.Container'.click_run_window",
+        handler = "v:lua.require'javaide'.click_run_window",
         warn = warn,
+        height = options.run_window.height,
     })
 
-    local goals = require("plugins.java.GoalRunner").GoalRunner.new({
+    local command = require("javaide.RunCommand").RunCommand.new()
+    debugger = require("javaide.DebuggerSetup").DebuggerSetup.new({
+        dap = function()
+            return require("dap")
+        end,
+        panel = function()
+            return require("dap-view")
+        end,
+        command = command,
+        run_window = run_window,
+    })
+
+    local goals = require("javaide.GoalRunner").GoalRunner.new({
         tools = tools,
         project_root = project_root,
         has_command = function(name)
@@ -170,10 +202,21 @@ local function build()
         notify = notify,
     })
 
-    local keymaps = require("plugins.java.JavaKeymaps").JavaKeymaps.new({
+    local session = require("javaide.DebugSession").DebugSession.new({
+        dap = dap,
+        panel = panel,
+        runner = runner,
+        run_window = run_window,
+        input = vim.fn.input,
+        notify = notify,
+        port = options.debug.attach_port,
+    })
+
+    local keymaps = require("javaide.JavaKeymaps").JavaKeymaps.new({
+        keys = options.keys,
         goals = goals,
         project_root = project_root,
-        editor = require("plugins.java.Editor").Editor.new({
+        editor = require("javaide.Editor").Editor.new({
             jdtls = function()
                 return require("jdtls")
             end,
@@ -184,23 +227,14 @@ local function build()
         }),
         runner = runner,
         run_window = run_window,
-        session = require("plugins.java.DebugSession").DebugSession.new({
-            dap = dap,
-            panel = function()
-                return require("dap-view")
-            end,
-            runner = runner,
-            run_window = run_window,
-            input = vim.fn.input,
-            notify = notify,
-        }),
+        session = session,
     })
     keymaps:global_keys()
 
-    local config = require("plugins.java.ServerConfig").ServerConfig.new({
-        workspace = require("plugins.java.Workspace").Workspace.new({
-            base = vim.fs.joinpath(cache, "jdtls"),
-            lock = require("plugins.java.WorkspaceLock").WorkspaceLock.new({
+    local config = require("javaide.ServerConfig").ServerConfig.new({
+        workspace = require("javaide.Workspace").Workspace.new({
+            base = vim.fs.joinpath(options.cache_dir, "jdtls"),
+            lock = require("javaide.WorkspaceLock").WorkspaceLock.new({
                 -- 6 is LOCK_EX + LOCK_NB. Windows has no flock: there two editors still share the folder
                 flock = function(fd)
                     return ffi.os == "Windows" or ffi.C.flock(fd, 6) == 0
@@ -220,10 +254,11 @@ local function build()
         on_attach = function(client, bufnr)
             keymaps:attach(client, bufnr)
         end,
-        format_profile = vim.fs.joinpath(vim.fn.stdpath("config"), "misc", "java", "eclipse-format.xml"),
+        format_profile = options.jdtls.format_profile or own_format_profile,
+        max_heap = options.jdtls.max_heap,
     })
 
-    local preflight = require("plugins.java.Preflight").Preflight.new({
+    local preflight = require("javaide.Preflight").Preflight.new({
         has_command = function(name)
             return vim.fn.executable(name) == 1
         end,
@@ -231,18 +266,22 @@ local function build()
         lombok = lombok,
         providers = providers,
         notify = notify,
+        install_hint = options.jdtls.install_hint,
     })
 
-    local server = require("plugins.java.JdtServer").JdtServer.new({
+    local activation
+
+    local server = require("javaide.JdtServer").JdtServer.new({
         project_root = project_root,
         config = config,
         preflight = preflight,
         jdtls = function()
+            activation:activate() -- also when it is the Spring server which starts it, from a configuration file
             return require("jdtls")
         end,
     })
 
-    local classes = require("plugins.java.LibraryClass").LibraryClass.new({
+    local classes = require("javaide.LibraryClass").LibraryClass.new({
         notify = notify,
         jdtls = function()
             return require("jdtls")
@@ -252,13 +291,13 @@ local function build()
         end,
     })
 
-    local spring = require("plugins.java.SpringBoot").SpringBoot.new({
+    local spring = require("javaide.SpringBoot").SpringBoot.new({
         project_root = project_root,
         jdks = jdks,
         server = server,
         bundle = bundle,
         notify = notify,
-        bridge = require("plugins.java.SpringBridge").SpringBridge.new({
+        bridge = require("javaide.SpringBridge").SpringBridge.new({
             clients = function(name)
                 return vim.lsp.get_clients({ name = name })
             end,
@@ -283,6 +322,15 @@ local function build()
         },
     })
 
+    activation = require("javaide.Activation").Activation.new({
+        debugger = debugger,
+        load_jdtls = function()
+            require("jdtls")
+        end,
+        classes = classes,
+        server = server,
+    })
+
     return {
         server = server,
         config = config,
@@ -292,25 +340,13 @@ local function build()
         spring = spring,
         goals = goals,
         run_window = run_window,
-        command = require("plugins.java.RunCommand").RunCommand.new(),
+        command = command,
+        keymaps = keymaps,
+        session = session,
+        activation = activation,
     }
 end
 
---- The wired objects, built on first use
----@return JavaSupport
-local function get()
-    built = built or build()
-    return built
-end
-
---- A click on a button of the Run window's bar, which can only name a function
----@param button integer
----@return void
-local function click_run_window(button)
-    get().run_window:click(button)
-end
-
 return {
-    get = get,
-    click_run_window = click_run_window,
+    build = build,
 }

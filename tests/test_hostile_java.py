@@ -1,4 +1,4 @@
-"""Java: names of folders are data, never commands (lua/plugins/java). The payloads and helpers are in hostile.py."""
+"""Java: names of folders are data, never commands (local/javaide.nvim/lua/javaide). The payloads and helpers are in hostile.py."""
 import os
 
 from drive import Nvim, workdir, write
@@ -26,8 +26,8 @@ def test_root_of_hostile_folders():
     with Nvim(cwd=workdir("java-hostile-run"), settle=2) as nvim:
         for source, expected in cases:
             found = nvim.lua(f"""
-                local ProjectRoot = require("plugins.java.ProjectRoot").ProjectRoot
-                local MavenModules = require("plugins.java.MavenModules").MavenModules
+                local ProjectRoot = require("javaide.ProjectRoot").ProjectRoot
+                local MavenModules = require("javaide.MavenModules").MavenModules
                 local project_root = ProjectRoot.new({{ build_files = {BUILD_FILES}, modules = MavenModules.new() }})
                 return project_root:find([==[{source}]==])
             """)

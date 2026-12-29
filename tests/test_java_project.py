@@ -1,4 +1,4 @@
-"""Java: the classes which know where a project is and what the server needs (lua/plugins/java).
+"""Java: the classes which know where a project is and what the server needs (local/javaide.nvim/lua/javaide).
 
 No server is started here; each class is built in the editor with what the test gives it.
 """
@@ -36,8 +36,8 @@ def run(code: str):
 def root_of(folder: str, file: str) -> str:
     """The project root of a file of a tree, relative to the tree."""
     found = run(f"""
-        local ProjectRoot = require("plugins.java.ProjectRoot").ProjectRoot
-        local MavenModules = require("plugins.java.MavenModules").MavenModules
+        local ProjectRoot = require("javaide.ProjectRoot").ProjectRoot
+        local MavenModules = require("javaide.MavenModules").MavenModules
         local project_root = ProjectRoot.new({{ build_files = {BUILD_FILES}, modules = MavenModules.new() }})
         return project_root:find([==[{os.path.join(folder, file)}]==])
     """)
@@ -108,8 +108,8 @@ def test_a_changed_module_list_is_read_again():
     folder = tree(("p/m/src/A.java",), git=("p",), poms={"p": ["m"], "p/m": []})
 
     roots = run(f"""
-        local ProjectRoot = require("plugins.java.ProjectRoot").ProjectRoot
-        local MavenModules = require("plugins.java.MavenModules").MavenModules
+        local ProjectRoot = require("javaide.ProjectRoot").ProjectRoot
+        local MavenModules = require("javaide.MavenModules").MavenModules
         local project_root = ProjectRoot.new({{ build_files = {BUILD_FILES}, modules = MavenModules.new() }})
         local file = [==[{folder}/p/m/src/A.java]==]
         local before = project_root:find(file)
@@ -130,8 +130,8 @@ def test_gradle_project_below_a_maven_one():
 def timed_root(folder: str, file: str) -> tuple:
     """The root of a file, relative to the tree, and the milliseconds it took."""
     root, ms = run(f"""
-        local ProjectRoot = require("plugins.java.ProjectRoot").ProjectRoot
-        local MavenModules = require("plugins.java.MavenModules").MavenModules
+        local ProjectRoot = require("javaide.ProjectRoot").ProjectRoot
+        local MavenModules = require("javaide.MavenModules").MavenModules
         local project_root = ProjectRoot.new({{ build_files = {BUILD_FILES}, modules = MavenModules.new() }})
         local started = vim.uv.hrtime()
         local root = project_root:find([==[{os.path.join(folder, file)}]==])
@@ -200,7 +200,7 @@ def test_no_build_file_takes_the_eclipse_folder():
 # Workspace ------------------------------------------------------------------------------------------------------------
 def test_workspace_names_differ_and_are_plain():
     dirs = run("""
-        local Workspace = require("plugins.java.Workspace").Workspace
+        local Workspace = require("javaide.Workspace").Workspace
         local workspace = Workspace.new({ base = "/cache/jdtls", lock = { claim = function() return true end } })
         return {
             workspace:dir("/a/demo"),
@@ -221,7 +221,7 @@ def test_workspace_names_differ_and_are_plain():
 def test_workspace_of_a_taken_project_gets_a_number():
     asked = run("""
         local asked = {}
-        local Workspace = require("plugins.java.Workspace").Workspace
+        local Workspace = require("javaide.Workspace").Workspace
         local workspace = Workspace.new({
             base = "/cache/jdtls",
             lock = { claim = function(_, dir) table.insert(asked, dir); return #asked == 3 end },
@@ -237,8 +237,8 @@ def test_workspace_of_a_taken_project_gets_a_number():
 def test_workspace_lock():
     folder = workdir("lock")
     result = run(f"""
-        local wired = require("plugins.java.Container").get().config.workspace.lock
-        local WorkspaceLock = require("plugins.java.WorkspaceLock").WorkspaceLock
+        local wired = require("javaide").get().config.workspace.lock
+        local WorkspaceLock = require("javaide.WorkspaceLock").WorkspaceLock
         local other = WorkspaceLock.new({{ flock = wired.flock }}) -- as another editor: a lock belongs to who opened it
         local base = [==[{folder}]==] .. "/base"
         local dir = base .. "/demo"
@@ -279,7 +279,7 @@ def test_workspace_lock():
 
 def test_workspace_gives_up_counting():
     chosen = run("""
-        local Workspace = require("plugins.java.Workspace").Workspace
+        local Workspace = require("javaide.Workspace").Workspace
         local workspace = Workspace.new({ base = "/cache/jdtls", lock = { claim = function() return false end } })
         return workspace:dir("/a/demo")
     """)
@@ -296,7 +296,7 @@ def test_goal_runner():
             return { name = name, matches = function() return found end, command = function(_, root) return { name, root } end }
         end
         local function goals(tools, missing)
-            return require("plugins.java.GoalRunner").GoalRunner.new({
+            return require("javaide.GoalRunner").GoalRunner.new({
                 project_root = { find = function(_, name) return name:find("Mine") and "/p" or "/other" end },
                 has_command = function() return not missing end,
                 tools = tools,
@@ -313,7 +313,7 @@ def test_goal_runner():
         both:run("/p")
         answer = "  clean   test "
         both:run("/p")
-        require("plugins.java.GoalRunner").GoalRunner.new({
+        require("javaide.GoalRunner").GoalRunner.new({
             tools = { tool("Maven", true) },
             project_root = { find = function() return "/p" end },
             has_command = function() return true end,
@@ -455,7 +455,7 @@ def test_a_restored_session_runs_nothing_of_the_goals():
 
 # Build tools ----------------------------------------------------------------------------------------------------------
 BUILD_TOOLS = """
-    local BuildTool = require("plugins.java.BuildTool").BuildTool
+    local BuildTool = require("javaide.BuildTool").BuildTool
     local tools = {
         maven = BuildTool.new({ name = "Maven", build_files = { "pom.xml" }, wrapper = "mvnw", executable = "mvn" }),
         gradle = BuildTool.new({
@@ -517,7 +517,7 @@ def test_jdks_and_runtimes():
     os.symlink("java-17-openjdk-amd64", os.path.join(jvm, "default-java"))
 
     result = run(f"""
-        local JdkCatalog = require("plugins.java.JdkCatalog").JdkCatalog
+        local JdkCatalog = require("javaide.JdkCatalog").JdkCatalog
         local catalog = JdkCatalog.new({{ jvm_dir = [==[{jvm}]==] }})
         return {{ list = catalog:list(), runtimes = catalog:runtimes(), latest = catalog:latest() }}
     """)
@@ -538,7 +538,7 @@ def test_jdks_and_runtimes():
 
 def test_no_jdk():
     result = run("""
-        local JdkCatalog = require("plugins.java.JdkCatalog").JdkCatalog
+        local JdkCatalog = require("javaide.JdkCatalog").JdkCatalog
         local catalog = JdkCatalog.new({ jvm_dir = "/nowhere" })
         return { #catalog:list(), #catalog:runtimes(), catalog:latest() == nil }
     """)
@@ -551,7 +551,7 @@ def test_java_8_as_its_release_file_says_it():
     jdk(jvm, "temurin", "1.8.0_392")
 
     result = run(f"""
-        local JdkCatalog = require("plugins.java.JdkCatalog").JdkCatalog
+        local JdkCatalog = require("javaide.JdkCatalog").JdkCatalog
         return JdkCatalog.new({{ jvm_dir = [==[{jvm}]==] }}):runtimes()
     """)
 
@@ -561,7 +561,7 @@ def test_java_8_as_its_release_file_says_it():
 # Lombok ---------------------------------------------------------------------------------------------------------------
 def lombok(repo: str, fallback: str, body: str, headless: str = "false") -> str:
     return f"""
-        local Lombok = require("plugins.java.Lombok").Lombok
+        local Lombok = require("javaide.Lombok").Lombok
         local lombok = Lombok.new({{ repo = [==[{repo}]==], fallback_dir = [==[{fallback}]==], headless = {headless} }})
     """ + body
 
@@ -747,7 +747,7 @@ def test_mason_bundle():
                os.path.join(share, "java-test", "com.microsoft.java.test.plugin.jar"))
 
     result = run(f"""
-        local MasonBundle = require("plugins.java.MasonBundle").MasonBundle
+        local MasonBundle = require("javaide.MasonBundle").MasonBundle
         local function bundle(package, version)
             return MasonBundle.new({{
                 share = [==[{share}]==],
@@ -779,7 +779,7 @@ def test_a_mason_package_without_its_jar_is_missing():
     write(os.path.join(share, "java-test", "readme.txt"), "")
 
     missing = run(f"""
-        local MasonBundle = require("plugins.java.MasonBundle").MasonBundle
+        local MasonBundle = require("javaide.MasonBundle").MasonBundle
         local bundle = MasonBundle.new({{ share = [==[{share}]==], package = "java-test", version = "0.47.0", pattern = "%.jar$" }})
         return bundle:missing()
     """)
@@ -799,7 +799,7 @@ def requires(code: str) -> bool:
 
 
 def test_classes_are_not_wired_to_each_other():
-    folder = os.path.join(REPO, "lua", "plugins", "java")
+    folder = os.path.join(REPO, "local", "javaide.nvim", "lua", "javaide")
     classes = sorted(
         os.path.relpath(os.path.join(parent, name), folder)
         for parent, _, names in os.walk(folder)

@@ -12,8 +12,8 @@ SPECS = """
     end
     return specs
 """
-# The user's own theme, developed alongside, and the plugin manager
-UNPINNED = {"dracula-pro.nvim", "lazy.nvim"}
+# The user's own theme, developed alongside, the plugin manager, and the plugin which is part of this repository
+UNPINNED = {"dracula-pro.nvim", "lazy.nvim", "javaide.nvim"}
 
 
 def specs() -> dict:

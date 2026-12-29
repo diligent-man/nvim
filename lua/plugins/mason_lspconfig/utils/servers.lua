@@ -86,7 +86,7 @@ local servers = {
         },
     },
 
-    -- The debugger and the test runner of jdtls: jars which it loads (plugins/java), not servers
+    -- The debugger and the test runner of jdtls: jars which it loads (local/javaide.nvim), not servers
     ["java-debug-adapter"] = {
         version = "0.59.0",
         doc = "https://github.com/microsoft/java-debug",
@@ -103,7 +103,7 @@ local servers = {
         opts = { filetypes = { "java" }, root_markers = {} },
     },
 
-    -- Spring Boot's language server and its jdtls jars (plugins/java): spring-boot.nvim starts the server
+    -- Spring Boot's language server and its jdtls jars (local/javaide.nvim): spring-boot.nvim starts the server
     ["vscode-spring-boot-tools"] = {
         version = "2.2.0",
         doc = "https://github.com/spring-projects/sts4",
@@ -123,7 +123,7 @@ local servers = {
         -- To go back to Mason later, delete these two lines and run :MasonUpdate.
         install_method = "manual",
         manual = { cmd = "jdtls", script = "scripts/install_jdtls.sh" },
-        -- Not enabled from here: nvim-jdtls starts it, one server per project (plugins/java)
+        -- Not enabled from here: nvim-jdtls starts it, one server per project (local/javaide.nvim)
         enable = false,
         opts = {
             filetypes = { "java" },

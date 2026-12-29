@@ -112,9 +112,14 @@ file of the project is unsaved, since jdtls compiles the files on disk. Other fi
 not checked: save them first.
 
 Nothing is formatted on save. `gbf` (and Neovim's `gq`) format with 4 spaces and 120 columns
-(`misc/java/eclipse-format.xml`). A project's `.editorconfig` decides tabs or spaces and the indent width; `gbf` and
+(`local/javaide.nvim/misc/eclipse-format.xml`). A project's `.editorconfig` decides tabs or spaces and the indent width; `gbf` and
 `gq` do not use its `max_line_length`; Neovim itself wraps a comment there as you type it. Just after the start `gq`
 can do nothing: `gbf` waits for the server.
+
+### Settings
+
+The Java support is a plugin of its own, [javaide.nvim](local/javaide.nvim/README.md), in this repository. Its keys, the
+server's heap, the Run window's height and the rest are set in `lua/plugins/java.lua`. The keys below are the defaults.
 
 ### Keys
 
@@ -184,8 +189,8 @@ until the project is compiled again (`<leader>jg` `compile`).
 - After a pom's source folder changes, an open file can keep a warning such as "is not on the classpath": close it
   (`:bw`) and open it again.
 
-A new build tool or jdtls add-on is one more entry in a list in `lua/plugins/java/Container.lua`; an add-on from Mason
-also needs one in `lua/plugins/mason_lspconfig/utils/servers.lua`, to be installed by itself.
+A new build tool or jdtls add-on is one more entry in a list in `local/javaide.nvim/lua/javaide/Container.lua`; an
+add-on from Mason also needs one in `lua/plugins/mason_lspconfig/utils/servers.lua`, to be installed by itself.
 
 ## Sessions
 

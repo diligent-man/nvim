@@ -9,7 +9,7 @@ import shutil
 
 from drive import HOME, Nvim, workdir, write
 
-READY = "return require('plugins.java.Container').get().readiness:is_ready(0)"
+READY = "return require('javaide').get().readiness:is_ready(0)"
 
 
 def java_project(name: str, files: dict, jars: tuple = ()) -> str:

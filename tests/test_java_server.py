@@ -1,4 +1,4 @@
-"""Java: jdtls as it is started (lua/plugins/java), mostly with the real server."""
+"""Java: jdtls as it is started (local/javaide.nvim/lua/javaide), mostly with the real server."""
 import os
 import time
 
@@ -159,7 +159,7 @@ def test_a_late_class_still_arrives():
             end
             vim.lsp.buf_attach_client = function(_, id) attached = id end
             local servers = { server(1), server(2) }
-            local classes = require("plugins.java.LibraryClass").LibraryClass.new({
+            local classes = require("javaide.LibraryClass").LibraryClass.new({
                 notify = function(message) table.insert(said, message) end,
                 clients = function() return servers end,
             })
@@ -231,7 +231,7 @@ def test_a_new_file_is_written_by_the_user_only():
 
 
 # Both add-ons missing, whether this machine has them or not
-NO_PACKAGES = """lua package.preload['plugins.java.MasonBundle'] = function()
+NO_PACKAGES = """lua package.preload['javaide.MasonBundle'] = function()
     return { MasonBundle = { new = function(deps)
         return { jars = function() return {} end, missing = function() return { deps.package .. '@' .. deps.version } end }
     end } }
@@ -357,7 +357,7 @@ EDITOR = """
         end,
     }
     _G.client = client
-    _G.editor = require("plugins.java.Editor").Editor.new({
+    _G.editor = require("javaide.Editor").Editor.new({
         jdtls = function()
             return {
                 organize_imports = record("organize_imports"),
@@ -548,7 +548,7 @@ def test_lsp_start_before_any_java_file():
 def test_config_takes_any_bundle_provider():
     with Nvim(cwd=workdir("java-config"), settle=2) as nvim:
         result = nvim.lua("""
-            local ServerConfig = require("plugins.java.ServerConfig").ServerConfig
+            local ServerConfig = require("javaide.ServerConfig").ServerConfig
             local jar = nil
             local config = ServerConfig.new({
                 workspace = { dir = function() return "/w" end },
@@ -603,7 +603,7 @@ def test_config_takes_any_bundle_provider():
 def test_preflight_names_each_missing_part():
     with Nvim(cwd=workdir("java-preflight"), settle=2) as nvim:
         result = nvim.lua("""
-            local Preflight = require("plugins.java.Preflight").Preflight
+            local Preflight = require("javaide.Preflight").Preflight
             local said, downloads = {}, 0
             local preflight = Preflight.new({
                 has_command = function() return false end,
@@ -614,6 +614,7 @@ def test_preflight_names_each_missing_part():
                     { missing = function() return { "java-test@0.47.0" } end },
                 },
                 notify = function(message) table.insert(said, message) end,
+                install_hint = "run scripts/install_jdtls.sh",
             })
             local first = preflight:check()
             local count = #said
@@ -648,7 +649,7 @@ def test_server_messages():
     with Nvim(cwd=workdir("java-messages"), settle=2) as nvim:
         said = nvim.lua("""
             local said = {}
-            local ServerMessages = require("plugins.java.ServerMessages").ServerMessages
+            local ServerMessages = require("javaide.ServerMessages").ServerMessages
             local messages = ServerMessages.new({ notify = function(message) table.insert(said, message) end })
             messages:stopped(0, "/log")
             messages:stopped(143, "/log") -- the editor stopped it
@@ -669,7 +670,7 @@ def test_server_is_started_in_the_buffer_and_only_for_files():
     with Nvim(cwd=folder, settle=2) as nvim:
         result = nvim.lua(f"""
             local calls = {{}}
-            local server = require("plugins.java.JdtServer").JdtServer.new({{
+            local server = require("javaide.JdtServer").JdtServer.new({{
                 project_root = {{ find = function() return "/root" end }},
                 config = {{ build = function(_, root) return {{ root = root }} end }},
                 preflight = {{ check = function() return true end }},
@@ -702,7 +703,7 @@ def test_readiness_hands_the_status_on():
         result = nvim.lua("""
             local seen = {}
             local client = { id = 7, handlers = { ["language/status"] = function(_, result) table.insert(seen, result.type) end } }
-            local readiness = require("plugins.java.Readiness").Readiness.new()
+            local readiness = require("javaide.Readiness").Readiness.new()
             readiness:watch(client)
             client.handlers["language/status"](nil, { type = "Starting" })
             local early = readiness.ready[7] == true

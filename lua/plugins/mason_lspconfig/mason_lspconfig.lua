@@ -45,7 +45,7 @@ return {
         require("mason-lspconfig").setup({
             ensure_installed = ensure_installed,
             -- stylua is a formatter: Mason maps it to an "lspconfig" name, but no server config exists for it.
-            -- jdtls is started by nvim-jdtls (plugins/java): a second client of it would answer everything twice
+            -- jdtls is started by nvim-jdtls (local/javaide.nvim): a second client of it would answer everything twice
             automatic_enable = { exclude = { "stylua", "jdtls" } },
         })
         ----------------------------------------------------------------------------------------------------------------

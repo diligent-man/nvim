@@ -1,10 +1,12 @@
 --[[
 The Java keys. Those which need the server are set in a Java file when jdtls attaches, and only there. Those of a debug
 session work everywhere, since it is stepped through from the program's terminal and the panel too; so does the key of
-the Run window, and so do the goals, which need no server and are wanted beside a build file.
+the Run window, and so do the goals, which need no server and are wanted beside a build file. Which key is which,
+Options.lua says.
 ]]
 
 ---@class JavaKeymaps
+---@field keys table<string, string|false> a key of each action, see Options.lua
 ---@field editor Editor
 ---@field runner JavaRunner
 ---@field session DebugSession
@@ -19,6 +21,7 @@ JavaKeymaps.__index = JavaKeymaps
 ---@return JavaKeymaps
 function JavaKeymaps.new(deps)
     return setmetatable({
+        keys = deps.keys,
         editor = deps.editor,
         runner = deps.runner,
         session = deps.session,
@@ -26,6 +29,19 @@ function JavaKeymaps.new(deps)
         goals = deps.goals,
         project_root = deps.project_root,
     }, JavaKeymaps)
+end
+
+---@param mode string|string[]
+---@param name string of the action
+---@param action fun()
+---@param opts table as for vim.keymap.set()
+---@return void
+function JavaKeymaps:map(mode, name, action, opts)
+    local lhs = self.keys[name]
+
+    if lhs and lhs ~= "" then
+        vim.keymap.set(mode, lhs, action, opts)
+    end
 end
 
 ---@param client vim.lsp.Client
@@ -37,46 +53,46 @@ function JavaKeymaps:attach(client, bufnr)
         return
     end
 
-    local function map(mode, lhs, action, desc)
-        vim.keymap.set(mode, lhs, action, { buffer = bufnr, desc = desc })
+    local function map(mode, name, action, desc)
+        self:map(mode, name, action, { buffer = bufnr, desc = desc })
     end
 
-    map("n", "<leader>jo", function()
+    map("n", "organize_imports", function()
         self.editor:organize_imports()
     end, "Organize imports")
 
-    for key, kind in pairs({ jv = "variable", jc = "constant", jm = "method" }) do
-        local desc = "Extract " .. kind
+    for _, kind in ipairs({ "variable", "constant", "method" }) do
+        local name, desc = "extract_" .. kind, "Extract " .. kind
 
-        map("n", "<leader>" .. key, function()
+        map("n", name, function()
             self.editor:extract(kind, false)
         end, desc)
-        map("x", "<leader>" .. key, function()
+        map("x", name, function()
             vim.cmd("normal! \27") -- the marks of a selection are set when it is left
             self.editor:extract(kind, true)
         end, desc)
     end
 
-    map({ "n", "x" }, "gbf", function()
+    map({ "n", "x" }, "format", function()
         self.editor:format()
     end, "Format")
-    map("n", "<leader>ju", function()
+    map("n", "reload", function()
         self.editor:reload()
     end, "Reload project")
 
-    map("n", "<leader>jr", function()
+    map("n", "run", function()
         self.runner:main()
     end, "Run main class")
 
     for _, test in ipairs({
-        { "jt", "method", false, "Run test method" },
-        { "jT", "class", false, "Run test class" },
-        { "jd", "method", true, "Debug test method" },
-        { "jD", "class", true, "Debug test class" },
+        { "test_method", "method", false, "Run test method" },
+        { "test_class", "class", false, "Run test class" },
+        { "debug_test_method", "method", true, "Debug test method" },
+        { "debug_test_class", "class", true, "Debug test class" },
     }) do
-        local key, scope, debug, desc = unpack(test)
+        local name, scope, debug, desc = unpack(test)
 
-        map("n", "<leader>" .. key, function()
+        map("n", name, function()
             self.runner:test(scope, debug)
         end, desc)
     end
@@ -96,30 +112,29 @@ end
 
 ---@return void
 function JavaKeymaps:global_keys()
-    vim.keymap.set("n", "<leader>jg", function()
+    self:map("n", "goals", function()
         self:run_goals()
     end, { desc = "Run goals" })
 
-    -- IntelliJ's key. In terminal mode too: it is typed where the program reads its input. In insert mode <A-2> takes
-    -- the third completion
-    vim.keymap.set({ "n", "t" }, "<M-2>", function()
+    -- In terminal mode too: it is typed where the program reads its input
+    self:map({ "n", "t" }, "run_window", function()
         self.run_window:toggle()
     end, { desc = "Run window" })
 
     for _, debug in ipairs({
-        { "db", "toggle_breakpoint", "Breakpoint" },
-        { "dB", "conditional_breakpoint", "Conditional breakpoint" },
-        { "dc", "continue", "Start or continue" },
-        { "dn", "step_over", "Step over" },
-        { "di", "step_into", "Step into" },
-        { "do", "step_out", "Step out" },
-        { "dt", "terminate", "Stop debugging" },
-        { "du", "toggle_panel", "Debug panel" },
-        { "da", "attach", "Attach to :5005" },
+        { "breakpoint", "toggle_breakpoint", "Breakpoint" },
+        { "conditional_breakpoint", "conditional_breakpoint", "Conditional breakpoint" },
+        { "continue", "continue", "Start or continue" },
+        { "step_over", "step_over", "Step over" },
+        { "step_into", "step_into", "Step into" },
+        { "step_out", "step_out", "Step out" },
+        { "terminate", "terminate", "Stop debugging" },
+        { "panel", "toggle_panel", "Debug panel" },
+        { "attach", "attach", "Attach to :" .. self.session.port },
     }) do
-        local key, method, desc = unpack(debug)
+        local name, method, desc = unpack(debug)
 
-        vim.keymap.set("n", "<leader>" .. key, function()
+        self:map("n", name, function()
             self.session[method](self.session)
         end, { desc = desc })
     end

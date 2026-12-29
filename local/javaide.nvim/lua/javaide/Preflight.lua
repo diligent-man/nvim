@@ -9,6 +9,7 @@ server can't start; without the rest it runs with less.
 ---@field lombok Lombok
 ---@field providers table[] each with missing(), see MasonBundle.lua
 ---@field notify fun(message: string, level?: integer)
+---@field install_hint string what to do when there is no "jdtls" command
 ---@field said table<string, boolean>
 local Preflight = {
     -- what is left of an 80 column terminal's command line behind "[java] "
@@ -17,7 +18,7 @@ local Preflight = {
 
 Preflight.__index = Preflight
 
----@param deps table the fields above but "said"
+---@param deps table the fields above but "said"; "install_hint" is optional
 ---@return Preflight
 function Preflight.new(deps)
     return setmetatable({
@@ -26,6 +27,7 @@ function Preflight.new(deps)
         lombok = deps.lombok,
         providers = deps.providers,
         notify = deps.notify,
+        install_hint = deps.install_hint or "install it",
         said = {},
     }, Preflight)
 end
@@ -89,7 +91,7 @@ function Preflight:check()
     local has_server = self.has_command("jdtls")
 
     if not has_server then
-        self:say("jdtls", "jdtls is not installed: run scripts/install_jdtls.sh, then restart Neovim")
+        self:say("jdtls", "jdtls is not installed: " .. self.install_hint .. ", then restart Neovim")
     end
 
     self:check_packages()

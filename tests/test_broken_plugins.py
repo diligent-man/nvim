@@ -25,8 +25,8 @@ def changed_config(path: str, old: str, new: str, env: dict = {}):
     """Run nvim on a copy of the config with one text replaced (and these variables set)."""
     home = workdir("config")
     config = os.path.join(home, "nvim")
-    shutil.copytree(os.path.join(REPO, "lua"), os.path.join(config, "lua"))
-    shutil.copytree(os.path.join(REPO, "queries"), os.path.join(config, "queries"))
+    for name in ("lua", "local", "queries"):
+        shutil.copytree(os.path.join(REPO, name), os.path.join(config, name))
     for name in ("init.lua", "lazy-lock.json"):
         shutil.copyfile(os.path.join(REPO, name), os.path.join(config, name))
     file = os.path.join(home, "nvim", path)

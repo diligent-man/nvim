@@ -12,8 +12,8 @@ The LSP client config of jdtls for one project: how the server is started and wh
 ---@field capabilities fun(): table what the completion plugin adds to the client's capabilities
 ---@field on_attach fun(client: vim.lsp.Client, bufnr: integer)
 ---@field format_profile string an Eclipse formatter profile named "nvim"
+---@field max_heap? string of the server
 local ServerConfig = {
-    -- the heap: enough for a build with hundreds of modules, well below what Java would take by itself
     MAX_HEAP = "4G",
 }
 
@@ -32,6 +32,7 @@ function ServerConfig.new(deps)
         capabilities = deps.capabilities,
         on_attach = deps.on_attach,
         format_profile = deps.format_profile,
+        max_heap = deps.max_heap,
     }, ServerConfig)
 end
 
@@ -46,7 +47,7 @@ function ServerConfig:command(data)
     end
 
     return vim.list_extend(cmd, {
-        "--jvm-arg=-Xmx" .. self.MAX_HEAP,
+        "--jvm-arg=-Xmx" .. (self.max_heap or self.MAX_HEAP),
         -- no .project, .classpath and .settings in the user's folders
         "--jvm-arg=-Djava.import.generatesMetadataFilesAtProjectRoot=false",
         "-configuration",

@@ -353,7 +353,7 @@ def test_jdtls_status_is_shown_as_text():
 
     with Nvim(cwd=folder, settle=4) as nvim:
         nvim.lua(f"""
-            local config = require("plugins.java.Container").get().config:build([==[{folder}]==])
+            local config = require("javaide").get().config:build([==[{folder}]==])
             config.handlers["language/status"](nil, {{ message = 'x" . writefile([], "{marker}") . "' }})
             config.handlers["language/status"](nil, {{ message = "Ready 100%" }})
         """)

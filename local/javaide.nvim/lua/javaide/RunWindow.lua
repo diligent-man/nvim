@@ -12,6 +12,7 @@ there until the next run.
 ---@field session? table the run which is shown
 ---@field buf? integer its terminal
 ---@field win? integer
+---@field height number of the screen
 local RunWindow = {
     HEIGHT = 0.3, -- of the screen
     WAIT_MS = 3000, -- for a program to end
@@ -32,6 +33,7 @@ function RunWindow.new(deps)
         dap = deps.dap,
         handler = deps.handler,
         warn = deps.warn,
+        height = deps.height or RunWindow.HEIGHT,
     }, RunWindow)
 end
 
@@ -97,7 +99,7 @@ function RunWindow:open()
         self.win = vim.api.nvim_open_win(self.buf, false, {
             split = "below",
             win = -1,
-            height = math.floor(vim.o.lines * self.HEIGHT),
+            height = math.floor(vim.o.lines * self.height),
         })
     end
 

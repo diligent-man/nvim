@@ -1,4 +1,4 @@
-"""Spring Boot (lua/plugins/java/SpringBoot.lua and SpringBundle.lua) with the real Spring language server. jdtls is
+"""Spring Boot (local/javaide.nvim/lua/javaide/SpringBoot.lua and SpringBundle.lua) with the real Spring language server. jdtls is
 the stand-in which never finishes its import: these tests are about which server starts where, and with what."""
 import json
 import os
@@ -36,7 +36,7 @@ def shared_repository(name: str, files: dict) -> str:
 def test_spring_server_runs_on_the_newest_jdk():
     with Nvim(cwd=workdir("spring-jdk"), settle=2) as nvim:
         found = nvim.lua("""
-            local java = require("plugins.java.Container").get()
+            local java = require("javaide").get()
             return { java.spring:opts().java_cmd, java.spring.jdks:latest().home }
         """)
 
@@ -53,7 +53,7 @@ def test_root_of_a_spring_project():
 
     with Nvim(cwd=workdir("spring-root-run"), settle=2) as nvim:
         found = nvim.lua(f"""
-            local spring = require("plugins.java.Container").get().spring
+            local spring = require("javaide").get().spring
             local found = {{}}
             for _, file in ipairs({{ "app/src/main/java/A.java", "plain/A.java" }}) do
                 spring:root_dir(vim.fn.bufadd([==[{folder}]==] .. "/" .. file), function(root)
@@ -85,7 +85,7 @@ def test_no_spring_server_elsewhere():
 LOADED = """
     local plugins = require("lazy.core.config").plugins
     return {
-        container = package.loaded["plugins.java.Container"] ~= nil,
+        container = package.loaded["javaide.Container"] ~= nil,
         spring = plugins["spring-boot.nvim"]._.loaded ~= nil,
         jdtls = plugins["nvim-jdtls"]._.loaded ~= nil,
     }
@@ -115,13 +115,13 @@ def test_a_new_configuration_file_gets_the_spring_server():
 
 
 # The Spring package is missing, and the check of everything Java needs records that it ran
-WITHOUT_PACKAGE = """lua package.preload['plugins.java.SpringBundle'] = function()
+WITHOUT_PACKAGE = """lua package.preload['javaide.SpringBundle'] = function()
     return { SpringBundle = { new = function()
         local package = { 'vscode-spring-boot-tools@2.2.0' }
         return { jars = function() return {} end, commands = function() return {} end,
                  missing = function() return package end }
     end } }
-end package.preload['plugins.java.Preflight'] = function()
+end package.preload['javaide.Preflight'] = function()
     return { Preflight = { new = function()
         return { check = function() _G.checked = true end }
     end } }
@@ -184,7 +184,7 @@ BRIDGE = """
         jdtls = { client(1, "/a"), client(2, "/b"), client(3, "/plain"), client(4, "/late") },
         ["spring-boot"] = { client(11, "/a"), client(12, "/b") },
     }
-    _G.bridge = require("plugins.java.SpringBridge").SpringBridge.new({
+    _G.bridge = require("javaide.SpringBridge").SpringBridge.new({
         clients = function(name) return _G.servers[name] end,
         client = function(id)
             for _, list in pairs(_G.servers) do
@@ -318,7 +318,7 @@ def test_a_restarted_jdtls_gets_a_new_listener():
 def test_the_bridge_is_wired_into_the_spring_client():
     with Nvim(cwd=workdir("spring-wired"), settle=2) as nvim:
         result = nvim.lua("""
-            local spring = require("plugins.java.Container").get().spring
+            local spring = require("javaide").get().spring
             local connected = {}
             spring.bridge.connect = function(_, client) table.insert(connected, client.id) end
             spring.boot.ready = function() end
@@ -410,7 +410,7 @@ def test_the_spring_server_opens_no_port():
 
 
 def test_without_the_package_only_one_message():
-    missing = """lua package.preload['plugins.java.SpringBundle'] = function()
+    missing = """lua package.preload['javaide.SpringBundle'] = function()
         return { SpringBundle = { new = function()
             local package = { 'vscode-spring-boot-tools@2.2.0' }
             return { jars = function() return {} end, commands = function() return {} end,
@@ -428,7 +428,7 @@ def test_without_the_package_only_one_message():
 def test_spring_jars_are_bundled():
     with Nvim(cwd=workdir("spring-jars"), settle=2) as nvim:
         bundles = nvim.lua("""
-            return require("plugins.java.Container").get().config:build(vim.fn.getcwd()).init_options.bundles
+            return require("javaide").get().config:build(vim.fn.getcwd()).init_options.bundles
         """)
 
     assert any(jar.endswith("jdt-ls-extension.jar") for jar in bundles), bundles

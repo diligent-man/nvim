@@ -64,7 +64,13 @@ if vim.fn.has("win32") == 1 then
     LOCAL_BIN = (LOCAL_BIN:gsub("/", "\\"))
 end
 
+---@type string
+---@usage Folder for the cached data of programs, which is not Neovim's own (stdpath("cache") is its folder in this
+---one): $XDG_CACHE_HOME, else ~/.cache. jdtls keeps its data of each project below it (plugins/java.lua)
+local CACHE_HOME = vim.env.XDG_CACHE_HOME or vim.fs.joinpath(vim.uv.os_homedir(), ".cache")
+
 return {
+    CACHE_HOME = CACHE_HOME,
     LOCAL_BIN = LOCAL_BIN,
     MAX_NUM_BAK_FILES = MAX_NUM_BAK_FILES,
     SCROLLOFF_PERCENT = SCROLLOFF_PERCENT,
