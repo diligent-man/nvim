@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Run the tests: python3 tests/run.py [-j N] [-t SECONDS] [file...]
 
-Every tests/test_*.py file (or each given file) is run in its own sandbox (see sandbox.sh); its test_*
+Every tests/test_*.py file, those of the plugins in the repository (local/*/tests) too, or each given file, is run in
+its own sandbox (see sandbox.sh); its test_*
 functions run in the order they are defined. A file which walks the hostile names of hostile.SHAPES runs in
 SHARDS sandboxes at once, each with a part of the names (the tests which don't use them run in each one).
 Up to N sandboxes run at the same time (default: one per CPU); the output of a file is printed in one piece
@@ -10,6 +11,7 @@ longer than the time limit (-t, 20 minutes by default) is killed and counts as a
 hold the run.
 """
 import argparse
+import glob
 import importlib.util
 import os
 import re
@@ -42,6 +44,7 @@ def shards_of(path: str) -> int:
 def run_inside(path: str, shard: tuple = (0, 1)) -> int:
     """Run the test_* functions of one file. Only called inside the sandbox."""
     sys.path.insert(0, TESTS)
+    sys.path.insert(1, os.path.dirname(os.path.abspath(path)))  # the helpers beside a plugin's tests
     os.environ["NVIM_TEST_SHARD"] = f"{shard[0]}/{shard[1]}"  # read by hostile.py when it is imported
     name = label_of(path, shard)
     spec = importlib.util.spec_from_file_location(os.path.splitext(os.path.basename(path))[0], path)
@@ -61,6 +64,13 @@ def run_inside(path: str, shard: tuple = (0, 1)) -> int:
 
     print(f"{name}: {len(tests) - failed} passed, {failed} failed", flush=True)
     return 1 if failed or not tests else 0
+
+
+def test_files() -> list:
+    """The test files of the config and of the plugins which are part of it."""
+    folders = [TESTS, *sorted(glob.glob(os.path.join(REPO, "local", "*", "tests")))]
+    return [os.path.join(folder, name) for folder in folders for name in sorted(os.listdir(folder))
+            if name.startswith("test_") and name.endswith(".py")]
 
 
 def workers(files: int, jobs: int = None) -> int:
@@ -131,9 +141,7 @@ def main(argv: list) -> int:
     parser.add_argument("files", nargs="*")
     args = parser.parse_args(argv)
 
-    files = [os.path.abspath(f) for f in args.files] or sorted(
-        os.path.join(TESTS, f) for f in os.listdir(TESTS) if f.startswith("test_") and f.endswith(".py")
-    )
+    files = [os.path.abspath(f) for f in args.files] or test_files()
     # In the sandbox the repository is always mounted at ~/.config/nvim
     mounted = os.path.join(os.environ["HOME"], ".config", "nvim")
     commands = []

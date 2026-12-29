@@ -17,3 +17,7 @@ here. (3) Only `opts`, the files stay: still part of the config.
 - What loads when does not change: a `.java` file or a Spring `application*.yml` / `.properties` loads it, nothing else.
 
 **Not part of it.** Installing jdtls and the Mason packages stays the config's job.
+
+**Sub-modules** (approved later the same day). The classes are in `project/`, `toolchain/`, `server/`, `run/` and
+`spring/`, each with an `init.lua` which sets up its own; `Container.lua` only connects them. Run and debug share a
+folder, since they need each other. The plugin's tests are in its `tests/`; the config's runner finds them.

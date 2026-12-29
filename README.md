@@ -189,8 +189,8 @@ until the project is compiled again (`<leader>jg` `compile`).
 - After a pom's source folder changes, an open file can keep a warning such as "is not on the classpath": close it
   (`:bw`) and open it again.
 
-A new build tool or jdtls add-on is one more entry in a list in `local/javaide.nvim/lua/javaide/Container.lua`; an
-add-on from Mason also needs one in `lua/plugins/mason_lspconfig/utils/servers.lua`, to be installed by itself.
+A new build tool or jdtls add-on is one more entry in a list in the plugin (see its README); an add-on from Mason also
+needs one in `lua/plugins/mason_lspconfig/utils/servers.lua`, to be installed by itself.
 
 ## Sessions
 
@@ -213,7 +213,7 @@ To look for such names in a project before you open it: `find . -name $'*\n*'`.
 ## Tests
 
 ```sh
-python3 tests/run.py                      # all tests
+python3 tests/run.py                      # all tests, also those of local/javaide.nvim/tests
 python3 tests/run.py tests/test_core.py   # one file
 ```
 

@@ -37,5 +37,28 @@ All are optional. A name which is none of them is reported at the start.
 
 ## Code
 
-`lua/javaide/init.lua` is the interface and `Container.lua` wires the classes; only these two name other classes and
-plugins. A new build tool or jdtls add-on is one more entry in a list in `Container.lua`.
+`lua/javaide/init.lua` is the interface. `Container.lua` connects five sub-modules, each a folder whose `init.lua` sets
+up its own classes:
+
+| Folder | What is there |
+|---|---|
+| `project/` | the project of a file, and Maven and Gradle goals |
+| `toolchain/` | JDKs, Lombok, the jars of jdtls's add-ons, and the check that they are there |
+| `server/` | jdtls: its client per project, its messages, library classes, and the source actions |
+| `run/` | run, test and debug, and the Run window |
+| `spring/` | the Spring Boot language server beside jdtls |
+
+A new build tool is one more entry in a list in `project/init.lua`, a jdtls add-on from Mason one in
+`toolchain/init.lua`. A class names no other: what it needs, its sub-module passes in.
+
+## Tests
+
+In `tests/`, run by the runner of the config which holds the plugin (`tests/README.md` there), with the whole config in
+its sandbox:
+
+```sh
+python3 tests/run.py local/javaide.nvim/tests/test_java_debug.py   # one file, from the config's root
+python3 tests/run.py                                               # all, the config's too
+```
+
+They use the config's `tests/drive.py`, `tests/hostile.py` and `tests/sandbox.sh`, so they don't run without it.

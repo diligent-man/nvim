@@ -159,7 +159,7 @@ def test_a_late_class_still_arrives():
             end
             vim.lsp.buf_attach_client = function(_, id) attached = id end
             local servers = { server(1), server(2) }
-            local classes = require("javaide.LibraryClass").LibraryClass.new({
+            local classes = require("javaide.server.LibraryClass").LibraryClass.new({
                 notify = function(message) table.insert(said, message) end,
                 clients = function() return servers end,
             })
@@ -231,7 +231,7 @@ def test_a_new_file_is_written_by_the_user_only():
 
 
 # Both add-ons missing, whether this machine has them or not
-NO_PACKAGES = """lua package.preload['javaide.MasonBundle'] = function()
+NO_PACKAGES = """lua package.preload['javaide.toolchain.MasonBundle'] = function()
     return { MasonBundle = { new = function(deps)
         return { jars = function() return {} end, missing = function() return { deps.package .. '@' .. deps.version } end }
     end } }
@@ -357,7 +357,7 @@ EDITOR = """
         end,
     }
     _G.client = client
-    _G.editor = require("javaide.Editor").Editor.new({
+    _G.editor = require("javaide.server.Editor").Editor.new({
         jdtls = function()
             return {
                 organize_imports = record("organize_imports"),
@@ -548,7 +548,7 @@ def test_lsp_start_before_any_java_file():
 def test_config_takes_any_bundle_provider():
     with Nvim(cwd=workdir("java-config"), settle=2) as nvim:
         result = nvim.lua("""
-            local ServerConfig = require("javaide.ServerConfig").ServerConfig
+            local ServerConfig = require("javaide.server.ServerConfig").ServerConfig
             local jar = nil
             local config = ServerConfig.new({
                 workspace = { dir = function() return "/w" end },
@@ -603,7 +603,7 @@ def test_config_takes_any_bundle_provider():
 def test_preflight_names_each_missing_part():
     with Nvim(cwd=workdir("java-preflight"), settle=2) as nvim:
         result = nvim.lua("""
-            local Preflight = require("javaide.Preflight").Preflight
+            local Preflight = require("javaide.toolchain.Preflight").Preflight
             local said, downloads = {}, 0
             local preflight = Preflight.new({
                 has_command = function() return false end,
@@ -649,7 +649,7 @@ def test_server_messages():
     with Nvim(cwd=workdir("java-messages"), settle=2) as nvim:
         said = nvim.lua("""
             local said = {}
-            local ServerMessages = require("javaide.ServerMessages").ServerMessages
+            local ServerMessages = require("javaide.server.ServerMessages").ServerMessages
             local messages = ServerMessages.new({ notify = function(message) table.insert(said, message) end })
             messages:stopped(0, "/log")
             messages:stopped(143, "/log") -- the editor stopped it
@@ -670,7 +670,7 @@ def test_server_is_started_in_the_buffer_and_only_for_files():
     with Nvim(cwd=folder, settle=2) as nvim:
         result = nvim.lua(f"""
             local calls = {{}}
-            local server = require("javaide.JdtServer").JdtServer.new({{
+            local server = require("javaide.server.JdtServer").JdtServer.new({{
                 project_root = {{ find = function() return "/root" end }},
                 config = {{ build = function(_, root) return {{ root = root }} end }},
                 preflight = {{ check = function() return true end }},
@@ -703,7 +703,7 @@ def test_readiness_hands_the_status_on():
         result = nvim.lua("""
             local seen = {}
             local client = { id = 7, handlers = { ["language/status"] = function(_, result) table.insert(seen, result.type) end } }
-            local readiness = require("javaide.Readiness").Readiness.new()
+            local readiness = require("javaide.server.Readiness").Readiness.new()
             readiness:watch(client)
             client.handlers["language/status"](nil, { type = "Starting" })
             local early = readiness.ready[7] == true
@@ -752,3 +752,23 @@ def test_the_status_line_names_the_java_server():
         line = "return vim.api.nvim_eval_statusline(vim.o.statusline, {}).str"
         time.sleep(3)  # the line is redrawn now and then
         assert "No Active Lsp" not in nvim.lua(line), nvim.lua(line)
+
+
+# nvim-jdtls and nvim-lspconfig show jdtls' status with 'echo "<message>"': a quote in it ends the string, and Neovim
+# evaluates the rest
+def test_jdtls_status_is_shown_as_text():
+    folder = java_project("java-status", {})
+    marker = os.path.join(folder, "PWNED")
+
+    with Nvim(cwd=folder, settle=4) as nvim:
+        nvim.lua(f"""
+            local config = require("javaide").get().config:build([==[{folder}]==])
+            config.handlers["language/status"](nil, {{ message = 'x" . writefile([], "{marker}") . "' }})
+            config.handlers["language/status"](nil, {{ message = "Ready 100%" }})
+        """)
+        time.sleep(1)
+        messages = nvim.messages()
+
+    assert not os.path.exists(marker), "the message ran"
+    assert "Ready 100%" not in messages, messages  # as before: shown, not kept in the history
+    assert "Error" not in messages, messages

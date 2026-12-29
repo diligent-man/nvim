@@ -26,8 +26,8 @@ def test_root_of_hostile_folders():
     with Nvim(cwd=workdir("java-hostile-run"), settle=2) as nvim:
         for source, expected in cases:
             found = nvim.lua(f"""
-                local ProjectRoot = require("javaide.ProjectRoot").ProjectRoot
-                local MavenModules = require("javaide.MavenModules").MavenModules
+                local ProjectRoot = require("javaide.project.ProjectRoot").ProjectRoot
+                local MavenModules = require("javaide.project.MavenModules").MavenModules
                 local project_root = ProjectRoot.new({{ build_files = {BUILD_FILES}, modules = MavenModules.new() }})
                 return project_root:find([==[{source}]==])
             """)

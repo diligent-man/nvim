@@ -1,4 +1,4 @@
-"""Spring Boot (local/javaide.nvim/lua/javaide/SpringBoot.lua and SpringBundle.lua) with the real Spring language server. jdtls is
+"""Spring Boot (local/javaide.nvim/lua/javaide/spring/SpringBoot.lua and spring/SpringBundle.lua) with the real Spring language server. jdtls is
 the stand-in which never finishes its import: these tests are about which server starts where, and with what."""
 import json
 import os
@@ -115,13 +115,13 @@ def test_a_new_configuration_file_gets_the_spring_server():
 
 
 # The Spring package is missing, and the check of everything Java needs records that it ran
-WITHOUT_PACKAGE = """lua package.preload['javaide.SpringBundle'] = function()
+WITHOUT_PACKAGE = """lua package.preload['javaide.spring.SpringBundle'] = function()
     return { SpringBundle = { new = function()
         local package = { 'vscode-spring-boot-tools@2.2.0' }
         return { jars = function() return {} end, commands = function() return {} end,
                  missing = function() return package end }
     end } }
-end package.preload['javaide.Preflight'] = function()
+end package.preload['javaide.toolchain.Preflight'] = function()
     return { Preflight = { new = function()
         return { check = function() _G.checked = true end }
     end } }
@@ -184,7 +184,7 @@ BRIDGE = """
         jdtls = { client(1, "/a"), client(2, "/b"), client(3, "/plain"), client(4, "/late") },
         ["spring-boot"] = { client(11, "/a"), client(12, "/b") },
     }
-    _G.bridge = require("javaide.SpringBridge").SpringBridge.new({
+    _G.bridge = require("javaide.spring.SpringBridge").SpringBridge.new({
         clients = function(name) return _G.servers[name] end,
         client = function(id)
             for _, list in pairs(_G.servers) do
@@ -410,7 +410,7 @@ def test_the_spring_server_opens_no_port():
 
 
 def test_without_the_package_only_one_message():
-    missing = """lua package.preload['javaide.SpringBundle'] = function()
+    missing = """lua package.preload['javaide.spring.SpringBundle'] = function()
         return { SpringBundle = { new = function()
             local package = { 'vscode-spring-boot-tools@2.2.0' }
             return { jars = function() return {} end, commands = function() return {} end,

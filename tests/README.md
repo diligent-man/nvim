@@ -1,7 +1,7 @@
 # Tests
 
 ```sh
-python3 tests/run.py                      # every tests/test_*.py
+python3 tests/run.py                      # every tests/test_*.py and local/*/tests/test_*.py
 python3 tests/run.py tests/test_core.py   # one file (or several)
 python3 tests/run.py -j 2                 # at most two files at a time (default: one per CPU)
 python3 tests/run.py -t 600               # kill a file which takes longer than 600 s (default: 1200) and count it as failed
@@ -20,9 +20,9 @@ The exit code is not 0 when a test fails or a file does not get to its end.
 | `hostile.py` | The hostile names (`SHAPES`: file and folder names which an Ex command, `expand()` or a shell would run, also with the modifiers of `%`, `#` and `<cfile>`) and helpers shared by the `test_hostile_*.py` files. A new route walks every shape; use `without(chars)` only for a feature which can't carry such a name for a reason of its own, and say why. `BREAK` is the name with a line break (`test_line_breaks*.py`). |
 | `pre-push` | A git hook which runs the suite before a push (see below). |
 | `stand_in_agent.py` | A stand-in for the chat agent program (`test_hostile_agent.py`). |
-| `test_*.py` | The tests. |
+| `test_*.py` | The tests. Those of a plugin which is part of the repository are in `local/<plugin>/tests`, and import `drive` and `hostile` from here. |
 
-Needs `bwrap`, `python3`, `git`, and the plugins and Mason packages already installed (nothing is downloaded). The Java tests also need jdtls in `~/App` (`scripts/install_jdtls.sh`), a JDK in `/usr/lib/jvm` and Lombok and a few other jars in `~/.m2/repository`; `java_helpers.py` names a jar which is missing.
+Needs `bwrap`, `python3`, `git`, and the plugins and Mason packages already installed (nothing is downloaded). The Java tests also need jdtls in `~/App` (`scripts/install_jdtls.sh`), a JDK in `/usr/lib/jvm` and Lombok and a few other jars in `~/.m2/repository`; `local/javaide.nvim/tests/java_helpers.py` names a jar which is missing.
 
 ## Before a push
 

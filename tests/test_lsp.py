@@ -2,7 +2,6 @@
 import json
 import os
 import subprocess
-import time
 
 from drive import DATA, ESC, REPO, Nvim, read, workdir, write
 
@@ -343,23 +342,3 @@ def test_results_show_the_whole_code_line():
 
     # behind "file:3:5:" (how the file is shown is telescope's business)
     assert [display.split(":3:5:")[-1] for display in shown] == lines + [line.strip() for line in lines], shown
-
-
-# nvim-jdtls and nvim-lspconfig show jdtls' status with 'echo "<message>"': a quote in it ends the string, and Neovim
-# evaluates the rest
-def test_jdtls_status_is_shown_as_text():
-    folder = project("status", {})
-    marker = os.path.join(folder, "PWNED")
-
-    with Nvim(cwd=folder, settle=4) as nvim:
-        nvim.lua(f"""
-            local config = require("javaide").get().config:build([==[{folder}]==])
-            config.handlers["language/status"](nil, {{ message = 'x" . writefile([], "{marker}") . "' }})
-            config.handlers["language/status"](nil, {{ message = "Ready 100%" }})
-        """)
-        time.sleep(1)
-        messages = nvim.messages()
-
-    assert not os.path.exists(marker), "the message ran"
-    assert "Ready 100%" not in messages, messages  # as before: shown, not kept in the history
-    assert "Error" not in messages, messages

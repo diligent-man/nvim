@@ -6,7 +6,7 @@ The LSP client config of jdtls for one project: how the server is started and wh
 ---@field workspace Workspace
 ---@field jdks JdkCatalog
 ---@field lombok Lombok
----@field providers table[] each with jars() and commands(), see MasonBundle.lua
+---@field providers table[] each with jars() and commands(), see toolchain/MasonBundle.lua
 ---@field readiness Readiness
 ---@field messages ServerMessages
 ---@field capabilities fun(): table what the completion plugin adds to the client's capabilities

@@ -122,6 +122,15 @@ def test_files_which_walk_the_hostile_names_run_in_shards():
     assert sorted(names) == sorted(hostile.ALL_SHAPES), names
 
 
+def test_the_tests_of_plugins_in_the_repository_are_run_too():
+    found = run.test_files()
+
+    assert os.path.join(run.REPO, "local", "javaide.nvim", "tests", "test_java_debug.py") in found, found
+    assert os.path.join(run.REPO, "tests", "test_core.py") in found, found
+    # the name of a file is its name in the output
+    assert len({run.label_of(path) for path in found}) == len(found), found
+
+
 def run_captured(commands: list, jobs: int, timeout: float = 60) -> tuple:
     printed = []
     status = run.run_all(commands, jobs, printed.append, timeout)
