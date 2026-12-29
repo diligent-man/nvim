@@ -48,7 +48,7 @@ end
 ---@param bufnr integer
 ---@return void
 function JavaKeymaps:attach(client, bufnr)
-    -- A class of a library is no file: nothing there can be changed
+-- A class of a library is no file: nothing there can be changed
     if vim.bo[bufnr].buftype ~= "" then
         return
     end
@@ -73,16 +73,9 @@ function JavaKeymaps:attach(client, bufnr)
         end, desc)
     end
 
-    map({ "n", "x" }, "format", function()
-        self.editor:format()
-    end, "Format")
-    map("n", "reload", function()
-        self.editor:reload()
-    end, "Reload project")
-
-    map("n", "run", function()
-        self.runner:main()
-    end, "Run main class")
+    map({ "n", "x" }, "format", function() self.editor:format() end, "Format")
+    map("n", "reload", function() self.editor:reload() end, "Reload project")
+    map("n", "run", function() self.runner:main() end, "Run main class")
 
     for _, test in ipairs({
         { "test_method", "method", false, "Run test method" },
@@ -90,7 +83,7 @@ function JavaKeymaps:attach(client, bufnr)
         { "debug_test_method", "method", true, "Debug test method" },
         { "debug_test_class", "class", true, "Debug test class" },
     }) do
-        local name, scope, debug, desc = unpack(test)
+        local name, scope, debug, desc = table.unpack(test)
 
         map("n", name, function()
             self.runner:test(scope, debug)
@@ -112,14 +105,10 @@ end
 
 ---@return void
 function JavaKeymaps:global_keys()
-    self:map("n", "goals", function()
-        self:run_goals()
-    end, { desc = "Run goals" })
+    self:map("n", "goals", function() self:run_goals() end, { desc = "Run goals" })
 
     -- In terminal mode too: it is typed where the program reads its input
-    self:map({ "n", "t" }, "run_window", function()
-        self.run_window:toggle()
-    end, { desc = "Run window" })
+    self:map({ "n", "t" }, "run_window", function() self.run_window:toggle() end, { desc = "Run window" })
 
     for _, debug in ipairs({
         { "breakpoint", "toggle_breakpoint", "Breakpoint" },
@@ -132,7 +121,7 @@ function JavaKeymaps:global_keys()
         { "panel", "toggle_panel", "Debug panel" },
         { "attach", "attach", "Attach to :" .. self.session.port },
     }) do
-        local name, method, desc = unpack(debug)
+        local name, method, desc = table.unpack(debug)
 
         self:map("n", name, function()
             self.session[method](self.session)

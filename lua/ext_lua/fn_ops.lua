@@ -15,7 +15,7 @@ local function partial(func, ...)
         for _, v in ipairs(remaining_args) do
             table.insert(all_args, v)
         end
-        return func(unpack(all_args))
+        return func(table.unpack(all_args))
     end
 end
 

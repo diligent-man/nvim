@@ -212,7 +212,7 @@ local left_sections = vim.tbl_deep_extend("error", {}, {
             return { fg = get_animated_color() }
         end,
     },
-    unpack(left_icon_components),
+    table.unpack(left_icon_components),
 })
 
 left_sections = vim.list_extend(left_sections, {
@@ -253,7 +253,7 @@ local right_sections = vim.tbl_deep_extend("error", {}, {
             gui = "bold",
         },
     },
-    unpack(right_icon_components),
+    table.unpack(right_icon_components),
 })
 
 right_sections = vim.list_extend(right_sections, {

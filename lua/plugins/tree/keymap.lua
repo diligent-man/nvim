@@ -151,7 +151,7 @@ local function on_attach(bufnr)
     --api.config.mappings.default_on_attach(bufnr)
 
     for _, mapping in pairs(api_mappings) do
-        local modes, lhs, rhs, desc = unpack(mapping)
+        local modes, lhs, rhs, desc = table.unpack(mapping)
         vim.keymap.set(modes, lhs, rhs, opts(desc, bufnr))
     end
 end

@@ -1,6 +1,9 @@
 -- First of all: no command is built from a name which holds a line break, see core/line_breaks.lua
 require("core.line_breaks")
 
+-- Lua 5.2's name, which LuaJIT (Lua 5.1) does not have
+table.unpack = table.unpack or unpack
+
 ---@type table
 local os_ops = require("ext_lua.os_ops")
 

@@ -28,7 +28,7 @@ function SlashMenu:active()
         return false
     end
 
-    local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+    local row, col = table.unpack(vim.api.nvim_win_get_cursor(0))
     return row == 1 and vim.api.nvim_get_current_line():sub(1, col):match("^/%S*$") ~= nil
 end
 
@@ -86,7 +86,7 @@ function SlashMenu:get_completions(context, callback)
     local items = {}
 
     if self:active() then
-        local row, col = unpack(context.cursor)
+        local row, col = table.unpack(context.cursor)
 
         for index, command in ipairs(require("agentic.states").getSlashCommands()) do
             local description, tag = self:split_tag(command.menu or "")

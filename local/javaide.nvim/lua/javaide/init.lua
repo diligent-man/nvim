@@ -3,6 +3,9 @@ javaide.nvim: Java in Neovim on top of nvim-jdtls, nvim-dap and spring-boot.nvim
 classes beside this file do the work, and Container.lua wires them together.
 ]]
 
+-- Lua 5.2's name, which LuaJIT (Lua 5.1) does not have: the plugin does not count on a config to define it
+table.unpack = table.unpack or unpack
+
 local Options = require("javaide.Options").Options
 local Container = require("javaide.Container")
 

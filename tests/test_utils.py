@@ -1,9 +1,10 @@
 """Shared utilities: mapping options, no global names (review: core.md CORE-8, utilities.md UTIL-2 and UTIL-3)."""
 import json
 import os
+import re
 import subprocess
 
-from drive import Nvim, workdir, write
+from drive import Nvim, workdir, write, REPO, read
 
 LOAD_EVERY_PLUGIN = """
     local names = {}
@@ -161,3 +162,22 @@ def test_the_emoji_picker_puts_the_emoji_into_the_buffer():
         nvim.send("\r", wait=1.5)
         line = nvim.lua("return vim.api.nvim_buf_get_lines(0, 0, 1, false)[1]")
         assert line != "x" and line.startswith("x") and len(line) > 1, (line, nvim.messages())
+
+
+def test_every_unpack_is_table_unpack():
+    """Neovim's LuaJIT is Lua 5.1, which has no table.unpack: it is defined at the start."""
+    bare = []
+    for top in ("lua", "local"):
+        for folder, _, names in os.walk(os.path.join(REPO, top)):
+            for name in names:
+                if name.endswith(".lua"):
+                    for number, line in enumerate(read(os.path.join(folder, name)).splitlines(), 1):
+                        # not the line which defines it, and not a word in a comment such as "unpacked"
+                        if re.search(r"(?<![.\w])unpack\(", line) and not line.lstrip().startswith("--"):
+                            bare.append(f"{name}:{number}")
+
+    with Nvim(cwd=workdir("unpack"), settle=2) as nvim:
+        same = nvim.lua("return table.unpack == unpack")
+
+    assert same is True and not bare, (same, bare)
+

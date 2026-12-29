@@ -9,7 +9,7 @@ local constant = require("utils.constant")
 ---@return void
 local function set_mappings(mappings)
     for _, mapping in ipairs(mappings) do
-        local modes, lhs, rhs, other = unpack(mapping)
+        local modes, lhs, rhs, other = table.unpack(mapping)
         vim.keymap.set(modes, lhs, rhs, vim.tbl_extend("force", constant.DEFAULT_KEYMAP_OPTS, other or {}))
     end
 end

@@ -60,7 +60,7 @@ local disabled_mappings = {
 }
 
 for _, mapping in pairs(disabled_mappings) do
-    local modes, lhs = unpack(mapping)
+    local modes, lhs = table.unpack(mapping)
     vim.keymap.set(modes, lhs, "<NOP>")
 end
 
